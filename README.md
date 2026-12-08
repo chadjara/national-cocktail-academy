@@ -126,6 +126,7 @@ pnpm exec cap open ios
 
 ## Documentation
 
+- [CLAUDE.md](CLAUDE.md): project memory for AI-assisted work (instructions, decisions, status, known issues)
 - [Product spec and user stories](docs/product-spec.md)
 - [Architecture and route map](docs/architecture.md)
 - [Data model](docs/data-model.md)

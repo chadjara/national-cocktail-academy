@@ -1,0 +1,196 @@
+# CLAUDE.md: National Cocktail Academy
+
+Project memory for Claude Code sessions. Read it first. The detailed docs are linked below, so
+this file summarizes them instead of repeating them.
+
+**Keep this file current.** Update it in the same PR as any significant change: a feature, a
+decision, a bug found or fixed, a release, or a new owner instruction. Never drop an instruction
+or a known issue without the owner's say-so.
+
+## Standing instructions from the owner
+
+- **Don't remove or change existing functionality without the owner's approval.** Propose it first.
+- **Privacy:** never put the owner's email or other personal details in the product, in commits, or in requests to outside services. That includes contact details in a User-Agent; use a generic client name or ask.
+- **Secrets:** never ask for or accept them in chat. They live in GitHub Actions secrets (see the README's iOS section).
+- **Commits and PRs:** no model identifiers in commits, PR titles or bodies, code or docs. End commits and PR bodies with the attribution lines the session provides.
+- **PRs:** open one only when asked, or as part of a plan the owner approved. The usual milestone flow (PR, then merge, then TestFlight) has been approved each time through a plan.
+- **Content must be accurate and checked against several sources.** Never teach one person's opinion as common practice. Example: build order was rewritten to start with ice and the spirit, as most bars do, noting that bars vary (PR 13).
+- **Photos must match the spec exactly:** glass, color, garnish. A drink with no good open-licensed photo gets an illustration. Never use AI-looking or branded images.
+
+## Product
+
+- **What it is:** a free, offline bartending academy for iPhone and iPad.
+  - Name: **National Cocktail Academy**. Home-screen name: **NCA**.
+  - Bundle id: `com.cjaratech.nationalcocktailacademy`.
+  - Settings live in `src/config/app.config.ts`, validated by Zod.
+- **No accounts, tracking or server.** All progress stays on the device in IndexedDB. Backups are files the student saves themselves.
+- **Privacy policy:** hosted at cjaratech.com (`privacyPolicyUrl`) and mirrored word for word in `src/features/legal/privacy-policy.ts`. Change both together.
+- **Disclaimer:** "an independent training app, not an accredited school or a government body". It is shown wherever the name could be mistaken for an official school.
+- **Exams:** each course's exam unlocks after all its lessons. 10 questions, 80% to pass, retakes right away (`retakeCooldownHours: 0`).
+- **Certificate of Completion:** requires every course exam plus the Service Sim. The Sim shows the clock, but you pass on accuracy. It's made on the device as a PDF, and it's a completion certificate, not a verifiable credential (ADR 0006).
+- **Units:** oz by default, or ml (30 ml = 1 oz).
+
+Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadmap:
+[docs/roadmap.md](docs/roadmap.md).
+
+## Stack and architecture
+
+- **App shell and build:**
+  - Capacitor 8 iOS app (SPM: `ios/App/CapApp-SPM`), Vite 7, React 19.
+  - React Router 7 in SPA mode (`ssr: false`, one `index.html`), Node ≥ 22, pnpm.
+- **TypeScript:** strict, plus `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`. The `~/` alias maps to `src/`. `.mjs` scripts are type-checked too (`checkJs`).
+- **Tailwind v4:** the tokens are in `src/design-system/tokens/tokens.css`, which resets `--color-*: initial`. So `text-white` doesn't exist; use `text-on-image`. Tone colors are `--tone-*`.
+- **Data:**
+  - **Zod 4:** in jitless mode (`src/lib/zod-setup.ts`) because of the CSP.
+  - **Dexie, schema v6:** tables meta, favorites, barItems, lessonProgress, reviewCards, reviewLogs, practiceRuns, examAttempts, capstoneAttempts and certificate. Record schemas are in `src/lib/db/records.ts`, backup and restore in `src/lib/db/backup.ts`.
+  - **Spaced repetition:** ts-fsrs, wrapped in `src/features/practice/services/scheduler.ts`.
+- **Certificate:** pdf-lib, loaded lazily. Saving and sharing files goes through `src/lib/files.ts` (Capacitor Filesystem and Share).
+- **CSP:** hash-based, added after the build by `scripts/postbuild.mjs` and `scripts/lib/csp.mjs`. Inline scripts are allowed only by their hash. `img-src 'self' data: blob:` means nothing is fetched from elsewhere.
+- **Code layout:**
+  - `src/app` (routes, root)
+  - `src/features/<feature>/{components,hooks,services,repositories}`
+  - `src/design-system` (components, patterns, tokens)
+  - `src/content` (specs, curriculum, photos)
+  - Full route map: [docs/architecture.md](docs/architecture.md). Data model: [docs/data-model.md](docs/data-model.md).
+
+### Decisions (ADRs, in [docs/adr](docs/adr/README.md))
+
+| ADR  | Decision                                                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 0001 | Local-first, no backend                                                                                                              |
+| 0002 | Vite and React Router 7, not Next.js                                                                                                 |
+| 0003 | IndexedDB through Dexie, with versioned migrations                                                                                   |
+| 0004 | Specs and curriculum as typed files, validated at build time                                                                         |
+| 0005 | FSRS for spaced repetition                                                                                                           |
+| 0006 | Completion certificates, not verifiable credentials                                                                                  |
+| 0007 | Strict CSP from build-time hashes                                                                                                    |
+| 0008 | Pin proven major versions and upgrade deliberately                                                                                   |
+| 0009 | Native iOS through Capacitor, built and signed in CI                                                                                 |
+| 0010 | App-only distribution: no web or PWA build, and GitHub Pages retired                                                                 |
+| 0011 | Courses are written by hand; drills are generated from the Library                                                                   |
+| 0012 | Course exams and Responsible Service scenarios                                                                                       |
+| 0013 | Backup files and the certificate made on the device                                                                                  |
+| 0014 | Imagery: verified photos, illustrations drawn from each spec, everything bundled. Includes the Today hero painted from `index.html`. |
+
+## What's built (by milestone)
+
+- **M1–M2 (Library and My Bar):**
+  - 105 specs: the IBA official list plus modern classics, in `src/content/cocktails`.
+  - Search, filters, oz/ml, favorites.
+  - My Bar: tick your bottles, see what you can make, and which bottle to buy next.
+- **iOS:** Capacitor shell, CI simulator check (`ios.yml`), TestFlight upload (`testflight.yml`), privacy page.
+- **M3 (Learn):** 15 courses with 111 lessons, in `src/content/curriculum/courses`.
+  - **Foundations:** Bar Tools, Glassware & Ice, Technique, Spirits & Products, Garnishes, Service & Responsibility.
+  - **Drink families:** Sours, Martinis & Manhattans, Old Fashioneds, Highballs, Fizzes & Collinses, Juleps & Smashes, Tiki & Tropical, Sparkling & Wine, After-Dinner Drinks.
+- **M4 (Practice):**
+  - Daily Review (FSRS cards per drink facet)
+  - Speed Round (build tickets against the clock)
+  - Pour Trainer and Bar Math
+- **M5:**
+  - Spirits & Products course.
+  - Responsible Service scenarios.
+  - Course exams: `src/features/learn/services/exam.ts`.
+- **M6:**
+  - Service Sim capstone: 8 tickets plus 4 guest moments, 80% to pass, any unsafe call fails (`src/features/practice/services/service-sim.ts`).
+  - Certificate (`src/features/certificate`).
+  - Your data: backup, restore, erase.
+- **0.7.0, the visual refresh:**
+  - 33 verified CC BY drink photos and 10 scene photos (`public/images`, entries in `src/content/photos.ts`).
+  - Illustrations drawn from each spec for every drink (`drink-art.ts`, `drink-illustration.tsx`).
+  - Family tone colors; hero headers on Today, Learn and Practice; course covers (`course-art.ts`); Library thumbnails; a `/credits` page.
+- **Lighthouse fix:** the Today hero paints from `index.html` before React loads. `startPageBootScript` marks a start on `/`, and `HydrateFallback` in `src/app/root.tsx` shows `TodayHero` only then. The preview server compresses text files.
+- **0.7.1:**
+  - App Store screenshots (`store/app-store`, `pnpm store:screenshots`).
+  - The Highballs cover now uses the Cuba Libre highball photo instead of the Moscow Mule mug.
+  - The "Today" label on the Today hero was removed.
+
+**Current version:** 0.7.1 (TestFlight build 16).
+
+## Commands
+
+```bash
+pnpm dev                 # dev server
+pnpm build               # production build plus the CSP step
+pnpm preview             # serve the build like the app loads it (port 4173)
+pnpm typecheck && pnpm lint && pnpm format:check
+pnpm test                # Vitest (437 tests at 0.7.1)
+pnpm e2e                 # Playwright, phone and desktop, axe in both themes (165 tests); add --trace off
+pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
+pnpm store:screenshots   # regenerate App Store screenshots (--skip-build to reuse the build)
+pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
+```
+
+## Release process
+
+1. Branch, make logical commits, open a PR (GitHub MCP).
+2. Poll the check runs over REST, because `gh pr checks` (GraphQL) is blocked here:
+   `gh api repos/chadjara/national-cocktail-academy/commits/<sha>/check-runs`.
+   - **Check names:** "Typecheck, lint, test, build, E2E, Lighthouse" and "Simulator build and launch".
+   - **Lighthouse:** at least 0.9 for performance on `/` and `/library` (`lighthouserc.json`).
+3. Merge with the merge method. Fast-forward local `main`; a stale `main` once shipped the wrong version.
+4. Run `gh workflow run testflight.yml --repo chadjara/national-cocktail-academy --ref main`.
+   - In the log, confirm "Archiving NCA x.y.z (build N)", ARCHIVE SUCCEEDED, Upload succeeded and EXPORT SUCCEEDED.
+   - The version comes from `package.json`; the build number is the run number.
+   - The archive is unsigned (`CODE_SIGNING_ALLOWED=NO`) and signed in the cloud at export.
+5. Bump `package.json` for every build the owner should see as new.
+
+## Testing gotchas
+
+- **E2E:** wait for saved state before any reload (the "Completed" badge, or a saved best shown after in-app navigation). Dexie may not have committed yet.
+- **On `/`, `index.html` already shows the Today hero h1 before the app loads.** Wait for the app shell (the `main` role), not just a heading.
+- **Toasts:** match their text exactly (`{ exact: true }`), because the live region repeats it.
+- **Prettier reflows code,** so string-replacement edits made by script can miss. Use the Edit tool or grep afterwards.
+- **Lighthouse:** an image LCP is modeled as waiting on every script loaded before it. A text LCP at first paint is not. Keep the largest image on the first screen in the HTML.
+- **Lint patterns already in use:**
+  - `defined()` instead of non-null assertions
+  - module-level helpers for `Date.now`
+  - a `STATES` array instead of enum assignment
+
+## Photos and imagery
+
+- **Licenses:** only CC0, public domain or CC BY. Every photo has an entry in `src/content/photos.ts`, and `/credits` lists them all. CC BY photos must stay credited.
+- **Process:** `pnpm images:process` crops drinks to 4:3 (800px plus a 240px thumbnail) and scenes to 3:2 (1200px plus 600px), and strips metadata. `photos.test.ts` checks that files and entries match.
+- **The owner's own photos:** use the license "Owner's photo".
+- **Searching:** the Openverse API works (200 requests a day, 20 a minute, anonymous). Pexels is blocked. Wikimedia returns 429 without a contact User-Agent, which must not be sent. Unsplash needs a key.
+
+## Brand palette
+
+- **Oxblood:** `#74202E`, the accent color and launch screen.
+- **Brass:** `#7D6026`.
+- **Cream:** `#F5F1E9`, the light background.
+- **Near-black:** `#12110F`, the dark background.
+- **Family tones:**
+  - crimson `#7A1626`
+  - amber `#844515`
+  - copper `#86401F`
+  - emerald `#1F5A3A`
+  - teal `#0F5257`
+  - slate `#2F4A5E`
+  - charcoal `#2E2A26`
+  - citrus `#74560F`
+  - champagne `#6B572B`
+  - mocha `#4A2C1F`
+
+## Known issues and limits
+
+- **Age gate:** configured (`confirm-age`, 21+, US) but no screen is built yet. Planned for M7.
+- **Photos:** only 33 of 105 drinks have one; the other 72 use illustrations.
+- **Highballs cover:** the Cuba Libre photo has a white background, so it looks lighter than the other dark covers. The owner may supply their own.
+- **Screenshots:** the exam question and the Service Sim drink are random, so they change each time the screenshots are regenerated.
+- **App icon:** not final yet. The owner is making one with Gemini from the palette above. It needs to be 1024×1024, with no transparency and no text. No web favicon is needed, since the app ships only to iOS.
+
+## Open items
+
+- **M7:**
+  - content review by a head bartender
+  - App Store listing copy (subtitle, keywords, description)
+  - accessibility audit
+  - age gate
+- **App Store Connect:**
+  - App Privacy: "Data Not Collected"
+  - Age rating: 17+
+  - Upload the screenshots (`store/app-store/README.md`)
+- **For the owner:**
+  - Add rows to the privacy table on cjaratech.com for exam results, the certificate name, and backup and certificate files.
+  - Unpublish the old GitHub Pages site.
+  - Send the app icon to be put into the iOS project and launch screen.
