@@ -300,7 +300,7 @@ export const stirred = defineCocktails([
       "Fill with ice and add the whiskey.",
       "Stir gently to chill and dilute.",
     ],
-    note: "Most US bars use 7.5 ml simple or demerara syrup instead of a cube, and 60 ml whiskey. Faster, and it never leaves grit.",
+    note: "Most US bars use 7.5 ml simple or demerara syrup instead of a cube, and 60 ml whiskey. Faster, and it never leaves grit. Many serve it over one large cube.",
     variations: [
       { name: "Oaxaca Old Fashioned", detail: "Reposado tequila and mezcal with agave." },
       { name: "Toronto", detail: "Rye with a measure of Fernet-Branca." },
@@ -332,6 +332,7 @@ export const stirred = defineCocktails([
     ],
     history:
       "A New Orleans drink first made with Cognac. Rye whiskey took over later in the 19th century and many bars still use it.",
+    note: "Many US bars make it with rye whiskey, or half rye and half Cognac. Ask if the guest has a preference.",
     iba: "unforgettables",
     sources: [IBA],
   },
