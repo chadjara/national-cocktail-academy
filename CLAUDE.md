@@ -15,6 +15,8 @@ or a known issue without the owner's say-so.
 - **Commits and PRs:** no model identifiers in commits, PR titles or bodies, code or docs. End commits and PR bodies with the attribution lines the session provides.
 - **PRs:** open one only when asked, or as part of a plan the owner approved. The usual milestone flow (PR, then merge, then TestFlight) has been approved each time through a plan.
 - **Content must be accurate and checked against several sources.** Never teach one person's opinion as common practice. Example: build order was rewritten to start with ice and the spirit, as most bars do, noting that bars vary (PR 13).
+- **Lessons must match the Library spec.** If a spec looks wrong, flag it for the owner's head-bartender review; don't change it. Never change an IBA spec silently: US practice goes in the drink's `note` ("Behind the bar"). Amounts in ml, multiples of 2.5.
+- **Questions:** every wrong answer must be a mistake a real new bartender makes. No joke options, no trivia, no question with two defensible answers, no repeats within a course, and don't let the correct answer be the obviously longest. Each teaching lesson has 2–4 questions or scenarios; at least a third per course are `situation()` (diagnose-and-fix or what-do-you-do). `curriculum.test.ts` enforces the counts, the voice and the drink-lesson structure.
 - **Photos must match the spec exactly:** glass, color, garnish. A drink with no good open-licensed photo gets an illustration. Never use AI-looking or branded images.
 
 ## Product
@@ -79,7 +81,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - Search, filters, oz/ml, favorites.
   - My Bar: tick your bottles, see what you can make, and which bottle to buy next.
 - **iOS:** Capacitor shell, CI simulator check (`ios.yml`), TestFlight upload (`testflight.yml`), privacy page.
-- **M3 (Learn):** 15 courses with 111 lessons, in `src/content/curriculum/courses`.
+- **M3 (Learn):** 15 courses, in `src/content/curriculum/courses` (one file per Foundations course; family courses in `courses/families/`). 117 lessons since the curriculum overhaul.
   - **Foundations:** Bar Tools, Glassware & Ice, Technique, Spirits & Products, Garnishes, Service & Responsibility.
   - **Drink families:** Sours, Martinis & Manhattans, Old Fashioneds, Highballs, Fizzes & Collinses, Juleps & Smashes, Tiki & Tropical, Sparkling & Wine, After-Dinner Drinks.
 - **M4 (Practice):**
@@ -104,6 +106,13 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - The Highballs cover now uses the Cuba Libre highball photo instead of the Moscow Mule mug.
   - The "Today" label on the Today hero was removed.
 
+- **Curriculum overhaul** (branch `content/curriculum-overhaul`, PR open, not merged):
+  - Every question audited: 228 authored questions (was 98), 141 of them situations, plus 10 branching scenarios. Questions use `ask()` (knowledge) or `situation()` from `curriculum/helpers.ts`.
+  - Family drink lessons require `why`, `mistakes`, `finish` and `questions` (`CoreDrink` in `courses/family-course.ts`); `specRecall: true` adds the generated whole-spec question (drill facet `"spec"` in `src/features/learn/services/drill.ts`) for the ten most-poured drinks.
+  - New lessons: Prep (Bar Tools); Tasting and fixing balance, Zero-proof drinks (Technique); Ordering lingo, Opening and closing the station, Beer and wine service (Service).
+  - New scenarios: the-borrowed-id, buying-for-a-friend, a-double-to-finish.
+  - Screenshot captions read their counts from the content (`contentCounts()` in `scripts/store/seed.ts`).
+
 **Current version:** 0.7.1 (TestFlight build 16).
 
 ## Commands
@@ -113,7 +122,7 @@ pnpm dev                 # dev server
 pnpm build               # production build plus the CSP step
 pnpm preview             # serve the build like the app loads it (port 4173)
 pnpm typecheck && pnpm lint && pnpm format:check
-pnpm test                # Vitest (437 tests at 0.7.1)
+pnpm test                # Vitest (447 tests after the curriculum overhaul)
 pnpm e2e                 # Playwright, phone and desktop, axe in both themes (165 tests); add --trace off
 pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
 pnpm store:screenshots   # regenerate App Store screenshots (--skip-build to reuse the build)
@@ -172,6 +181,9 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
   - mocha `#4A2C1F`
 
 ## Known issues and limits
+
+- **Curriculum flags for head-bartender review** (from the overhaul PR): the Caipirinha spec's "muddle gently" step vs the lessons' firmer press; the shaker direction (small tin toward you); prep shelf lives, house pours and cash/tab procedures left to house rules; the a-double-to-finish grading.
+- **Students who finished a course before the overhaul** see its new lessons as unfinished. Passed exams and certificates are unaffected.
 
 - **Age gate:** configured (`confirm-age`, 21+, US) but no screen is built yet. Planned for M7.
 - **Photos:** only 33 of 105 drinks have one; the other 72 use illustrations.

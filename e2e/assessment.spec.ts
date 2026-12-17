@@ -7,11 +7,12 @@ test("a course exam unlocks after its lessons, grades by lesson, and deals new q
 }) => {
   test.setTimeout(90_000);
   await page.goto("/learn/bar-tools/exam");
+  const lessons = getCourse("bar-tools")?.lessons ?? [];
   await expect(
-    page.getByRole("heading", { name: "Finish 7 more lessons to unlock" }),
+    page.getByRole("heading", { name: `Finish ${String(lessons.length)} more lessons to unlock` }),
   ).toBeVisible();
 
-  for (const lesson of getCourse("bar-tools")?.lessons ?? []) {
+  for (const lesson of lessons) {
     await finishLesson(page, `/learn/bar-tools/${lesson.id}`);
   }
 
@@ -71,6 +72,12 @@ test("an unsafe choice in a scenario means replaying it before the lesson comple
   await scenario.getByRole("button", { name: /Get your manager right away/ }).click();
   await scenario.getByRole("button", { name: "Finish" }).click();
   await expect(scenario.getByText("Scenario complete")).toBeVisible();
+  // The lesson also asks one question after the scenario.
+  await expect(page.getByRole("heading", { name: "Lesson complete" })).toHaveCount(0);
+  await page
+    .getByRole("group", { name: /friend offers to drive them home/ })
+    .getByRole("button", { name: /Suggest a taxi or rideshare/ })
+    .click();
   await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 });
 

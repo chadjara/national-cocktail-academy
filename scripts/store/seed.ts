@@ -249,3 +249,16 @@ export function specIngredientNames(drinkName: string): string[] {
   const cocktail = listCocktails().find((candidate) => candidate.name === drinkName);
   return cocktail ? cocktail.spec.map((line) => getIngredient(line.ingredient).name) : [];
 }
+
+/**
+ * The counts the screenshot captions quote, read from the content so a
+ * caption can never go stale when a course, lesson or spec is added.
+ */
+export function contentCounts(): { courses: number; lessons: number; specs: number } {
+  const courses = listCourses();
+  return {
+    courses: courses.length,
+    lessons: courses.reduce((sum, course) => sum + course.lessons.length, 0),
+    specs: listCocktails().length,
+  };
+}
