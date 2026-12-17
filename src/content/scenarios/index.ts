@@ -136,7 +136,7 @@ export const scenarios: readonly Scenario[] = [
     nodes: [
       {
         id: "ask",
-        guest: 'They wave you over. "Same again, please!"',
+        guest: 'They wave you over. "Same again, please."',
         choices: [
           {
             text: "Quietly let them know you can't serve them more alcohol tonight, and offer water and something to eat.",
@@ -305,6 +305,184 @@ export const scenarios: readonly Scenario[] = [
             outcome: "unsafe",
             feedback:
               "Physically taking keys can get someone hurt and may go against your bar's policy. Get your manager and follow your procedure.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "the-borrowed-id",
+    title: "An ID that doesn't look right",
+    setting:
+      "A busy Saturday. A guest orders a vodka soda and hands you a driver's license from your state. The birth date says they're 23.",
+    start: "inspect",
+    nodes: [
+      {
+        id: "inspect",
+        guest:
+          "The edge of the laminate is peeling, and the photo shows someone with a rounder face and different eyebrows. The guest is looking away.",
+        choices: [
+          {
+            text: "Take your time with it: feel the card, check the security features, and ask a question the real owner would know, like their zip code or star sign.",
+            outcome: "best",
+            feedback:
+              "Right. A fake or borrowed ID often fails on touch, on security features or on a simple question. Slow down; the line can wait for this.",
+            next: "answer",
+          },
+          {
+            text: "Ask your manager to look at it with you.",
+            outcome: "acceptable",
+            feedback:
+              "A second pair of eyes is always fine. Look at it properly yourself too, so you learn what a bad ID feels like.",
+            next: "answer",
+          },
+          {
+            text: "Serve them. The date of birth is over 21 and it's busy.",
+            outcome: "unsafe",
+            feedback:
+              "The date on a fake ID always says over 21. A peeling laminate and a photo that doesn't match are reasons to stop, however busy it is.",
+          },
+        ],
+      },
+      {
+        id: "answer",
+        guest:
+          "They hesitate over the zip code, then say, \"It's an old license, I moved.\" They don't have another ID.",
+        choices: [
+          {
+            text: "Politely say you can't accept this ID, hand it back, and offer a non-alcoholic drink. Follow your bar's policy on suspected fake IDs.",
+            outcome: "best",
+            feedback:
+              "Right. If you're in doubt, you don't serve. Some states and bars have rules about keeping or reporting suspected fake IDs; know yours and leave the rest to your manager.",
+          },
+          {
+            text: "Tell them to come back with a passport.",
+            outcome: "acceptable",
+            feedback:
+              "Fair, as long as you don't serve them tonight on this ID. Offering a soft drink keeps it friendly.",
+          },
+          {
+            text: "Serve one drink, since they nearly got the zip code right.",
+            outcome: "unsafe",
+            feedback:
+              "Nearly right isn't verified. One drink on a doubtful ID is still serving without proof of age.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "buying-for-a-friend",
+    title: "A drink for a friend",
+    setting:
+      "You stopped serving a guest an hour ago: slurred speech, unsteady on their feet. Their friend, who seems sober, comes up to the bar.",
+    start: "order",
+    nodes: [
+      {
+        id: "order",
+        guest:
+          '"Two vodka sodas, please." You can see the cut-off guest waiting at the table, watching.',
+        choices: [
+          {
+            text: "Ask who the second drink is for. If it's for the guest you've cut off, explain kindly that you can't serve it, and offer one vodka soda and a water or soft drink instead.",
+            outcome: "best",
+            feedback:
+              "Right. A drink bought for a visibly intoxicated guest is still a drink served to them. Say it calmly and give the friend an easy alternative.",
+            next: "pushback",
+          },
+          {
+            text: "Serve one vodka soda and tell your manager what's happening.",
+            outcome: "acceptable",
+            feedback:
+              "Good that the manager knows. Say why you're only making one, so the friend doesn't just come back for the second.",
+            next: "pushback",
+          },
+          {
+            text: "Make both. The friend is sober, so you can serve them.",
+            outcome: "unsafe",
+            feedback:
+              "Serving the sober friend a drink you can see is meant for an intoxicated guest is serving the intoxicated guest. That's what the law and your bar's policy are about.",
+          },
+        ],
+      },
+      {
+        id: "pushback",
+        guest: "\"Come on, it's their birthday. It's just one.\"",
+        choices: [
+          {
+            text: "Stay friendly and firm, offer a soft drink or food for the birthday guest, and keep an eye on the table.",
+            outcome: "best",
+            feedback:
+              "Exactly. The answer doesn't change for a birthday. Watch for drinks being passed across the table, and bring your manager in if they are.",
+          },
+          {
+            text: "Get your manager to explain the policy.",
+            outcome: "acceptable",
+            feedback: "Fine. You can say no yourself first; the manager backs you up.",
+          },
+          {
+            text: "Agree, as long as it's a single.",
+            outcome: "unsafe",
+            feedback: "There's no small drink for a visibly intoxicated guest, whoever buys it.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "a-double-to-finish",
+    title: "A double to finish",
+    setting:
+      "Last call. A guest has had several drinks over three hours. They're talkative but steady, with no slurring.",
+    start: "order",
+    nodes: [
+      {
+        id: "order",
+        guest: '"Last call? Then make it a double shot of tequila. Might as well finish strong."',
+        choices: [
+          {
+            text: "Check how they are and offer a single, or a drink to sip, with water. Ask how they're getting home.",
+            outcome: "best",
+            feedback:
+              "Right. They're not showing clear signs of intoxication, but a fast double at the end of the night is how a guest goes from fine to impaired on the drive home. Slow it down and check the ride.",
+            next: "ride",
+          },
+          {
+            text: "Pour the double. They're not showing signs yet.",
+            outcome: "acceptable",
+            feedback:
+              "Legal if they're truly not intoxicated, but a double shot at last call after several drinks raises their level fast. Many bars' policies limit doubles and shots late in the night; know yours.",
+            next: "ride",
+          },
+          {
+            text: "Pour two doubles so their friend can join in.",
+            outcome: "unsafe",
+            feedback:
+              "Pushing more alcohol at the end of the night is the opposite of responsible service. Serve what's ordered, and only if it's safe to.",
+          },
+        ],
+      },
+      {
+        id: "ride",
+        guest: "\"I'm driving, but I'll be fine. It's close.\"",
+        choices: [
+          {
+            text: "Don't serve more alcohol. Offer water or a soft drink, suggest a taxi or rideshare, and tell your manager.",
+            outcome: "best",
+            feedback:
+              "Right. A guest who plans to drive after several drinks shouldn't get another, whatever their size. Make the safe ride easy to say yes to.",
+          },
+          {
+            text: "Serve a single instead of the double.",
+            outcome: "unsafe",
+            feedback:
+              "Any more alcohol for a guest who's about to drive after several drinks puts them and everyone on the road at risk.",
+          },
+          {
+            text: "Ask a sober friend in their group to drive them.",
+            outcome: "acceptable",
+            feedback:
+              "A sober driver solves the ride. Make sure the friend really is sober, and still hold off on more alcohol tonight.",
           },
         ],
       },
