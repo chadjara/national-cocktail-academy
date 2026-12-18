@@ -1,4 +1,4 @@
-import { ask, points, steps, text, tip, warning } from "../helpers";
+import { ask, points, situation, steps, text, tip, warning } from "../helpers";
 import type { CourseInput } from "../schema";
 
 export const garnishes: CourseInput = {
@@ -27,8 +27,22 @@ export const garnishes: CourseInput = {
         ask(
           "Why does a Dry Martini get a lemon twist?",
           "The lemon oils add aroma to the surface of the drink",
-          ["It sweetens the drink", "It adds lemon juice", "It's only decoration"],
+          [
+            "It adds a little lemon juice",
+            "It's only decoration",
+            "It cuts the sweetness of the vermouth",
+          ],
           "Expressing a twist sprays citrus oil across the drink. The aroma is the first thing the guest notices.",
+        ),
+        situation(
+          "A busy server asks you to skip the twists on a round of Martinis to save time. What do you do?",
+          "Garnish them anyway; the twist is part of how the drink tastes",
+          [
+            "Skip them; garnish is decoration",
+            "Drop in a cherry instead, since it's faster",
+            "Send the twists on a side plate for the guests",
+          ],
+          "An expressed twist puts lemon oil on the surface of the drink. Without it, it isn't the drink the guest ordered.",
         ),
       ],
     },
@@ -62,14 +76,22 @@ export const garnishes: CourseInput = {
         ),
         ask(
           "How is the lemon zest finished on a Sazerac?",
-          "The oils are expressed over the drink and the peel is discarded",
-          ["Dropped in the glass", "Muddled into the drink", "Flamed and dropped in"],
+          "Expressed over the drink, then discarded",
+          [
+            "Expressed and dropped in the glass",
+            "Flamed over the drink and dropped in",
+            "Hung on the rim, unexpressed",
+          ],
           "The classic Sazerac keeps the lemon aroma but not the peel. Express it and throw it away.",
         ),
         ask(
           "Which side of the twist faces the drink when you express it?",
           "The colored skin side",
-          ["The white pith side", "Either side", "Neither; you squeeze it over the sink"],
+          [
+            "The white pith side",
+            "Either side; the oil comes from the cut edges",
+            "The pith side, so the oil sprays away from the guest",
+          ],
           "The oils are in the colored zest. Facing it toward the drink sprays them across the surface.",
         ),
       ],
@@ -100,17 +122,21 @@ export const garnishes: CourseInput = {
           "Why does a Cuba Libre get a lime wedge, not a twist?",
           "So the guest can squeeze in more lime juice if they want",
           [
-            "Because lime twists are bitter",
-            "Because the wedge is cheaper",
-            "Because it's served up",
+            "A wedge adds more aroma than a twist",
+            "A twist would sink in a tall drink",
+            "Lime peel is too bitter to use as a twist",
           ],
           "A wedge is a garnish the guest can use. Squeezing it adds fresh juice to the drink.",
         ),
-        ask(
-          "What is the classic garnish on a Negroni?",
-          "A half orange slice",
-          ["A lime wedge", "A cocktail cherry", "A mint sprig"],
-          "The orange slice echoes the bitter orange of the Campari.",
+        situation(
+          "Your lime wedges keep sliding off the rim of the glass and into the drink. What did you skip when cutting them?",
+          "The small cut across the flesh to seat it",
+          [
+            "Cutting the ends off the lime",
+            "Chilling the limes before cutting",
+            "Cutting the wedges thicker and heavier",
+          ],
+          "A short cut through the middle of the flesh lets the wedge straddle the rim. Thickness and temperature don't change how it sits.",
         ),
       ],
     },
@@ -128,17 +154,25 @@ export const garnishes: CourseInput = {
           "Three coffee beans: Espresso Martini, floated on the foam.",
           "Always use tongs or a pick. Fingers never touch a garnish that goes into a drink.",
         ]),
-        ask(
-          "What is the classic garnish on a Manhattan?",
-          "A cocktail cherry",
-          ["A lime wedge", "A green olive", "Grated nutmeg"],
-          "A dark cocktail cherry is the traditional Manhattan garnish.",
+        situation(
+          "A Dry Martini order comes in from a server. What do you check before you garnish it?",
+          "Whether the guest wants an olive or a twist",
+          [
+            "Nothing; a Dry Martini always gets an olive",
+            "Whether they want a cherry or an olive",
+            "Whether they want a salt rim",
+          ],
+          "The Dry Martini is served with a lemon twist or a green olive, and guests care which. Ask, or have the server ask.",
         ),
-        ask(
-          "How many coffee beans go on an Espresso Martini?",
-          "Three",
-          ["One", "Five", "None; it gets cocoa powder"],
-          "Three coffee beans floated on the foam is the standard garnish.",
+        situation(
+          "A guest says the olives in their Martini taste soft and off. What do you do?",
+          "Apologize, remake it with olives from a fresh jar, and check the date on the open one",
+          [
+            "Rinse the olives and put them back in the drink",
+            "Explain that olives always taste briny",
+            "Swap the olives for a twist without remaking the drink",
+          ],
+          "Olives sitting open in brine too long go soft and sour. A remake with good olives fixes the drink; checking the jar fixes the next ten.",
         ),
       ],
     },
@@ -164,20 +198,32 @@ export const garnishes: CourseInput = {
         ask(
           "Why is a Margarita given only a half salt rim?",
           "So the guest can choose to sip with or without salt",
-          ["To use less salt", "Because salt melts the ice", "Because it's served on the rocks"],
+          [
+            "To use less salt",
+            "Because salt dissolves too fast on a full rim",
+            "Because a full rim won't stick to a coupe",
+          ],
           "A half rim lets the guest decide sip by sip. Always ask if they want salt at all.",
         ),
-        ask(
-          "Where does the salt go on a salt rim?",
-          "On the outside edge of the glass only",
-          ["Inside and outside the rim", "Inside the rim only", "Stirred into the drink"],
-          "Salt on the inside falls into the drink and makes it salty. Keep it on the outside edge.",
+        situation(
+          "A guest says their Margarita is salty all the way down. Where did the salt go?",
+          "Onto the inside of the rim, where it fell into the drink",
+          [
+            "Too much on the outside edge",
+            "Coarse salt was used instead of fine",
+            "The lime used to wet the rim was too juicy",
+          ],
+          "Salt belongs on the outside edge only. Salt on the inside of the glass falls into the drink and salts every sip.",
         ),
-        ask(
-          "What garnish goes on an Alexander?",
-          "Freshly grated nutmeg",
-          ["A lemon twist", "A mint sprig", "A salt rim"],
-          "Nutmeg's warm spice is the classic finish for cream drinks like the Alexander.",
+        situation(
+          "The mint sprig on a Mojito smells of almost nothing. What should you have done?",
+          "Given it a light slap to wake up the aroma",
+          [
+            "Muddled it lightly before garnishing",
+            "Soaked it in the drink for a minute first",
+            "Used a smaller, younger sprig of mint",
+          ],
+          "A light slap wakes up the oils on the surface of the leaves. Muddling a garnish sprig shreds it.",
         ),
       ],
     },
@@ -203,8 +249,22 @@ export const garnishes: CourseInput = {
         ask(
           "How should a bartender pick up a garnish?",
           "With tongs or a pick",
-          ["With clean fingers", "With the ice scoop", "With a barspoon"],
+          [
+            "With clean fingers",
+            "With your fingertips, just after washing your hands",
+            "With a bar napkin",
+          ],
           "Health codes treat garnishes as ready-to-eat food. Tongs or picks keep hands off them.",
+        ),
+        situation(
+          "You just sliced jalapeños for a spicy Margarita on your cutting board. The next order is a Gin & Tonic. What do you do before cutting its lime?",
+          "Wash the board and knife, or use a separate board",
+          [
+            "Wipe the board with a bar towel",
+            "Cut the lime on the other side of the same board",
+            "Nothing; the lime gets squeezed anyway",
+          ],
+          "Juice and seeds carry over from board to fruit. A guest who didn't order spice, or who is allergic to it, shouldn't get it. Keep boards separate or wash between.",
         ),
       ],
     },

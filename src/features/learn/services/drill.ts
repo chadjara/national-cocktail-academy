@@ -200,6 +200,109 @@ function ingredientQuestion(cocktail: Cocktail, random: Random): DrillQuestion |
   );
 }
 
+type SpecLine = Cocktail["spec"][number];
+
+/** One line of a spec as a bartender reads it: "45 ml white rum", "2 dashes Angostura bitters". */
+function specLineText(line: SpecLine, units: UnitSystem): string {
+  const name = inSentence(getIngredient(line.ingredient).name);
+  const { amount } = line;
+  if (amount.unit === "piece")
+    return amount.value === 1 ? amount.label : `${String(amount.value)} ${amount.label}`;
+  const { quantity, unit } = formatAmount(amount, units);
+  const text = !quantity
+    ? `${unit.toLowerCase()} ${name}`
+    : unit
+      ? `${quantity} ${unit} ${name}`
+      : `${quantity} ${name}`;
+  return line.optional ? `${text} (optional)` : text;
+}
+
+function specText(spec: readonly SpecLine[], units: UnitSystem): string {
+  return spec.map((line) => specLineText(line, units)).join(", ");
+}
+
+/** Every ml figure a drink's note mentions: often a common US build, so never a wrong answer. */
+function amountsInNote(cocktail: Cocktail): Set<number> {
+  const values = new Set<number>();
+  for (const match of (cocktail.note ?? "").matchAll(/(\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))? ?ml/g)) {
+    values.add(Number(match[1]));
+    if (match[2]) values.add(Number(match[2]));
+  }
+  return values;
+}
+
+/**
+ * Wrong builds a new bartender actually pours: two measures swapped, one
+ * measure a jigger line off, the bitters miscounted, or a line forgotten.
+ */
+function wrongBuilds(cocktail: Cocktail): SpecLine[][] {
+  const { spec } = cocktail;
+  const avoid = amountsInNote(cocktail);
+  const builds: SpecLine[][] = [];
+  const withLine = (index: number, line: SpecLine) =>
+    spec.map((original, i) => (i === index ? line : original));
+
+  spec.forEach((a, i) => {
+    spec.forEach((b, j) => {
+      if (j <= i || a.amount.unit !== "ml" || b.amount.unit !== "ml") return;
+      const [low, high] = [a.amount.value, b.amount.value].sort((x, y) => x - y);
+      // Only measures close enough to mix up: a jigger flipped, not a base swapped with a dash.
+      if (low === undefined || high === undefined || low === high || high > low * 2) return;
+      builds.push(
+        withLine(j, { ...b, amount: a.amount }).map((line, k) =>
+          k === i ? { ...a, amount: b.amount } : line,
+        ),
+      );
+    });
+  });
+  spec.forEach((line, index) => {
+    const { amount } = line;
+    if (amount.unit === "ml") {
+      const steps = POURS.ml.filter((pour) => pour !== amount.value && !avoid.has(pour));
+      const below = steps.filter((pour) => pour < amount.value).at(-1);
+      const above = steps.find((pour) => pour > amount.value);
+      for (const value of [below, above])
+        if (value !== undefined)
+          builds.push(withLine(index, { ...line, amount: { unit: "ml", value } }));
+    }
+    if (amount.unit === "dash") {
+      const value = amount.value <= 2 ? amount.value + 3 : 1;
+      builds.push(withLine(index, { ...line, amount: { unit: "dash", value } }));
+    }
+  });
+  // Forgetting a small line (bitters, a splash of soda, the sugar) is the classic rushed
+  // mistake. Optional lines are never "forgotten": leaving them out is allowed.
+  spec.forEach((line, index) => {
+    const small = line.amount.unit !== "ml" || line.amount.value <= 15;
+    if (index > 0 && spec.length > 2 && small && !line.optional)
+      builds.push(spec.filter((_, i) => i !== index));
+  });
+  return builds;
+}
+
+function specQuestion(
+  cocktail: Cocktail,
+  units: UnitSystem,
+  random: Random,
+): DrillQuestion | undefined {
+  const correct = specText(cocktail.spec, units);
+  const wrong: string[] = [];
+  for (const build of shuffle(wrongBuilds(cocktail), random)) {
+    if (wrong.length >= 3) break;
+    const option = specText(build, units);
+    if (option !== correct && !wrong.includes(option)) wrong.push(option);
+  }
+  if (wrong.length < 2) return undefined;
+  return question(
+    `${cocktail.id}:spec`,
+    `Which is our Library spec for ${withArticle(cocktail.name)}?`,
+    correct,
+    wrong,
+    `${cocktail.name}: ${correct}.${cocktail.note ? ` Behind the bar: ${cocktail.note}` : ""}`,
+    random,
+  );
+}
+
 function facetQuestion(
   cocktail: Cocktail,
   facet: DrillFacet,
@@ -219,6 +322,8 @@ function facetQuestion(
       return amountQuestion(cocktail, units, random);
     case "ingredient":
       return ingredientQuestion(cocktail, random);
+    case "spec":
+      return specQuestion(cocktail, units, random);
   }
 }
 

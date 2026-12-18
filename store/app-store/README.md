@@ -25,18 +25,19 @@ The first three panels show in search results, so they lead with the strongest p
 
 ## The storyboard
 
-| #   | Screen         | Headline                     | Subline                                                                            |
-| --- | -------------- | ---------------------------- | ---------------------------------------------------------------------------------- |
-| 1   | Today          | Learn to bartend.            | A complete bartending program. Free, offline, no account.                          |
-| 2   | Learn          | 15 courses. 111 lessons.     | Tools, glassware, technique, garnishes and service, then every family of classics. |
-| 3   | Negroni lesson | Every classic, spec by spec. | Glass, ice, method and garnish, in ounces or milliliters.                          |
-| 4   | Spec library   | 105 specs in your pocket.    | The IBA official list plus modern classics. Search by name or ingredient.          |
-| 5   | Daily Review   | Practice until it sticks.    | Daily review brings each spec back right before you'd forget it.                   |
-| 6   | Course exam    | Prove it on the exam.        | Every course ends with an exam. Pass with 80%, retake any time.                    |
-| 7   | Service Sim    | Run a real shift.            | The Service Sim: drinks from memory, guests to handle, a clock running.            |
-| 8   | Certificate    | Earn your certificate.       | Pass every exam and the Service Sim, then save it as a PDF.                        |
+| #   | Screen         | Headline                              | Subline                                                                            |
+| --- | -------------- | ------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1   | Today          | Learn to bartend.                     | A complete bartending program. Free, offline, no account.                          |
+| 2   | Learn          | {courses} courses. {lessons} lessons. | Tools, glassware, technique, garnishes and service, then every family of classics. |
+| 3   | Negroni lesson | Every classic, spec by spec.          | Glass, ice, method and garnish, in ounces or milliliters.                          |
+| 4   | Spec library   | {specs} specs in your pocket.         | The IBA official list plus modern classics. Search by name or ingredient.          |
+| 5   | Daily Review   | Practice until it sticks.             | Daily review brings each spec back right before you'd forget it.                   |
+| 6   | Course exam    | Prove it on the exam.                 | Every course ends with an exam. Pass with 80%, retake any time.                    |
+| 7   | Service Sim    | Run a real shift.                     | The Service Sim: drinks from memory, guests to handle, a clock running.            |
+| 8   | Certificate    | Earn your certificate.                | Pass every exam and the Service Sim, then save it as a PDF.                        |
 
-Every claim must stay true. If the course or spec count, the pass mark or a feature changes, update
+Every claim must stay true. The course, lesson and spec counts in captions 2 and 4 are read from the
+content when you regenerate, so they can't go stale. If the pass mark or a feature changes, update
 the captions in `scripts/store/screenshots.mjs` and regenerate. The certificate shows a fictional
 name, "Alex Rivera".
 

@@ -90,6 +90,63 @@ describe("drillQuestions", () => {
     expect(defined(garnish).options[defined(garnish).answer]).toBe("No garnish");
   });
 
+  describe("the spec facet", () => {
+    const topTen = [
+      "margarita",
+      "old-fashioned",
+      "espresso-martini",
+      "mojito",
+      "negroni",
+      "cosmopolitan",
+      "whiskey-sour",
+      "moscow-mule",
+      "paloma",
+      "spritz",
+    ];
+    const specOf = (id: string, units: "oz" | "ml", seed: string) =>
+      defined(
+        drillQuestions(
+          { kind: "drill", cocktailIds: [id], facets: ["spec"], mode: "every-facet" },
+          units,
+          seed,
+        )[0],
+      );
+
+    it("asks for the whole build with four different options, in both unit systems", () => {
+      for (const id of topTen) {
+        for (const units of ["oz", "ml"] as const) {
+          const q = specOf(id, units, `spec-${id}`);
+          expect(q.options, `${id} ${units}`).toHaveLength(4);
+          expect(new Set(q.options).size, `${id} ${units}`).toBe(4);
+          expect(questionSchema.safeParse(q).success, id).toBe(true);
+        }
+      }
+    });
+
+    it("marks the Library spec correct, line for line", () => {
+      const negroni = specOf("negroni", "ml", "n");
+      expect(negroni.options[negroni.answer]).toBe(
+        "30 ml London dry gin, 30 ml Campari, 30 ml sweet vermouth",
+      );
+      const mojito = specOf("mojito", "ml", "m");
+      expect(mojito.options[mojito.answer]).toBe(
+        "45 ml white rum, 20 ml fresh lime juice, 6 mint sprigs, 2 tsp white cane sugar, top soda water",
+      );
+    });
+
+    it("never offers a US build named in the drink's note as a wrong answer", () => {
+      // The Old Fashioned's note says most US bars pour 60 ml whiskey.
+      for (let i = 0; i < 30; i += 1) {
+        const q = specOf("old-fashioned", "ml", `of${i}`);
+        expect(q.options.some((option) => option.startsWith("60 ml"))).toBe(false);
+      }
+    });
+
+    it("is stable for a seed", () => {
+      expect(specOf("margarita", "oz", "same")).toEqual(specOf("margarita", "oz", "same"));
+    });
+  });
+
   it("never offers two garnishes that mean the same thing", () => {
     for (let i = 0; i < 40; i += 1) {
       const [q] = drillQuestions(

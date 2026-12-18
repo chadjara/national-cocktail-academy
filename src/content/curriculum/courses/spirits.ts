@@ -1,4 +1,4 @@
-import { ask, points, text, tip } from "../helpers";
+import { ask, points, situation, text, tip } from "../helpers";
 import type { CourseInput } from "../schema";
 
 /**
@@ -39,11 +39,15 @@ export const spirits: CourseInput = {
           ["100%", "40%", "25%"],
           "In the US, proof is twice the ABV, so 100 proof is 50% alcohol by volume.",
         ),
-        ask(
-          "What does a barrel add to a spirit?",
-          "Color and flavors like vanilla, caramel and spice",
-          ["Alcohol", "Sugar for fermentation", "Carbonation"],
-          "Unaged spirits are clear. Time in oak adds color and flavor, and softens the spirit.",
+        situation(
+          "A guest asks why the bourbon on your shelf is amber but the vodka is clear. What do you tell them?",
+          "Bourbon ages in charred oak barrels; vodka isn't aged",
+          [
+            "Bourbon is made from darker grain",
+            "Bourbon has caramel coloring added for its look",
+            "Vodka is filtered until the color comes out",
+          ],
+          "Bourbon's color comes from the new charred oak it must age in, and by law it can't have coloring added. Vodka is unaged.",
         ),
       ],
     },
@@ -59,7 +63,7 @@ export const spirits: CourseInput = {
         points(
           [
             "London dry: a style, not a place. Botanicals are added by redistillation, and no flavoring is added afterward.",
-            "Old Tom: a slightly sweeter style, used in the Tom Collins and Martinez.",
+            "Old Tom: a slightly sweeter style, used in the Tom Collins, and historically in the Martinez.",
             "Contemporary gins: juniper still leads, but other botanicals are more forward.",
           ],
           "Gin styles you'll see behind the bar",
@@ -70,10 +74,14 @@ export const spirits: CourseInput = {
           ["Citrus", "Anise", "Vanilla"],
           "Juniper is the defining flavor of gin. Other botanicals vary by brand.",
         ),
-        ask(
-          "Where must London dry gin be made?",
-          "Anywhere; it's a style, not a place",
-          ["Only in London", "Only in England", "Only in the United Kingdom"],
+        situation(
+          "A guest asks whether the London dry gin in their Martini is made in London. What's accurate?",
+          "No. London dry is a style made anywhere",
+          [
+            "Yes, it must be made in London",
+            "It must be made in England",
+            "It must be made in the United Kingdom",
+          ],
           "London dry describes how the gin is made: botanicals by redistillation and nothing added afterward. It can be made anywhere.",
         ),
       ],
@@ -102,19 +110,29 @@ export const spirits: CourseInput = {
         ),
         ask(
           "What is rum distilled from?",
-          "Sugarcane products, such as molasses or cane juice",
-          ["Agave", "Malted barley", "Grapes"],
+          "Sugarcane, as molasses or fresh juice",
+          ["Agave, roasted and crushed", "Malted barley, like whiskey", "Grapes, like brandy"],
           "All rum comes from sugarcane: most from molasses, some from fresh juice or syrup.",
         ),
         ask(
           "What makes rhum agricole different?",
-          "It's made from fresh sugarcane juice instead of molasses",
+          "It's distilled from fresh cane juice, not molasses",
           [
-            "It's aged at least ten years",
-            "It's flavored with spices",
-            "It's made from beet sugar",
+            "It's aged at least ten years in oak",
+            "It's flavored with spices after distilling",
+            "It's made from beet sugar instead of cane",
           ],
           "Rhum agricole is distilled from fresh cane juice, which gives it a grassy, vegetal character.",
+        ),
+        situation(
+          "A guest orders a Mai Tai and you're out of the Jamaican rum the spec calls for. What do you do?",
+          "Tell the guest and suggest the closest rum you have, or another drink",
+          [
+            "Use white rum; rum is rum",
+            "Use spiced rum, since tiki drinks are spiced",
+            "Make it without the missing rum",
+          ],
+          "Different rums taste very different, and the guest ordered a specific drink. Say what's changed and let them choose.",
         ),
       ],
     },
@@ -144,14 +162,18 @@ export const spirits: CourseInput = {
         ),
         ask(
           "How long is a reposado aged?",
-          "At least two months and less than a year",
-          ["Not at all", "At least three years", "Exactly one year"],
+          "Two months to under a year",
+          ["It's unaged, just rested", "At least three years", "Exactly one year in oak"],
           "Reposado means rested: two to twelve months in oak.",
         ),
-        ask(
-          "What gives many mezcals their smoky flavor?",
+        situation(
+          "A guest tries mezcal for the first time and asks why it tastes smoky. What do you tell them?",
           "Roasting the agave in earthen pits",
-          ["Adding liquid smoke", "Aging in charred barrels", "Distilling over a wood fire"],
+          [
+            "It's aged in charred barrels",
+            "It's distilled over a wood fire",
+            "It's made from a smoky agave species",
+          ],
           "Traditional mezcal roasts the agave hearts in pits fired with wood, and the smoke carries into the spirit.",
         ),
       ],
@@ -199,10 +221,14 @@ export const spirits: CourseInput = {
           ["Used wine barrels", "Stainless steel tanks", "Any wooden barrel"],
           "Bourbon is aged in new charred oak, which is why used bourbon barrels go on to age Scotch, rum and tequila.",
         ),
-        ask(
-          "Does bourbon have to be made in Kentucky?",
-          "No, anywhere in the United States",
-          ["Yes, only in Kentucky", "Only in Kentucky or Tennessee", "Only in the South"],
+        situation(
+          "A guest insists that real bourbon has to come from Kentucky. What's accurate?",
+          "Bourbon can be made anywhere in the United States",
+          [
+            "It has to be made in Kentucky",
+            "It has to be made in Kentucky or Tennessee",
+            "It has to be aged in Kentucky",
+          ],
           "Bourbon must be made in the US. Most of it comes from Kentucky, but that's not required.",
         ),
       ],
@@ -228,12 +254,6 @@ export const spirits: CourseInput = {
           "Specs like the Rusty Nail and Penicillin call for blended Scotch as the base. The Penicillin then floats a little peated Islay Scotch on top for smoke.",
         ),
         ask(
-          "What's the minimum age for Scotch whisky?",
-          "Three years in oak",
-          ["No minimum", "Two years", "Ten years"],
-          "Scotch must be aged at least three years in oak casks in Scotland. Irish whiskey has the same minimum.",
-        ),
-        ask(
           "What makes a Scotch a single malt?",
           "100% malted barley, from one distillery",
           [
@@ -243,11 +263,11 @@ export const spirits: CourseInput = {
           ],
           "Single malt means only malted barley, distilled in pot stills, all at one distillery. It can blend many barrels from that distillery.",
         ),
-        ask(
-          "Where does the smoky flavor in a peated whisky come from?",
-          "Barley dried over peat smoke",
-          ["Charred barrels", "Added smoke flavoring", "A long aging time"],
-          "Peat smoke from drying the malted barley carries into the whisky. Islay is the region best known for it.",
+        situation(
+          "A guest asks for a smoky Scotch. Which is your best bet?",
+          "A peated single malt, like many from Islay",
+          ["The oldest Scotch on the shelf", "Any blended Scotch", "An Irish whiskey"],
+          "Smoke comes from barley dried over peat, not from age. Islay is the region best known for peated malts.",
         ),
       ],
     },
@@ -286,7 +306,7 @@ export const spirits: CourseInput = {
         ask(
           "What is Calvados made from?",
           "Apples, and sometimes pears",
-          ["Grapes", "Sugarcane", "Plums"],
+          ["Grapes, like Cognac", "Sugarcane, like rum", "Plums, like slivovitz"],
           "Calvados is the apple brandy of Normandy, and it may include pears.",
         ),
       ],
@@ -315,20 +335,32 @@ export const spirits: CourseInput = {
         ask(
           "What is vermouth?",
           "A fortified wine flavored with botanicals",
-          ["A whiskey liqueur", "A type of gin", "A bitter made from roots"],
+          [
+            "A whiskey-based herbal liqueur",
+            "A lightly sweetened style of gin",
+            "A bitter made from roots and bark",
+          ],
           "Vermouth is wine, fortified with spirit and flavored with herbs and spices. That's why it belongs in the fridge once opened.",
         ),
         ask(
           "How are cocktail bitters like Angostura used?",
           "A few dashes, to season the drink",
-          ["As the base spirit", "Poured by the ounce", "Only as a garnish spray"],
+          [
+            "Poured by the half ounce, like a liqueur",
+            "As a float on top of the drink",
+            "Only in hot drinks",
+          ],
           "Bitters are very concentrated. A dash or two adds depth the way salt and pepper season food.",
         ),
-        ask(
-          "Which of these is a liqueur?",
-          "Triple sec",
-          ["Rye whiskey", "Dry vermouth", "London dry gin"],
-          "Triple sec is an orange liqueur: a spirit that's been sweetened and flavored.",
+        situation(
+          "An opened bottle of sweet vermouth has been on the back bar for two months. A Manhattan order comes in. What do you do?",
+          "Use a fresh bottle from the fridge and pull the old one",
+          [
+            "Use it; vermouth is fortified, so it keeps",
+            "Use it, but add an extra dash of bitters to cover it",
+            "Use dry vermouth instead",
+          ],
+          "Opened vermouth oxidizes within weeks and tastes flat and sour. Fortified doesn't mean it keeps like a spirit.",
         ),
       ],
     },
@@ -337,36 +369,38 @@ export const spirits: CourseInput = {
       title: "Spirits review",
       summary: "Check you can tell what's in the bottle.",
       blocks: [
-        text("One question on each part of the course."),
-        ask(
-          "A guest asks what makes their drink a bourbon and not just whiskey. Which is part of the answer?",
-          "It's at least 51% corn and aged in new charred oak",
-          ["It's made in Kentucky", "It's aged at least ten years", "It's made from malted barley"],
-          "Bourbon is made in the US from at least 51% corn and aged in new charred oak. Kentucky is common but not required.",
-        ),
-        ask(
-          "Which tequila has been aged the longest?",
+        text("One question on each part of the course, the way guests ask them."),
+        situation(
+          "A guest asks for a tequila that's been aged the longest you have. The shelf has blanco, reposado and añejo. Which do you pour?",
           "Añejo",
-          ["Blanco", "Reposado"],
+          ["Reposado", "Blanco", "They're all aged about the same"],
           "Añejo is aged one to three years. Reposado is two to twelve months, and blanco is unaged or rested briefly.",
         ),
-        ask(
-          "Which spirit is defined by juniper?",
-          "Gin",
-          ["Vodka", "Rum", "Pisco"],
-          "Juniper must be gin's leading flavor.",
-        ),
-        ask(
-          "Which Cognac has been aged at least ten years?",
-          "XO",
-          ["VS", "VSOP", "Every Cognac"],
-          "XO is aged at least ten years; VSOP at least four; VS at least two.",
+        situation(
+          'A guest asks what "straight" on a bourbon label means. What do you tell them?',
+          "It's been aged at least two years",
+          ["It's bottled at 100 proof", "It's from a single barrel", "It has no water added"],
+          "Straight bourbon has been aged at least two years. Plain bourbon has no minimum age.",
         ),
         ask(
           "What's the base of a Caipirinha, and what's it made from?",
           "Cachaça, from fresh sugarcane juice",
-          ["Rum, from molasses", "Pisco, from grapes", "Mezcal, from agave"],
+          [
+            "Rum, from sugarcane molasses",
+            "Pisco, from fermented grapes",
+            "Mezcal, from roasted agave",
+          ],
           "Cachaça is Brazil's sugarcane-juice spirit.",
+        ),
+        situation(
+          "A guest asks why vodka has so little flavor compared with gin. What do you tell them?",
+          "Vodka is distilled near neutral; gin gets botanicals",
+          [
+            "Vodka is watered down more before bottling",
+            "Vodka is always made from potatoes",
+            "Gin is aged in barrels and vodka isn't",
+          ],
+          "Vodka is distilled close to neutral, so little of the base remains. Gin starts neutral and is then flavored, with juniper leading.",
         ),
       ],
     },
