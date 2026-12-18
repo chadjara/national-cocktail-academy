@@ -40,8 +40,12 @@ export const oldFashioneds: CourseInput = familyCourse({
       ),
       situation(
         "You build an Old Fashioned and serve it the moment the whiskey goes over the ice. The guest says it's hot and harsh. What did you skip?",
-        "Stirring it over the ice to chill and dilute it",
-        ["Adding more sugar", "Shaking it", "Adding a splash of soda"],
+        "Stirring it over the ice to chill it",
+        [
+          "Adding more sugar to soften it",
+          "Shaking it with ice first",
+          "Topping it with a splash of soda",
+        ],
         "The water from the ice is part of the drink. Stir it in the glass until it's cold and the whiskey has opened up.",
       ),
     ],
@@ -96,7 +100,7 @@ export const oldFashioneds: CourseInput = familyCourse({
       questions: [
         situation(
           "A guest's Sazerac tastes overwhelmingly of licorice. What went wrong?",
-          "The excess absinthe wasn't poured out of the glass",
+          "The excess absinthe wasn't poured out",
           [
             "Too many dashes of Peychaud's",
             "The lemon zest was dropped in",
@@ -109,7 +113,7 @@ export const oldFashioneds: CourseInput = familyCourse({
           "Make it with rye whiskey in place of the Cognac",
           [
             "Tell them the Sazerac is only made with Cognac",
-            "Make it with rye and add Angostura",
+            "Make it with rye and serve it over ice",
             "Make it with rye over ice",
           ],
           "Rye Sazeracs are common, especially in the US. Change only the base spirit.",
@@ -140,9 +144,9 @@ export const oldFashioneds: CourseInput = familyCourse({
         ),
         ask(
           "Why is the Oaxaca Old Fashioned served over one large cube?",
-          "It melts slowly, so the drink stays cold without watering down fast",
+          "It melts slowly, so it waters down slowly",
           [
-            "It makes the drink look bigger",
+            "It's colder than the same weight of cubes",
             "Crushed ice would hide the smoke",
             "It chills the drink faster than cubes",
           ],
@@ -172,11 +176,15 @@ export const oldFashioneds: CourseInput = familyCourse({
           ],
           "Fernet is a small measure for a reason. A heavy pour takes over the rye completely.",
         ),
-        ask(
-          "What does the Fernet-Branca add to a Toronto?",
-          "A bitter, minty backbone",
-          ["Most of the sweetness", "A smoky note", "Citrus brightness"],
-          "Fernet is a bitter, mint-forward amaro. A little of it makes the Toronto drier and more complex than a plain rye Old Fashioned.",
+        situation(
+          "A guest orders a Toronto on the rocks. What do you do?",
+          "Stir it as usual and strain it over fresh ice in a rocks glass",
+          [
+            "Build it over ice in the glass without stirring",
+            "Shake it and strain it over ice",
+            "Tell them it's only served up",
+          ],
+          "Our spec is served up, but on the rocks is an easy change: stir to chill and dilute first, then strain over fresh ice.",
         ),
       ],
     },

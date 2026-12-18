@@ -77,7 +77,7 @@ export const barTools: CourseInput = {
       blocks: [
         text(
           "A cocktail is a balance of strong, sweet, sour and bitter. A quarter ounce too much lime and a Daiquiri is sharp; too little and it's flat. Professionals measure every pour, every time, with a jigger.",
-          "The standard US jigger has a 1 oz cup on one end and a 2 oz cup on the other, with lines inside for ¼, ½ and ¾ oz (some have 1½ oz too). House pours vary: most US bars pour 1½ oz for a shot or a highball, some 1¼ oz. Learn your bar's.",
+          "A common US jigger has a 1 oz cup on one end and a 2 oz cup on the other, with lines inside for ¼, ½ and ¾ oz (some have 1½ oz too). House pours vary: most US bars pour 1½ oz for a shot or a highball, some 1¼ oz. Learn your bar's.",
         ),
         { kind: "tools", tools: ["jigger"] },
         steps("A clean, accurate pour", [
@@ -101,7 +101,7 @@ export const barTools: CourseInput = {
           "Fill the jigger right to the rim. Stopping short shorts every drink, and a domed pour adds extra you can't see.",
         ),
         situation(
-          "A coworker's Daiquiris taste sharper and thinner than yours, from the same spec and the same batch of lime. You watch them pour. What's most likely?",
+          "A coworker's Daiquiris come out smaller and less balanced than yours, from the same spec and the same lime. You watch them pour. What's most likely?",
           "They stop each jigger pour just below the rim",
           [
             "They're using a different brand of rum",
@@ -137,7 +137,7 @@ export const barTools: CourseInput = {
         ),
         situation(
           "After a hard shake, the tins won't come apart. What do you do?",
-          "Strike the large tin with the heel of your hand where the two tins meet",
+          "Strike the large tin where the two tins meet",
           [
             "Twist the two tins in opposite directions",
             "Bang the bottom of the tins on the bar top",
@@ -217,7 +217,7 @@ export const barTools: CourseInput = {
         ),
         situation(
           "While you stir a Manhattan, the ice clatters loudly and chips against the glass. What's the fix?",
-          "Keep the back of the spoon against the glass so the spoon and ice move as one",
+          "Keep the back of the spoon against the glass",
           [
             "Stir faster so it's done sooner",
             "Stir up and down instead of around",
@@ -239,7 +239,7 @@ export const barTools: CourseInput = {
         points([
           "A Y-peeler cuts wide twists fast. Take the zest, not the bitter white pith.",
           "A channel knife cuts long, thin spirals.",
-          "A citrus press juices halves fast and leaves the bitter peel oils behind.",
+          "A citrus press juices halves fast, and squeezes a little oil from the peel into the juice too.",
           "Cut on a board, never in your hand, and keep the knife sharp.",
         ]),
         warning(
@@ -327,9 +327,9 @@ export const barTools: CourseInput = {
         ),
         situation(
           "You batch Negronis for a party: 20 drinks' worth of gin, Campari and sweet vermouth in one bottle. How do you serve each one?",
-          "Measure a portion, stir it with ice as usual, and strain over fresh ice",
+          "Pour a measured portion over ice in the glass and stir it, as the spec does",
           [
-            "Pour it straight from the bottle over ice, since it's already mixed",
+            "Pour a portion over ice and serve it without stirring",
             "Shake each portion hard with ice to save time",
             "Add the ice to the batch bottle so it's cold and ready",
           ],
@@ -362,7 +362,7 @@ export const barTools: CourseInput = {
           "Shaken drinks are strained with a Hawthorne, which is made to fit over a shaker tin. The shaker's ice stays behind.",
         ),
         ask(
-          "Which tool cuts the long spiral of peel on a Horse's Neck?",
+          "Which tool is made to cut long, thin spirals of peel, like the one on a Horse's Neck?",
           "Channel knife",
           ["Y-peeler", "Paring knife", "Citrus press"],
           "A channel knife cuts a long, thin continuous spiral. A Y-peeler cuts wide, short twists.",

@@ -33,23 +33,23 @@ export const martinisAndManhattans: CourseInput = familyCourse({
       ),
       ask(
         "Why are Martinis and Manhattans stirred?",
-        "They have no citrus or juice, so stirring keeps them clear and silky",
+        "No citrus or juice, so stirring keeps them clear",
         [
-          "Shaking would make them too cold",
+          "Shaking would make them too cold to taste",
           "Stirring dilutes them more than shaking",
-          "Shaking would bruise the gin",
+          "Shaking would bruise the gin's botanicals",
         ],
         "Drinks of only spirits and wines are stirred for a clear, silky texture. Shaking adds air and ice chips and clouds them.",
       ),
       ask(
         "Which vermouth goes in a classic Manhattan?",
         "Sweet (red) vermouth",
-        ["Dry (white) vermouth", "Blanc vermouth", "Equal sweet and dry"],
-        "The Manhattan is rye with sweet vermouth and Angostura bitters. Equal sweet and dry makes it a Perfect Manhattan.",
+        ["Dry (white) vermouth", "Blanc vermouth", "Lillet Blanc"],
+        "The Manhattan is rye with sweet vermouth and Angostura bitters. Dry vermouth belongs in the Martini.",
       ),
       situation(
         "Your Manhattans taste flat and slightly sour tonight, though the spec and stir haven't changed. What do you check first?",
-        "How long the sweet vermouth has been open, and whether it was refrigerated",
+        "How long the sweet vermouth has been open",
         [
           "Whether the rye is a new bottle",
           "Whether the cherries are fresh",
@@ -74,8 +74,12 @@ export const martinisAndManhattans: CourseInput = familyCourse({
       questions: [
         situation(
           'A guest orders a Martini "bone dry". What do you do?',
-          "Use only a few drops of dry vermouth, or just rinse the glass with it",
-          ["Shake it so it's extra cold", "Double the vermouth", "Leave out the garnish"],
+          "Use a few drops of dry vermouth, or just a rinse",
+          [
+            "Shake it so it's extra cold and extra dry",
+            "Double the dry vermouth for extra dryness",
+            "Leave out the garnish so it's drier",
+          ],
           "Dry means less vermouth. Bone dry means almost none: a few drops or a rinse.",
         ),
         situation(
@@ -108,17 +112,17 @@ export const martinisAndManhattans: CourseInput = familyCourse({
           [
             "Tell them a Manhattan has to be rye",
             "Make it with bourbon and dry vermouth",
-            "Add syrup to make up for the bourbon's sweetness",
+            "Make it with bourbon and double the bitters",
           ],
           "Rye is the classic base, and bourbon is a widely ordered alternative. Make what the guest asked for.",
         ),
-        ask(
-          "What's different about a Perfect Manhattan?",
-          "The vermouth is split equally between sweet and dry",
+        situation(
+          "A guest orders a Perfect Manhattan. What do you change?",
+          "Split the vermouth equally between sweet and dry",
           [
-            "It uses the best rye on the shelf",
-            "It's made with dry vermouth only",
-            "It has extra bitters and two cherries",
+            "Use the best rye on the shelf",
+            "Use dry vermouth only",
+            "Add extra bitters and two cherries",
           ],
           "Perfect means split vermouth. Everything else, including the stir and the glass, stays the same.",
         ),
@@ -141,7 +145,7 @@ export const martinisAndManhattans: CourseInput = familyCourse({
           'A guest asks for their Negroni "on one big rock". What do you do?',
           "Stir it in a mixing glass and strain it over one large cube in a rocks glass",
           [
-            "Build it over cubed ice as usual and add a large cube on top",
+            "Pour it straight over the large cube without stirring first",
             "Shake it and strain it over a large cube",
             "Serve it up, since a large cube waters it down",
           ],
@@ -149,7 +153,7 @@ export const martinisAndManhattans: CourseInput = familyCourse({
         ),
         situation(
           "A guest orders a Negroni up. What do you do?",
-          "Stir it with ice in a mixing glass and strain it into a chilled cocktail glass",
+          "Stir it, then strain it into a chilled cocktail glass",
           [
             "Build it in a rocks glass without ice",
             "Shake it and strain it into a coupe",
@@ -165,8 +169,8 @@ export const martinisAndManhattans: CourseInput = familyCourse({
         "The Negroni's whiskey cousin: bourbon or rye, Campari and sweet vermouth, stirred and served up with orange zest.",
       why: "The base is pushed up to 45 ml of whiskey against 30 ml each of Campari and vermouth. Whiskey is rounder and richer than gin, and the extra measure keeps it from tasting like Campari alone. It's stirred and served up, not built over ice like the Negroni.",
       mistakes: [
-        "Building it in equal parts like a Negroni, which lets the Campari dominate.",
-        "Serving it on the rocks without asking: the spec is served up.",
+        "Pouring it in equal parts when you mean our spec. Equal parts is the original build, and it leans harder on the Campari.",
+        "Serving it up or on the rocks without asking. Our spec is up; many bars pour it on the rocks.",
       ],
       finish:
         "Clear, deep red-brown in a chilled cocktail glass with orange zest. Rich and bittersweet, warmer and rounder than a Negroni.",
@@ -182,14 +186,14 @@ export const martinisAndManhattans: CourseInput = familyCourse({
           "The spec calls for bourbon or rye. Rye makes it a little spicier and drier; mention it if the guest seems particular.",
         ),
         ask(
-          "Why does the Boulevardier use more whiskey than the Negroni uses gin?",
+          "Why does our Boulevardier spec use more whiskey than the Negroni uses gin?",
           "The extra whiskey keeps the Campari and vermouth from taking over",
           [
             "Whiskey is weaker than gin",
             "It's served up, so it needs more volume",
             "Bourbon is sweeter, so it needs less vermouth",
           ],
-          "At equal parts, whiskey drinks often taste mostly of Campari. A bigger base puts the whiskey back in front.",
+          "Equal parts, the original build, leans toward the Campari. Our spec's bigger base puts the whiskey in front.",
         ),
       ],
     },
@@ -217,7 +221,7 @@ export const martinisAndManhattans: CourseInput = familyCourse({
         ),
         ask(
           "How does a Martinez differ from a Dry Martini?",
-          "Equal parts gin and sweet vermouth, with maraschino and orange bitters",
+          "Equal gin and sweet vermouth, plus maraschino",
           [
             "It's shaken and served on the rocks",
             "It uses dry vermouth and an olive",
@@ -240,8 +244,8 @@ export const martinisAndManhattans: CourseInput = familyCourse({
         "Clear amber in a chilled cocktail glass, with a lemon twist or a cherry. Rich, spicy and herbal, smooth enough to sip slowly.",
       questions: [
         situation(
-          "A guest orders a Vieux Carré on the rocks. What do you do?",
-          "Stir it with ice and strain it over one large cube in a rocks glass",
+          'A guest orders a Vieux Carré "on one big rock". What do you do?',
+          "Stir it, then strain it over one large cube",
           [
             "Build it over cubed ice in a rocks glass",
             "Shake it and strain it over fresh ice",

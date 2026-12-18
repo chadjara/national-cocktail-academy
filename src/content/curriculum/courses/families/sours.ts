@@ -103,7 +103,7 @@ export const sours: CourseInput = familyCourse({
           "Shake it as usual, strain it over fresh ice in a rocks glass, and skip the rim",
           [
             "Build it in a rocks glass over ice without shaking",
-            "Shake it and pour everything, shaker ice included, into the glass",
+            "Strain it into a coupe and add a few ice cubes",
             "Serve it up anyway; the spec is served up",
           ],
           "Rocks changes the glass and the ice, not the method. Shaker ice is broken and wet, so it's strained over fresh ice.",
@@ -130,7 +130,7 @@ export const sours: CourseInput = familyCourse({
         "Pouring the shaker ice into the glass instead of straining over fresh ice.",
       ],
       finish:
-        "Golden over fresh ice in a rocks glass, with a half orange slice and a cherry. With egg white, a thick white cap of foam; without, a light froth. Sour first, then sweet, with the bourbon clearly in front.",
+        "Golden over fresh ice in a rocks glass, with a half orange slice and a cherry. With egg white, if the guest wanted it, a thick white cap of foam; without, a light froth. Sour first, then sweet, with the bourbon clearly in front.",
       specRecall: true,
       questions: [
         situation(
@@ -139,9 +139,9 @@ export const sours: CourseInput = familyCourse({
           [
             "Make it with the egg white; there's only a little",
             "Tell them you can't make a Whiskey Sour",
-            "Use cream in place of the egg white",
+            "Use honey syrup in place of the simple syrup",
           ],
-          "Egg white is optional in the spec, and it's the only animal product in the drink. Leave it out and say so.",
+          "Egg white is optional in the spec. Leave it out and say so, and keep honey out of it too.",
         ),
         situation(
           "A guest asks for their Whiskey Sour up, not on the rocks. What do you do?",
@@ -202,18 +202,22 @@ export const sours: CourseInput = familyCourse({
       questions: [
         situation(
           'A guest orders a Gimlet "with Rose\'s". What are they asking for?',
-          "The original style, made with sweetened lime cordial instead of fresh lime and syrup",
+          "The original, made with lime cordial instead of fresh lime",
           [
-            "A Gimlet with a rose-flavored syrup",
-            "A Gimlet topped with rosé wine",
-            "A Gimlet with extra fresh lime",
+            "A Gimlet made with Plymouth gin instead of London dry",
+            "A Gimlet served on the rocks instead of up",
+            "A Gimlet with extra fresh lime and less syrup",
           ],
           "Rose's is a brand of lime cordial, and gin with lime cordial is how the Gimlet began. Make what the guest ordered.",
         ),
         situation(
           "Your Gimlet tastes sharp and is barely cold. The measures were right. What's the likely cause?",
-          "It was shaken too briefly or with too little ice",
-          ["There's too much syrup", "The gin was too cold", "It should have been stirred"],
+          "A short shake, or too little ice",
+          [
+            "There's too much syrup in it",
+            "The gin was too cold from the freezer",
+            "It should have been stirred",
+          ],
           "A cold, properly diluted sour tastes rounder. A short shake leaves the lime sharp and the drink warm.",
         ),
       ],
@@ -222,7 +226,7 @@ export const sours: CourseInput = familyCourse({
       id: "cosmopolitan",
       focus:
         "Citrus vodka, orange liqueur, lime and cranberry, shaken and served up. A tart drink, not a juice.",
-      why: "Vodka, triple sec and lime make the sour; the cranberry adds a pale pink color and a dry tartness. There's twice as much cranberry as lime, but still less than the vodka, so it stays a cocktail, not a red juice.",
+      why: "Vodka, triple sec and lime make the sour; the cranberry adds a pale pink color and a little tartness. There's twice as much cranberry as lime, but still less than the vodka, so it stays a cocktail, not a red juice.",
       mistakes: [
         "Over-pouring the cranberry until it's deep red and tastes like juice.",
         "Leaving out the lime because the cranberry seems sour enough.",
@@ -239,10 +243,10 @@ export const sours: CourseInput = familyCourse({
         ),
         ask(
           "What does the cranberry juice do in a Cosmopolitan?",
-          "Adds a pale pink color and a dry tartness",
+          "Mostly color, with a little tartness",
           [
             "Replaces the lime as the sour",
-            "Sweetens the drink in place of syrup",
+            "It's the main sweetener, replacing the triple sec",
             "Lengthens it into a long drink",
           ],
           "The lime is the sour and the triple sec the sweetener. Cranberry brings color and a little extra tartness.",
@@ -265,7 +269,7 @@ export const sours: CourseInput = familyCourse({
           "A guest orders a Pisco Sour but doesn't want egg. What do you do?",
           "Explain the egg white makes its foam, and offer it without, with no foam",
           [
-            "Make it without the egg white and don't mention it",
+            "Shake it harder without egg to build a foam anyway",
             "Use cream to make the foam instead",
             "Tell them it can't be made without egg",
           ],
@@ -277,7 +281,7 @@ export const sours: CourseInput = familyCourse({
           [
             "To make the drink more bitter",
             "To hold the foam together",
-            "To mark which drink has egg in it",
+            "To thin the foam so it settles",
           ],
           "The guest smells the bitters on every sip. Stirred in, they'd vanish into the drink.",
         ),
@@ -298,14 +302,18 @@ export const sours: CourseInput = familyCourse({
         situation(
           "A guest says their Last Word is cloyingly sweet. The lime was measured. What's the likely cause?",
           "Syrup was added, or the liqueurs were over-poured",
-          ["It was shaken too hard", "There's too much gin", "It needed a garnish"],
+          [
+            "It was shaken too hard and too long",
+            "There's too much gin for the liqueurs",
+            "It was served without a garnish",
+          ],
           "The Chartreuse and maraschino carry all the sugar. Any extra sweetness tips it over.",
         ),
         situation(
           "A guest orders a Last Word and you're out of green Chartreuse. What do you do?",
           "Tell them, and suggest another drink",
           [
-            "Use yellow Chartreuse and don't mention it",
+            "Use yellow Chartreuse; it's the same liqueur",
             "Use extra maraschino to make up the volume",
             "Leave it out and add more gin",
           ],

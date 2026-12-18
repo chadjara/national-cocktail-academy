@@ -63,7 +63,7 @@ export const spirits: CourseInput = {
         points(
           [
             "London dry: a style, not a place. Botanicals are added by redistillation, and no flavoring is added afterward.",
-            "Old Tom: a slightly sweeter style, used in the Tom Collins and Martinez.",
+            "Old Tom: a slightly sweeter style, used in the Tom Collins, and historically in the Martinez.",
             "Contemporary gins: juniper still leads, but other botanicals are more forward.",
           ],
           "Gin styles you'll see behind the bar",
@@ -76,7 +76,7 @@ export const spirits: CourseInput = {
         ),
         situation(
           "A guest asks whether the London dry gin in their Martini is made in London. What's accurate?",
-          "Not necessarily. London dry is a style, and it can be made anywhere",
+          "No. London dry is a style made anywhere",
           [
             "Yes, it must be made in London",
             "It must be made in England",
@@ -110,17 +110,17 @@ export const spirits: CourseInput = {
         ),
         ask(
           "What is rum distilled from?",
-          "Sugarcane products, such as molasses or cane juice",
-          ["Agave", "Malted barley", "Grapes"],
+          "Sugarcane, as molasses or fresh juice",
+          ["Agave, roasted and crushed", "Malted barley, like whiskey", "Grapes, like brandy"],
           "All rum comes from sugarcane: most from molasses, some from fresh juice or syrup.",
         ),
         ask(
           "What makes rhum agricole different?",
-          "It's made from fresh sugarcane juice instead of molasses",
+          "It's distilled from fresh cane juice, not molasses",
           [
-            "It's aged at least ten years",
-            "It's flavored with spices",
-            "It's made from beet sugar",
+            "It's aged at least ten years in oak",
+            "It's flavored with spices after distilling",
+            "It's made from beet sugar instead of cane",
           ],
           "Rhum agricole is distilled from fresh cane juice, which gives it a grassy, vegetal character.",
         ),
@@ -162,8 +162,8 @@ export const spirits: CourseInput = {
         ),
         ask(
           "How long is a reposado aged?",
-          "At least two months and less than a year",
-          ["Not at all", "At least three years", "Exactly one year"],
+          "Two months to under a year",
+          ["It's unaged, just rested", "At least three years", "Exactly one year in oak"],
           "Reposado means rested: two to twelve months in oak.",
         ),
         situation(
@@ -306,7 +306,7 @@ export const spirits: CourseInput = {
         ask(
           "What is Calvados made from?",
           "Apples, and sometimes pears",
-          ["Grapes", "Sugarcane", "Plums"],
+          ["Grapes, like Cognac", "Sugarcane, like rum", "Plums, like slivovitz"],
           "Calvados is the apple brandy of Normandy, and it may include pears.",
         ),
       ],
@@ -335,7 +335,11 @@ export const spirits: CourseInput = {
         ask(
           "What is vermouth?",
           "A fortified wine flavored with botanicals",
-          ["A whiskey liqueur", "A type of gin", "A bitter made from roots"],
+          [
+            "A whiskey-based herbal liqueur",
+            "A lightly sweetened style of gin",
+            "A bitter made from roots and bark",
+          ],
           "Vermouth is wine, fortified with spirit and flavored with herbs and spices. That's why it belongs in the fridge once opened.",
         ),
         ask(
@@ -381,12 +385,16 @@ export const spirits: CourseInput = {
         ask(
           "What's the base of a Caipirinha, and what's it made from?",
           "Cachaça, from fresh sugarcane juice",
-          ["Rum, from molasses", "Pisco, from grapes", "Mezcal, from agave"],
+          [
+            "Rum, from sugarcane molasses",
+            "Pisco, from fermented grapes",
+            "Mezcal, from roasted agave",
+          ],
           "Cachaça is Brazil's sugarcane-juice spirit.",
         ),
         situation(
           "A guest asks why vodka has so little flavor compared with gin. What do you tell them?",
-          "Vodka is distilled close to neutral; gin is flavored with botanicals",
+          "Vodka is distilled near neutral; gin gets botanicals",
           [
             "Vodka is watered down more before bottling",
             "Vodka is always made from potatoes",

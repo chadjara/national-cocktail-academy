@@ -188,12 +188,6 @@ export const glasswareAndIce: CourseInput = {
           ],
           "Glass shards in ice are invisible. Burn the ice: melt it all with hot water, clean the bin, refill it.",
         ),
-        ask(
-          "Where do you hold a stemmed glass?",
-          "By the stem",
-          ["By the rim", "By the bowl", "Anywhere, as long as your hands are clean"],
-          "The stem keeps fingerprints and warmth off the bowl, and your hands away from where the guest drinks.",
-        ),
         situation(
           "You're about to strain a Martini and notice a small chip on the rim of the glass. What do you do?",
           "Set the glass aside to be thrown away and use another",
@@ -229,7 +223,7 @@ export const glasswareAndIce: CourseInput = {
         ),
         ask(
           "Why does crushed ice suit a Mint Julep?",
-          "It chills fast and frosts the cup, and the melt opens up a strong drink",
+          "It chills fast, frosts the cup and dilutes",
           [
             "It melts more slowly than cubes",
             "It waters the drink down less than cubes",

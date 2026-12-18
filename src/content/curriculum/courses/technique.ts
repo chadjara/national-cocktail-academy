@@ -71,7 +71,7 @@ export const technique: CourseInput = {
         ),
         warning(
           "Raw egg",
-          "Use fresh, pasteurized egg white where you can. Tell guests when a drink contains raw egg, and ask before you make one: egg is a common allergen, and many vegans won't drink it.",
+          "Use fresh, pasteurized egg white where you can. Tell guests when a drink contains raw egg, and ask before you make one: egg is a common allergen, and vegans don't drink it.",
         ),
         ask(
           "What is a dry shake?",
@@ -196,11 +196,11 @@ export const technique: CourseInput = {
         ),
         ask(
           "Why does a Caipirinha muddle lime wedges instead of using squeezed juice?",
-          "Muddling the wedges releases the oils in the peel as well as the juice",
+          "The peel's oils come out as well as the juice",
           [
-            "It's faster than juicing",
+            "It's faster than juicing limes to order",
             "Muddled lime is less sour than juice",
-            "Squeezed juice would curdle with cachaça",
+            "Squeezed juice would make it too sour",
           ],
           "The peel's oils are part of the Caipirinha's flavor. The sugar helps scrape them out as you press.",
         ),
@@ -264,7 +264,11 @@ export const technique: CourseInput = {
         situation(
           "A stirred Manhattan tastes hot and harsh. What happened?",
           "It wasn't stirred long enough, so it's under-diluted",
-          ["It was stirred too long", "It needed more vermouth", "The glass was too cold"],
+          [
+            "It was stirred too long and over-diluted",
+            "It needed more sweet vermouth to soften it",
+            "The glass was too cold for the whiskey",
+          ],
           "Too little dilution leaves the alcohol harsh. Stir longer next time.",
         ),
         situation(
@@ -314,8 +318,8 @@ export const technique: CourseInput = {
           "Sweet and sour balance each other. A small amount of the missing side fixes it; more rum or more water only makes a bigger, flatter drink.",
         ),
         situation(
-          "Since a new case of limes came in, every Margarita tastes sharp and sour, though you're measuring the spec exactly. What's the best fix?",
-          "Taste the lime, then add a little more sweetener to the spec for this batch and tell the team",
+          "Since a new case of limes came in, every Gimlet tastes sharp and sour, though you're measuring the spec exactly. What's the best fix?",
+          "Taste the lime, nudge the syrup up a little for this batch, and tell the team",
           [
             "Cut the lime in half on every drink",
             "Keep the spec exactly; it's correct on paper",
@@ -325,11 +329,11 @@ export const technique: CourseInput = {
         ),
         situation(
           "A guest sends back their Whiskey Sour as too sour. Your spec and measures were right. What do you do?",
-          "Thank them, remake it with a touch more syrup, and taste it before it goes back",
+          "Thank them and remake it a touch sweeter, tasting it first",
           [
-            "Explain that it's the house spec",
-            "Stir some sugar into their drink",
-            "Add more whiskey to soften it",
+            "Explain politely that it's the house spec and can't change",
+            "Stir a spoonful of sugar into the drink they have",
+            "Add more whiskey to the drink to soften the sourness",
           ],
           "Taste is personal, and the guest is the one drinking it. Remake it to their taste, and taste it yourself before it leaves the bar.",
         ),
@@ -360,17 +364,17 @@ export const technique: CourseInput = {
         ),
         situation(
           "A guest asks for something like a Paloma, but without alcohol. What do you make?",
-          "Grapefruit soda, fresh lime and a pinch of salt over ice, in a highball glass",
+          "Grapefruit soda, lime and a pinch of salt, in a highball",
           [
-            "Grapefruit soda in a pint glass with a straw",
+            "Grapefruit soda over ice in a pint glass with a straw",
             "A Paloma with half the tequila",
-            "Lime juice and simple syrup topped with soda in whatever glass is clean",
+            "Grapefruit juice and syrup, shaken and served up",
           ],
           "Same glass, same salt and lime, same care. If you stock a non-alcoholic agave spirit, it adds backbone. Half the tequila is still alcohol, and plain soda in a pint glass isn't a drink anyone will order twice.",
         ),
         ask(
           "You make a Daiquiri with the rum left out. What happens, and what's the fix?",
-          "It tastes thin and too sweet; cut the syrup and add something with body",
+          "Thin and too sweet; cut the syrup, add body",
           [
             "It tastes the same, just weaker",
             "It tastes too sour; add more syrup",
@@ -380,10 +384,10 @@ export const technique: CourseInput = {
         ),
         situation(
           "A guest ordering a zero-proof drink asks whether there's any alcohol in the Angostura you were about to dash in. What do you tell them?",
-          "Yes. It's about 45% alcohol, so you'll leave it out unless they're fine with a trace",
+          "Yes, about 45%, so leave it out unless they're fine",
           [
             "No. Bitters are a flavoring, not a spirit",
-            "Only a little, so it still counts as zero-proof",
+            "Only orange bitters contain alcohol, not Angostura",
             "You're not sure, so you'll add it anyway",
           ],
           "Aromatic bitters are high-proof. Be honest, and let the guest decide.",

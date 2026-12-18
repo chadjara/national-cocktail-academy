@@ -39,10 +39,10 @@ export const julepsAndSmashes: CourseInput = familyCourse({
       ),
       situation(
         "You've built a Mint Julep, but the outside of the cup isn't frosting. What do you do?",
-        "Keep stirring with plenty of crushed ice until it frosts, then crown it with more ice",
+        "Keep stirring with more crushed ice until it frosts",
         [
           "Put the cup in the freezer for a minute",
-          "Add cubed ice to chill it faster",
+          "Add a few cubes of ice to chill it faster",
           "Serve it; the frost is only for looks",
         ],
         "The frost tells you the drink is properly cold and diluted. Stir with more crushed ice until it appears.",
@@ -65,8 +65,12 @@ export const julepsAndSmashes: CourseInput = familyCourse({
       questions: [
         situation(
           "A guest says the first sips of their Mojito were strong rum and the last were sugary. What did you skip?",
-          "Lifting the drink from the bottom to mix it",
-          ["Shaking it", "Muddling the mint harder", "Adding the rum first"],
+          "Lifting it from the bottom to mix it",
+          [
+            "Shaking it before topping with soda",
+            "Muddling the mint harder at the start",
+            "Adding the rum before the lime",
+          ],
           "The sugar and lime sit under the ice. One lift from the bottom with a barspoon mixes them through without knocking out the fizz.",
         ),
         situation(
@@ -97,17 +101,21 @@ export const julepsAndSmashes: CourseInput = familyCourse({
           "Why is the Mint Julep served in a metal cup?",
           "Metal frosts over and keeps the drink ice-cold",
           [
-            "Glass would crack under crushed ice",
+            "It keeps the drink from diluting",
             "Metal stops the mint from browning",
-            "It's lighter to carry on a tray",
+            "It's tradition; a glass chills just as fast",
           ],
           "The julep cup chills so fast it frosts, which keeps the drink cold and makes the serve.",
         ),
         situation(
-          "A guest says their Mint Julep is harsh and strong. It was made with crushed ice, but served right after the bourbon went in. What was missed?",
-          "Stirring until the cup frosted, to chill and dilute it",
-          ["More sugar", "Shaking it before pouring", "A splash of soda"],
-          "The dilution from stirring crushed ice is what turns 60 ml of bourbon into an easy sipper.",
+          "You're out of julep cups and a Mint Julep order comes in. What do you do?",
+          "Use a rocks glass packed with crushed ice, and tell the guest",
+          [
+            "Build it over cubed ice in a highball glass",
+            "Tell them you can't make it without a cup",
+            "Shake it and serve it up in a coupe",
+          ],
+          "Crushed ice and a long stir make the drink; the cup makes the frost. A rocks glass won't frost the same way, so say so.",
         ),
       ],
     },
@@ -125,7 +133,7 @@ export const julepsAndSmashes: CourseInput = familyCourse({
       questions: [
         situation(
           "A guest says their Caipirinha tastes bitter. What's the likely cause?",
-          "The lime was ground too hard, releasing bitterness from the pith",
+          "The pith was ground up with the lime",
           [
             "There wasn't enough cachaça",
             "The lime wedges were left in the drink",
@@ -138,8 +146,8 @@ export const julepsAndSmashes: CourseInput = familyCourse({
           "The muddled lime stays in the glass as part of the drink",
           [
             "It's too thick to strain",
-            "Straining would melt the crushed ice",
-            "Cachaça clouds if it's strained",
+            "There's nothing to strain once the lime breaks down",
+            "So it can be made faster in a rush",
           ],
           "The wedges keep giving up lime oil as the guest drinks, and they're part of the look.",
         ),
@@ -165,11 +173,11 @@ export const julepsAndSmashes: CourseInput = familyCourse({
         ),
         ask(
           "Why does the Whiskey Smash muddle lemon wedges instead of using measured juice?",
-          "Muddled wedges release the oils from the peel as well as juice",
+          "The peel's oils come out along with the juice",
           [
-            "It's quicker than juicing",
-            "Wedges are less sour than juice",
-            "Juice would curdle with the mint",
+            "It's quicker than juicing a lemon to order",
+            "Wedges are less sour than measured juice",
+            "Measured juice would make it far too sour",
           ],
           "The peel's oils add aroma that juice alone doesn't have.",
         ),

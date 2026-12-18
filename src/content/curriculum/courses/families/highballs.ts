@@ -75,20 +75,20 @@ export const highballs: CourseInput = familyCourse({
           "Offer a double, charged as a double",
           [
             "Free-pour a little extra gin",
-            "Use less tonic so it tastes stronger",
+            "Pour the gin with a heavy hand and charge a single",
             "Tell them house rules don't allow it",
           ],
           "Measured pours are fair, and they let you track how much a guest has had. A double is a menu item; a heavy hand is giving product away.",
         ),
-        ask(
-          "Why is the tonic poured down a barspoon?",
-          "It slides in gently, so less carbonation escapes",
+        situation(
+          "A guest's G&T is warm and watery five minutes after you served it. The glass had a few cubes in it. What's the fix?",
+          "Fill the glass to the top with fresh ice",
           [
-            "It mixes the gin in as it's poured",
-            "It chills the tonic on the way in",
-            "It measures the tonic",
+            "Use less ice so there's room for more tonic",
+            "Chill the gin in the freezer",
+            "Stir it harder to chill it",
           ],
-          "Tonic splashing onto ice loses its fizz. Running it down a spoon keeps the pour gentle.",
+          "A glass packed with ice stays cold and melts slowly. A few cubes in a warm glass melt fast and water the drink down.",
         ),
       ],
     },
@@ -115,10 +115,14 @@ export const highballs: CourseInput = familyCourse({
           "Same rum and cola; the Cuba Libre adds fresh lime juice, plus a wedge.",
         ),
         situation(
-          "A guest says their Cuba Libre tastes cloyingly sweet. What was most likely missed?",
-          "The lime juice",
-          ["The lime wedge garnish", "A dash of bitters", "A pinch of salt"],
-          "Without the lime juice it's just rum and cola. The wedge alone isn't enough to balance the sugar.",
+          "Your Cuba Libres keep arriving flat. You build them over ice and stir hard to mix in the lime. What do you change?",
+          "Lift once, gently, instead of stirring",
+          [
+            "Shake the rum and lime first",
+            "Pour the cola first, then the rum",
+            "Use less ice so the cola has room",
+          ],
+          "Hard stirring knocks the carbonation out of cola. One gentle lift from the bottom mixes the lime through and keeps the fizz.",
         ),
       ],
     },
@@ -150,8 +154,8 @@ export const highballs: CourseInput = familyCourse({
           "Build it over ice in a rocks glass, as the spec allows",
           [
             "Tell the guest you can't make it without a mug",
-            "Serve it up in a coupe",
-            "Shake it and serve it in a wine glass",
+            "Serve it in a chilled coupe without ice",
+            "Use a julep cup packed with crushed ice",
           ],
           "The spec says a mule cup or a rocks glass. The mug is tradition, not a requirement.",
         ),
@@ -171,9 +175,9 @@ export const highballs: CourseInput = familyCourse({
       specRecall: true,
       questions: [
         situation(
-          "A guest finds their Paloma flat and dull, though the soda is still fizzy. What's likely missing?",
+          "A guest finds their Paloma flat and dull, though the soda is still fizzy. Which step of our build was most likely skipped?",
           "The pinch of salt",
-          ["A float of mezcal", "More lime juice", "A salt rim"],
+          ["A float of mezcal", "A dash of bitters", "A salt rim"],
           "The pinch of salt in the drink brightens the grapefruit. Without it, the drink tastes flat even when it's fizzy.",
         ),
         ask(
@@ -192,7 +196,7 @@ export const highballs: CourseInput = familyCourse({
       id: "dark-n-stormy",
       focus:
         "Ginger beer with black rum floated on top for the 'storm cloud'. Pour the rum gently over a spoon so it sits on top.",
-      why: "The one highball here built in reverse: ice, ginger beer, then 60 ml of black rum floated on top. Black rum is dark and rich, so it sits as a cloud over the ginger beer until the guest stirs it in.",
+      why: "The one highball here built in reverse: ice, ginger beer, then 60 ml of black rum floated on top. Black rum is lighter than the sugary ginger beer, so poured gently it sits on top as a dark cloud until the guest stirs it in.",
       mistakes: [
         "Pouring the rum first, so there's no float.",
         "Pouring the float fast, straight from the bottle, so it sinks.",
@@ -204,19 +208,19 @@ export const highballs: CourseInput = familyCourse({
           "Why does the rum go in last on a Dark 'n' Stormy?",
           "So it floats on top as the dark 'storm cloud'",
           [
-            "Rum loses its flavor if it touches the ice",
+            "So it mixes evenly as it sinks",
             "So the ginger beer doesn't foam",
-            "So the guest can measure it",
+            "Because the spec measures the rum last",
           ],
           "The float is the look of the drink, and it makes the first sips rum-forward. The guest stirs it in.",
         ),
         situation(
-          "You pour the rum for a Dark 'n' Stormy and it sinks straight into the ginger beer. What's the fix?",
-          "Pour it slowly over the back of a barspoon held just above the drink",
+          "Your Dark 'n' Stormy floats keep disappearing into the drink. What are you doing wrong?",
+          "Pouring the rum fast, straight from the bottle",
           [
-            "Use colder rum so it's lighter",
-            "Stir the ginger beer first to settle it",
-            "Pour the rum before the ice",
+            "Using too much ice",
+            "Using ginger beer that's too cold",
+            "Pouring the ginger beer too slowly",
           ],
           "A slow pour over a spoon spreads the rum across the surface so it floats. A fast pour from the bottle plunges it in.",
         ),
@@ -239,7 +243,7 @@ export const highballs: CourseInput = familyCourse({
           "It was shaken instead of stirred or rolled",
           [
             "There was too much lemon",
-            "The tomato juice was too cold",
+            "There wasn't enough ice in the glass",
             "It needed more Worcestershire",
           ],
           "Shaking whips air into tomato juice. Roll it between tins or stir it with ice instead.",
@@ -250,7 +254,7 @@ export const highballs: CourseInput = familyCourse({
           [
             "Whether they want it shaken or stirred",
             "Whether they want it up or on the rocks",
-            "Whether they want soda in it",
+            "Whether they want it hot or cold",
           ],
           "Hot sauce, celery salt and pepper are to taste. Season the drink to the guest, not to yourself.",
         ),
@@ -262,17 +266,21 @@ export const highballs: CourseInput = familyCourse({
         "Campari and sweet vermouth with a splash of soda over ice: a lighter, lower-proof relative of the Negroni.",
       why: "Equal Campari and sweet vermouth with only a splash of soda, built over ice in a rocks glass. It's the exception to the highball ratio: the soda lifts the drink rather than lengthening it, so it stays bittersweet and full-flavored at a low strength.",
       mistakes: [
-        "Filling the glass with soda like a highball, which drowns the Campari and vermouth.",
+        "Topping it with soda like a highball when the guest expects our splash. Many bars serve it longer; follow your house serve.",
         "Using dry vermouth instead of sweet.",
       ],
       finish:
         "Clear red over ice in a rocks glass, with a half orange slice and lemon peel, lightly sparkling. Bitter orange and sweet vermouth, lifted by the soda.",
       questions: [
         situation(
-          "An Americano comes out pale and watery. What happened?",
-          "It was topped with soda like a highball instead of given a splash",
-          ["The Campari was poured short", "It was stirred too long", "It needed more ice"],
-          "The spec takes only a splash of soda. Filled up like a highball, the Campari and vermouth get washed out.",
+          "A guest finds their Americano pale and watery. It was topped up with soda like a highball. What does our spec do instead?",
+          "A splash of soda over equal Campari and vermouth",
+          [
+            "Twice the Campari, then the same soda top",
+            "The same soda top, in a taller glass",
+            "No soda, stirred and served up",
+          ],
+          "The spec takes only a splash of soda. Many bars serve it longer; if a guest finds that watery, our spec is the fix.",
         ),
         ask(
           "How is the Americano related to the Negroni?",

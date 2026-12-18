@@ -152,6 +152,24 @@ describe("curriculum", () => {
       }
     });
 
+    it("never makes the right answer the obviously longest option", () => {
+      for (const course of listCourses()) {
+        for (const lesson of course.lessons) {
+          for (const block of lesson.blocks) {
+            if (block.kind !== "question") continue;
+            const { options, answer, prompt } = block.question;
+            const correct = options[answer] ?? "";
+            const longestWrong = Math.max(
+              ...options.filter((_, i) => i !== answer).map((option) => option.length),
+            );
+            expect(correct.length, `${course.id}/${lesson.id}: ${prompt}`).toBeLessThanOrEqual(
+              longestWrong * 1.6,
+            );
+          }
+        }
+      }
+    });
+
     describe("drink lessons in the family courses", () => {
       const drinkLessons = listCourses()
         .filter((course) => course.group === "families")

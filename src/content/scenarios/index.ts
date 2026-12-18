@@ -455,10 +455,10 @@ export const scenarios: readonly Scenario[] = [
             next: "ride",
           },
           {
-            text: "Pour two doubles so their friend can join in.",
+            text: "Pour the double quickly, before last call ends.",
             outcome: "unsafe",
             feedback:
-              "Pushing more alcohol at the end of the night is the opposite of responsible service. Serve what's ordered, and only if it's safe to.",
+              "Rushing a double before the cut-off is how a guest goes from fine to impaired on the drive home. Slow the end of the night down, don't speed it up.",
           },
         ],
       },

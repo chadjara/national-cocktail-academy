@@ -19,8 +19,8 @@ export const service: CourseInput = {
         ),
         steps("Making a round of drinks", [
           "Set out all the glasses first, so you can see the whole order.",
-          "Make the drinks that hold up longest first: beer and wine, then stirred drinks.",
-          "Make shaken drinks next, then anything with soda or sparkling wine last so it stays fizzy.",
+          "Make the drinks that hold up longest first: still wine, then stirred drinks.",
+          "Make shaken drinks next, then anything with soda, sparkling wine or draft beer, so it reaches the guest fizzy.",
           "Anything frozen or blended goes last of all.",
           "Garnish everything together and serve the round at once.",
         ]),
@@ -29,9 +29,9 @@ export const service: CourseInput = {
           "When a guest orders a Martini, ask: gin or vodka, and olive or twist? A quick question saves a remake and shows you know the drink.",
         ),
         situation(
-          "In a round with a Martini, a Mojito and a French 75, which do you finish last?",
+          "In a round with a Martini, a Daiquiri and a French 75, which do you finish last?",
           "The French 75",
-          ["The Martini", "The Mojito", "Whichever was ordered last"],
+          ["The Martini", "The Daiquiri", "Whichever was ordered last"],
           "Drinks topped with sparkling wine lose their fizz fastest, so they're finished last.",
         ),
         situation(
@@ -84,7 +84,7 @@ export const service: CourseInput = {
         ),
         tip(
           "Repeat it back",
-          "Read every order back as you write it: 'Two Tito's sodas, one tall; a Maker's Manhattan, up.' It catches mistakes before they're poured.",
+          "Read every order back as you write it: 'Two vodka sodas, one tall; a bourbon Manhattan, up.' It catches mistakes before they're poured.",
         ),
         situation(
           'A guest orders "a bourbon, neat, with a water back". What do you serve?',
@@ -142,7 +142,7 @@ export const service: CourseInput = {
         ]),
         points(
           [
-            "Tree nuts: orgeat is almond syrup, and amaretto and nut liqueurs carry nut flavors.",
+            "Tree nuts: orgeat is almond syrup, many falernums contain almond, and amaretto and other nut liqueurs carry nut flavors.",
             "Dairy and egg: cream drinks, egg-white sours and flips.",
             "Gluten: beer is made from barley or wheat unless it's labeled gluten-free. Most distilled spirits are generally considered gluten-free, but flavored spirits and liqueurs vary.",
             "Rinse shakers, spoons and strainers between drinks, so an egg white or cream drink doesn't carry into the next.",
@@ -162,11 +162,11 @@ export const service: CourseInput = {
         ),
         situation(
           "A guest with a nut allergy orders a Mai Tai. What do you do?",
-          "Tell them it's made with orgeat, an almond syrup, and suggest a drink without nuts",
+          "Tell them it has orgeat, an almond syrup, and suggest another",
           [
             "Make it with less orgeat so there's only a trace",
-            "Make it; orgeat is just a sweet syrup",
-            "Leave the orgeat out without telling them",
+            "Make it; orgeat is only a sweet sugar syrup",
+            "Swap the orgeat for the same amount of amaretto",
           ],
           "Orgeat is made from almonds. Even a trace can be dangerous to someone with a nut allergy, and a Mai Tai without its orgeat isn't the drink they ordered. Tell them and help them choose.",
         ),
@@ -245,14 +245,14 @@ export const service: CourseInput = {
             "Juice the 8 limes now so they're ready tomorrow",
             "Cut the 8 limes into wedges for tomorrow",
           ],
-          "Whatever ran low gets written down for the next shift. Juice and cut fruit don't keep overnight the way whole fruit does.",
+          "Whatever ran low gets written down for the next shift. Juicing or cutting tonight doesn't fix the shortfall, and whole fruit keeps far better than cut fruit or juice.",
         ),
         situation(
           "A guest walks out without closing their tab. What do you do?",
           "Tell your manager right away",
           [
             "Run after them to the parking lot",
-            "Add the bill to another guest's tab",
+            "Void the tab so the register balances",
             "Pay it from your tips and say nothing",
           ],
           "Your manager knows the bar's procedure, and chasing a guest outside can get someone hurt.",
@@ -323,7 +323,7 @@ export const service: CourseInput = {
       summary: "Checking ID, recognizing intoxication, and refusing service with care.",
       blocks: [
         text(
-          "In the US, it's illegal to serve alcohol to anyone under 21 or to anyone who is visibly intoxicated. Bartenders and their employers can be held responsible for what happens after a guest leaves. Laws vary by state, and many states require a certified responsible-service course. This lesson is an introduction, not a certification.",
+          "In the US, it's illegal to serve alcohol to anyone under 21, with narrow exceptions in a few states, or to anyone who is visibly intoxicated. Bartenders and their employers can be held responsible for what happens after a guest leaves. Laws vary by state, and many states require a certified responsible-service course. This lesson is an introduction, not a certification.",
         ),
         steps("Checking ID", [
           "Check ID for anyone who looks under your bar's policy age, often 30 or 40.",
@@ -342,15 +342,15 @@ export const service: CourseInput = {
         ),
         warning(
           "Cutting someone off",
-          "Be calm, private and firm. Don't argue or embarrassingly announce it. Offer water, food or a non-alcoholic drink, help arrange a safe ride home, and tell your manager.",
+          "Be calm, private and firm. Don't argue, and don't make it public. Offer water, food or a non-alcoholic drink, help arrange a safe ride home, and tell your manager.",
         ),
         ask(
           "In the US, how much alcohol is in one standard drink?",
-          "About 14 grams, roughly 1½ oz of 80-proof spirit",
+          "About 14 grams: 1½ oz of 80-proof spirit",
           [
-            "About 28 grams, a double shot",
-            "Whatever is in one cocktail",
-            "About 7 grams, half a shot",
+            "About 28 grams: a double shot of spirit",
+            "Whatever is in one cocktail or glass",
+            "About 7 grams: half a shot of spirit",
           ],
           "One US standard drink is about 14 g of pure alcohol: 12 oz of 5% beer, 5 oz of 12% wine, or 1½ oz of 80-proof spirit. Many cocktails contain more than one.",
         ),
@@ -369,7 +369,7 @@ export const service: CourseInput = {
           "Check it against your bar's ID guide or scanner before serving",
           [
             "Serve them; nobody can know every state's license",
-            "Ask them to recite their date of birth and compare",
+            "Serve them if the photo looks right",
             "Accept it if their friends vouch for them",
           ],
           "Unfamiliar doesn't mean invalid, but you still have to verify it. An ID guide or scanner shows what each state's license should look like.",

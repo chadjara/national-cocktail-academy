@@ -14,12 +14,12 @@ export const sparkling: CourseInput = familyCourse({
     summary: "Keep the wine cold and pour it last.",
     blocks: [
       text(
-        "Sparkling cocktails are about keeping the bubbles. Keep sparkling wine cold, open it carefully, and pour it last and gently, down the side of the glass.",
+        "Sparkling cocktails are about keeping the bubbles. Keep sparkling wine cold, open it carefully, and pour it gently, down the side of the glass. In most specs it goes in last.",
       ),
       points(
         [
           "Chill the wine and the glass. Warm wine foams over and goes flat.",
-          "Pour sparkling wine last, gently, down the inside of the glass.",
+          "Top with sparkling wine last, unless the spec builds it first, as the Spritz does. Pour it gently, down the inside of the glass.",
           "Never shake sparkling wine. Shake the rest, strain, then top.",
           "Stir once at most, gently, if the recipe says so.",
           "Re-seal an opened bottle with a sparkling-wine stopper, date it and keep it cold. Follow your bar's limit for how long it's poured.",
@@ -28,7 +28,7 @@ export const sparkling: CourseInput = familyCourse({
       ),
       situation(
         "You need to open a bottle of sparkling wine at a busy bar. How do you do it safely?",
-        "Keep a hand over the cork, point it away from people, and turn the bottle slowly",
+        "Hand over the cork, point it away, turn the bottle",
         [
           "Remove the cage, then let the cork pop on its own",
           "Push the cork out with your thumbs",
@@ -132,23 +132,23 @@ export const sparkling: CourseInput = familyCourse({
       questions: [
         ask(
           "What does the sugar cube do in a Champagne Cocktail?",
-          "It sweetens the drink slowly and releases bubbles as it dissolves",
+          "It slowly sweetens it and releases bubbles",
           [
-            "It's there only as a garnish",
+            "It's only there as a garnish to look at",
             "It keeps the Champagne from going flat",
-            "It absorbs the Cognac",
+            "It absorbs the Cognac so it doesn't burn",
           ],
           "The rough surface of the dissolving cube releases a steady column of bubbles, and the drink sweetens as it goes.",
         ),
         situation(
-          "A guest asks you to stir their Champagne Cocktail before you serve it. What do you tell them?",
-          "That stirring flattens it and dissolves the cube, then stir if they still want",
+          "A Champagne Cocktail foams over the moment you add the Champagne. What happened?",
+          "The Champagne was poured too fast onto the sugar",
           [
-            "Nothing; stir it hard so it's mixed",
-            "That it can't be stirred because the Cognac would separate",
-            "That stirring is only for the bartender to do at the end",
+            "The cube was soaked in bitters",
+            "The Cognac went in before the Champagne",
+            "The flute was chilled",
           ],
-          "It's their drink, so stir it if they still want it. But explain what they'll lose first.",
+          "The rough sugar cube makes Champagne foam. Pour slowly down the side of the flute and let the foam settle before topping up.",
         ),
       ],
     },
@@ -158,7 +158,7 @@ export const sparkling: CourseInput = familyCourse({
         "Equal parts fresh orange juice and Prosecco. Juice first, then the wine, poured gently so it doesn't foam over.",
       why: "Equal parts, juice first so the wine mixes as it's poured, then one gentle stir. Orange juice makes sparkling wine foam, so the wine goes in slowly, down the side of the flute.",
       mistakes: [
-        "Pouring the wine first and the juice on top, which foams and doesn't mix.",
+        "Skipping the one gentle stir, so the juice sits under the wine.",
         "Pouring the wine fast, so it foams over the rim.",
       ],
       finish:
@@ -166,21 +166,21 @@ export const sparkling: CourseInput = familyCourse({
       questions: [
         situation(
           "Every Mimosa you pour foams up and over. What are you doing wrong?",
-          "Pouring the wine too fast, or pouring it before the juice",
+          "Pouring the wine too fast",
           [
-            "Using fresh juice instead of concentrate",
-            "Chilling the flutes",
-            "Using Prosecco instead of Champagne",
+            "Using juice straight from the fridge",
+            "Using Champagne instead of Prosecco",
+            "Using too little juice",
           ],
-          "Juice first, then the wine slowly down the side. That mixes it without the foam.",
+          "Orange juice makes sparkling wine foam. Pour the wine slowly down the side of the flute; our spec puts the juice in first so the wine mixes as it goes.",
         ),
         situation(
           "At a bottomless brunch, a guest on their fifth Mimosa is getting loud and unsteady. What do you do?",
-          "Stop serving them alcohol, offer food and water, and tell your manager",
+          "Stop the alcohol, offer food and water, tell your manager",
           [
-            "Keep pouring; bottomless means unlimited",
-            "Pour lighter Mimosas with more juice",
-            "Wait until brunch ends",
+            "Keep pouring; bottomless means unlimited drinks",
+            "Pour them lighter Mimosas with extra orange juice",
+            "Wait until the brunch service ends to say anything",
           ],
           "A bottomless offer doesn't change the law. Signs of intoxication mean no more alcohol, however the drinks are priced.",
         ),

@@ -21,7 +21,7 @@ export const tiki: CourseInput = familyCourse({
       points(
         [
           "Orgeat: a sweet almond syrup, often with orange flower water. The backbone of the Mai Tai. It contains tree nuts.",
-          "Falernum: a lime, ginger and clove flavored liqueur or syrup from Barbados. In the Zombie.",
+          "Falernum: a lime, ginger and clove flavored liqueur or syrup from Barbados. In the Zombie. Many falernums contain almond too.",
           "Donn's mix: two parts grapefruit juice to one part cinnamon syrup, one of Donn Beach's house mixes. In the Zombie.",
           "Rich demerara syrup: two parts demerara sugar to one part water, for depth and molasses notes.",
           "Two or three different rums in one drink, each chosen for a reason.",
@@ -43,18 +43,22 @@ export const tiki: CourseInput = familyCourse({
       ),
       situation(
         "A guest with a tree-nut allergy wants something from the tiki menu. What do you do?",
-        "Check each spec for orgeat, an almond syrup, and steer them to drinks without it",
+        "Check every spec and label for nuts, then steer them to drinks without any",
         [
-          "Recommend anything; nuts are only in garnishes",
+          "Avoid only the drinks with orgeat in the spec",
           "Make a Mai Tai and leave the orgeat in, since it's only syrup",
           "Tell them tiki drinks are all nut-free",
         ],
-        "Orgeat is made from almonds. Know which specs use it, and never guess with an allergy.",
+        "Orgeat is almond syrup, many falernums contain almond, and amaretto is nut-flavored. Check every syrup and liqueur in the spec, and never guess with an allergy.",
       ),
       ask(
         "What is Donn's mix?",
-        "Grapefruit juice and cinnamon syrup, two parts to one",
-        ["A blend of three rums", "Lime juice and falernum", "Pineapple juice and orgeat"],
+        "Grapefruit and cinnamon syrup, two to one",
+        [
+          "A blend of three house rums",
+          "Lime juice and falernum, one to one",
+          "Pineapple juice and orgeat, two to one",
+        ],
         "Donn Beach kept his recipes secret by giving them house names. Donn's mix is grapefruit and cinnamon, and it goes in the Zombie.",
       ),
     ],
@@ -76,17 +80,21 @@ export const tiki: CourseInput = familyCourse({
           "A guest orders a Mai Tai and says they had a red one with pineapple on vacation. What do you tell them?",
           "Explain that the classic has no pineapple, and ask which they'd like",
           [
-            "Make it red with grenadine so it matches",
-            "Add pineapple juice without mentioning it",
-            "Tell them the one they had was wrong",
+            "Make it red with grenadine so it matches theirs",
+            "Add pineapple juice to the spec so it tastes familiar",
+            "Tell them the one they had on vacation was wrong",
           ],
           "Many resorts serve a punch under the Mai Tai name. Explain the classic kindly and let the guest decide.",
         ),
         ask(
-          "Which ingredient gives the Mai Tai its almond flavor?",
-          "Orgeat",
-          ["Orange curaçao", "Falernum", "Demerara syrup"],
-          "Orgeat is an almond syrup. It's also why the Mai Tai is off the menu for a guest with a nut allergy.",
+          "Why does the Mai Tai use two rums?",
+          "Blending two styles gives more depth than either alone",
+          [
+            "One is for color and one for strength",
+            "Two rums keep the orgeat from separating",
+            "The spec allows either, so bars use both",
+          ],
+          "Tiki bartenders blend rums the way a chef layers seasoning. Each brings something the other doesn't.",
         ),
       ],
     },
@@ -96,16 +104,20 @@ export const tiki: CourseInput = familyCourse({
         "Rum, coconut cream and pineapple, blended with ice until smooth. Puerto Rico's national drink.",
       why: "50 ml white rum, 30 ml coconut cream and 50 ml pineapple juice, blended with ice until smooth. The coconut cream gives it body and sweetness, and the pineapple its brightness. The ice makes it cold and thick, so measure it rather than filling the blender.",
       mistakes: [
-        "Too much ice in the blender, which makes it chunky or watery.",
+        "The wrong amount of ice: too much makes it chunky and icy, too little leaves it thin.",
         "Blending so long that the friction warms it and it separates.",
       ],
       finish:
         "Thick, smooth and pale yellow in a hurricane glass, with a pineapple wedge and a cherry. Creamy coconut and sweet pineapple, with the rum underneath.",
       questions: [
         situation(
-          "Your Piña Colada comes out thin and watery. What's the likely cause?",
-          "Too much ice in the blender for the amount of liquid",
-          ["Not enough pineapple juice", "The rum wasn't chilled", "It wasn't blended long enough"],
+          "Your Piña Colada comes out chunky and icy. What's the likely cause?",
+          "Too much ice for the amount of liquid",
+          [
+            "Not enough coconut cream for the rum",
+            "The rum wasn't chilled before blending",
+            "It was blended for far too long",
+          ],
           "Ice is part of the recipe in a blended drink. Measure it the same way every time.",
         ),
         ask(
@@ -136,9 +148,9 @@ export const tiki: CourseInput = familyCourse({
         ),
         ask(
           "What does the Campari do in a Jungle Bird?",
-          "Adds a bitter edge that balances the pineapple and rich rum",
+          "A bitter edge to balance the pineapple and rum",
           [
-            "Replaces the lime as the sour",
+            "It replaces the lime as the sour element",
             "Sweetens the drink in place of syrup",
             "Colors it without changing the taste",
           ],
@@ -150,30 +162,30 @@ export const tiki: CourseInput = familyCourse({
       id: "zombie",
       focus:
         "Donn Beach's legendary three-rum blend with lime, falernum, Donn's mix, grenadine and spice. Strong: serve with care.",
-      why: "Three rums, 105 ml in all, balanced by lime, falernum, Donn's mix, a little grenadine, Angostura and a few drops of absinthe. It's pulsed briefly in a blender with cracked ice, so it's cold and diluted without turning into slush.",
+      why: "Three rums, 120 ml in all, balanced by lime, falernum, Donn's mix, a little grenadine, Angostura and a few drops of absinthe. It's pulsed briefly in a blender with cracked ice, so it's cold and diluted without turning into slush.",
       mistakes: [
         "Blending too long, which turns it into a watery slush.",
-        "Serving a guest a second one. With 105 ml of rum, the spec says one per guest.",
+        "Serving a guest a second without a thought. It holds 120 ml of rum, and the Library note says one per guest.",
       ],
       finish:
         "Deep amber in a Collins glass with crushed ice and a mint sprig. Spiced and fruity: grapefruit, cinnamon and lime over dark rum. Strong, and it tastes it.",
       questions: [
         situation(
           "A guest finishes a Zombie and orders another. What do you do?",
-          "Explain kindly that it's a one-per-guest drink and offer something lighter",
+          "Explain it's a one-per-guest drink and offer something lighter",
           [
-            "Make another; they're not showing signs yet",
+            "Make another; the limit is only for busy nights",
             "Make a smaller one with half the rum",
             "Make another, but slowly",
           ],
-          "A Zombie holds about 105 ml of rum. Donn Beach limited guests to two; this spec says one. Offer a lighter drink.",
+          "A Zombie holds 120 ml of rum. Donn Beach limited guests to two; our Library note says one. It's a house limit worth keeping, so offer a lighter drink.",
         ),
         situation(
           "You're out of Donn's mix and a Zombie order comes in. What do you do?",
-          "Make a fresh batch: two parts grapefruit juice to one part cinnamon syrup",
+          "Batch it: two parts grapefruit to one of cinnamon syrup",
           [
-            "Leave it out; it's only 15 ml",
-            "Use pineapple juice instead",
+            "Leave it out; it's only 15 ml of the drink",
+            "Use the same amount of pineapple juice",
             "Use extra falernum to make up the volume",
           ],
           "Donn's mix brings the grapefruit and cinnamon that define the Zombie. It's quick to make if you have the cinnamon syrup.",
@@ -204,10 +216,10 @@ export const tiki: CourseInput = familyCourse({
         ),
         situation(
           "A Queen's Park Swizzle goes out a uniform brown with no red layer. What happened?",
-          "The bitters were stirred in instead of floated on top after swizzling",
+          "The bitters were stirred in instead of floated",
           [
             "There weren't enough dashes of bitters",
-            "The rum was too dark",
+            "The rum was too dark for the drink",
             "The ice was cubed instead of crushed",
           ],
           "Swizzle first, top with more ice, then float the bitters so they sit on top.",

@@ -76,7 +76,7 @@ export const garnishes: CourseInput = {
         ),
         ask(
           "How is the lemon zest finished on a Sazerac?",
-          "The oils are expressed over the drink and the peel is discarded",
+          "Expressed over the drink, then discarded",
           [
             "Expressed and dropped in the glass",
             "Flamed over the drink and dropped in",
@@ -130,11 +130,11 @@ export const garnishes: CourseInput = {
         ),
         situation(
           "Your lime wedges keep sliding off the rim of the glass and into the drink. What did you skip when cutting them?",
-          "The small cut across the flesh that lets the wedge sit on the rim",
+          "The small cut across the flesh to seat it",
           [
             "Cutting the ends off the lime",
             "Chilling the limes before cutting",
-            "Cutting the wedges thicker",
+            "Cutting the wedges thicker and heavier",
           ],
           "A short cut through the middle of the flesh lets the wedge straddle the rim. Thickness and temperature don't change how it sits.",
         ),
@@ -210,15 +210,19 @@ export const garnishes: CourseInput = {
           "Onto the inside of the rim, where it fell into the drink",
           [
             "Too much on the outside edge",
-            "It was rimmed after the drink was poured",
+            "Coarse salt was used instead of fine",
             "The lime used to wet the rim was too juicy",
           ],
           "Salt belongs on the outside edge only. Salt on the inside of the glass falls into the drink and salts every sip.",
         ),
         situation(
           "The mint sprig on a Mojito smells of almost nothing. What should you have done?",
-          "Slapped it lightly between your palms to release the aroma, then set it by the straw",
-          ["Muddled it before garnishing", "Soaked it in the drink first", "Used a smaller sprig"],
+          "Given it a light slap to wake up the aroma",
+          [
+            "Muddled it lightly before garnishing",
+            "Soaked it in the drink for a minute first",
+            "Used a smaller, younger sprig of mint",
+          ],
           "A light slap wakes up the oils on the surface of the leaves. Muddling a garnish sprig shreds it.",
         ),
       ],
@@ -247,8 +251,8 @@ export const garnishes: CourseInput = {
           "With tongs or a pick",
           [
             "With clean fingers",
-            "With a gloved hand that's been handling cash",
-            "With the ice scoop",
+            "With your fingertips, just after washing your hands",
+            "With a bar napkin",
           ],
           "Health codes treat garnishes as ready-to-eat food. Tongs or picks keep hands off them.",
         ),
