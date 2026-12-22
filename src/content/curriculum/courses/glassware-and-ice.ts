@@ -1,4 +1,4 @@
-import { ask, points, steps, text, tip, warning } from "../helpers";
+import { ask, points, situation, steps, text, tip, warning } from "../helpers";
 import type { CourseInput } from "../schema";
 
 export const glasswareAndIce: CourseInput = {
@@ -37,11 +37,15 @@ export const glasswareAndIce: CourseInput = {
           ],
           "A drink with no ice starts warming the moment it's poured. Holding the stem keeps your hand's heat away from it.",
         ),
-        ask(
-          "A spirit with a mixer, served over plenty of ice, goes in what kind of glass?",
-          "A tall glass, like a highball",
-          ["A coupe", "A flute", "A cocktail glass"],
-          "Long drinks need room for ice and mixer, so they go in a highball or Collins.",
+        situation(
+          "A guest orders a vodka soda, and every highball glass is in the dish rack. What do you serve it in?",
+          "A Collins glass, which has the same room for ice and soda",
+          [
+            "A rocks glass, with less soda so it fits",
+            "A wine glass, with a few cubes of ice",
+            "A pint glass, filled halfway with ice",
+          ],
+          "A long drink needs a tall glass full of ice. Shrinking the soda changes the drink, and a half-iced glass melts fast and goes flat.",
         ),
       ],
     },
@@ -81,14 +85,22 @@ export const glasswareAndIce: CourseInput = {
         ask(
           "Why is a flute tall and narrow?",
           "It keeps the bubbles lively for longer",
-          ["So it holds more ice", "So it fits more garnish", "So it warms the drink faster"],
+          [
+            "So the wine warms up and opens its aroma",
+            "So it holds more than a coupe",
+            "So the foam rises over the rim",
+          ],
           "A narrow surface lets less carbonation escape, and the height shows off the rising bubbles.",
         ),
-        ask(
-          "Which glass does an Aperol Spritz traditionally go in?",
-          "A wine glass with ice",
-          ["A flute", "A coupe", "A copper mug"],
-          "The Spritz is served over ice in a large wine glass, with room for the Prosecco, Aperol and soda.",
+        situation(
+          "A Daiquiri is shaken and ready, and you're out of chilled cocktail glasses. What do you do?",
+          "Strain it into a coupe you chilled with ice water while you shook",
+          [
+            "Strain it into a room-temperature cocktail glass",
+            "Pour it over ice in a rocks glass instead",
+            "Leave it in the tin while a glass chills in the freezer",
+          ],
+          "A coupe does the same job as a cocktail glass, and ice water chills one in the time it takes to shake. A warm glass or a drink left on the ice both cost you the drink.",
         ),
       ],
     },
@@ -130,22 +142,20 @@ export const glasswareAndIce: CourseInput = {
             },
           ],
         },
-        ask(
-          "Which glass is also called an Old Fashioned glass?",
+        situation(
+          'A spec on the menu card says "serve in an Old Fashioned glass". Which glass do you pull?',
           "The rocks glass",
           ["The Collins glass", "The coupe", "The highball"],
-          "The short, heavy rocks glass takes its other name from the drink most often served in it.",
-        ),
-        ask(
-          "A Moscow Mule is traditionally served in…",
-          "A copper mug",
-          ["A julep cup", "A flute", "An Irish coffee glass"],
-          "The copper mug was part of the Moscow Mule's original marketing in the 1940s and is still its signature.",
+          'The short, heavy rocks glass takes its other name from the drink most often served in it. A "double old fashioned" is the larger size.',
         ),
         ask(
           "What is the difference between a highball and a Collins glass?",
           "A Collins is taller and narrower",
-          ["A highball has a stem", "A Collins is short and wide", "There is no difference at all"],
+          [
+            "A highball is taller and narrower",
+            "A Collins holds a stemmed bowl",
+            "A highball is for soda drinks; a Collins only for sours",
+          ],
           "Both are tall glasses for long drinks. The Collins is taller and slimmer, which suits soda-topped drinks.",
         ),
       ],
@@ -168,7 +178,7 @@ export const glasswareAndIce: CourseInput = {
           "If a glass breaks near the ice",
           "Stop using the ice well immediately. Melt all of the ice with hot water, clean and dry the bin, then refill it. This is called burning the ice. You can't safely pick glass out of ice.",
         ),
-        ask(
+        situation(
           "A glass breaks over the ice well. What do you do?",
           "Stop service from that well and melt all of the ice",
           [
@@ -178,11 +188,15 @@ export const glasswareAndIce: CourseInput = {
           ],
           "Glass shards in ice are invisible. Burn the ice: melt it all with hot water, clean the bin, refill it.",
         ),
-        ask(
-          "Where do you hold a stemmed glass?",
-          "By the stem",
-          ["By the rim", "By the bowl", "Anywhere, as long as your hands are clean"],
-          "The stem keeps fingerprints and warmth off the bowl, and your hands away from where the guest drinks.",
+        situation(
+          "You're about to strain a Martini and notice a small chip on the rim of the glass. What do you do?",
+          "Set the glass aside to be thrown away and use another",
+          [
+            "Turn the chip away from where the guest will drink",
+            "Use it, since the chip is too small to matter",
+            "Use it for a drink on the rocks instead",
+          ],
+          "A chipped rim can cut a lip, and a loose chip can end up in the drink. It comes out of service.",
         ),
       ],
     },
@@ -209,19 +223,29 @@ export const glasswareAndIce: CourseInput = {
         ),
         ask(
           "Why does crushed ice suit a Mint Julep?",
-          "It chills fast and frosts the cup, and the melt opens up a strong drink",
+          "It chills fast, frosts the cup and dilutes",
           [
             "It melts more slowly than cubes",
-            "It adds sweetness",
+            "It waters the drink down less than cubes",
             "It keeps the mint out of the straw",
           ],
           "Crushed ice has lots of surface. It chills fast, frosts the metal cup and dilutes the bourbon into an easy sipper.",
         ),
-        ask(
-          "After shaking a Whiskey Sour to serve on the rocks, what goes in the glass?",
+        situation(
+          "You've shaken a Whiskey Sour to serve on the rocks. What goes in the glass?",
           "Fresh ice",
           ["The ice from the shaker", "No ice", "Crushed ice from the tin"],
           "Shaker ice is broken and wet and melts fast. Strain the drink over fresh ice.",
+        ),
+        situation(
+          "Late in a busy shift, every drink you make tastes thin. The ice in your well is wet and half-melted. What's the fix?",
+          "Re-ice the well with fresh, dry ice",
+          [
+            "Shake and stir for less time to make up for it",
+            "Add a little more spirit to every drink",
+            "Use less ice in each tin",
+          ],
+          "Wet, small ice melts fast and waters drinks down. Fresh, dry ice fixes the cause; pouring more spirit or using less ice only creates new problems.",
         ),
       ],
     },

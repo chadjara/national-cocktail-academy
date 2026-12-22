@@ -20,7 +20,9 @@ test("a wrong answer can be retried; answering everything finishes and saves the
   page,
 }) => {
   await page.goto("/learn/bar-tools/strainers");
-  const first = page.getByRole("group", { name: /Which strainer goes with a mixing glass/ });
+  const first = page.getByRole("group", {
+    name: /Which strainer is shaped to sit inside a mixing glass/,
+  });
   await first.getByRole("button", { name: "Hawthorne strainer" }).click();
   await expect(first.getByRole("status")).toContainText("Not quite");
   await first.getByRole("button", { name: /^Julep strainer/ }).click();
@@ -36,7 +38,7 @@ test("a wrong answer can be retried; answering everything finishes and saves the
 
   await page.goto("/learn/bar-tools");
   await expect(page.getByRole("link", { name: /Strainers.*\(complete\)/ })).toBeVisible();
-  await expect(page.getByText("1 of 7 lessons complete")).toBeVisible();
+  await expect(page.getByText("1 of 8 lessons complete")).toBeVisible();
 
   await page.goto("/");
   await expect(page.getByText("Continue learning")).toBeVisible();
@@ -48,17 +50,22 @@ test("a drink lesson teaches the live spec and quizzes it in the student's units
   await page.goto("/learn/sours/margarita");
   await expect(page.getByRole("heading", { level: 1, name: "Margarita" })).toBeVisible();
   await expect(page.getByRole("table", { name: "Margarita spec" })).toContainText("oz");
-  await expect(
-    page.getByRole("group", { name: /How much blanco tequila goes in a Margarita/ }),
-  ).toContainText("oz");
+  // The drill asks about one line of the spec, chosen by the lesson's seed.
+  const amount = page.getByRole("group", { name: /How much .+ goes in a Margarita/ });
+  await expect(amount).toContainText("oz");
   await page.getByRole("radio", { name: "ml" }).click();
   await expect(page.getByRole("table", { name: "Margarita spec" })).toContainText("50 ml");
-  await expect(page.getByRole("group", { name: /How much blanco tequila/ })).toContainText("50 ml");
+  await expect(amount).toContainText(" ml");
+  await expect(amount).not.toContainText(" oz");
 });
 
 test("resetting a course asks first", async ({ page }) => {
   await page.goto("/learn/service/taking-orders");
   await page.getByRole("group").first().getByRole("button", { name: "The French 75" }).click();
+  await page
+    .getByRole("group", { name: /three more sit down/ })
+    .getByRole("button", { name: /Acknowledge each of them now/ })
+    .click();
   await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
   await expect(page.getByText("Completed", { exact: true })).toBeVisible();
 

@@ -17,6 +17,28 @@ export function ask(
   };
 }
 
+/**
+ * Authors a diagnose-and-fix or "what do you do?" question: something in front
+ * of the bartender right now. Same shape as ask().
+ */
+export function situation(
+  prompt: string,
+  correct: string,
+  wrong: readonly string[],
+  explanation: string,
+): BlockInput {
+  return {
+    kind: "question",
+    question: {
+      prompt,
+      options: [correct, ...wrong],
+      answer: 0,
+      explanation,
+      format: "situation",
+    },
+  };
+}
+
 export function text(...paragraphs: string[]): BlockInput {
   return { kind: "text", paragraphs };
 }

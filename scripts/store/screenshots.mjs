@@ -81,7 +81,7 @@ const PANELS = [
   {
     id: "02-courses",
     tone: "#2e2a26",
-    headline: "15 courses. 111 lessons.",
+    headline: "{courses} courses. {lessons} lessons.",
     sub: "Tools, glassware, technique, garnishes and service, then every family of classics.",
     data: "student",
     path: "/learn",
@@ -97,7 +97,7 @@ const PANELS = [
   {
     id: "04-library",
     tone: "#86401f",
-    headline: "105 specs in your pocket.",
+    headline: "{specs} specs in your pocket.",
     sub: "The IBA official list plus modern classics. Search by name or ingredient.",
     data: "student",
     path: "/library",
@@ -300,8 +300,15 @@ const STATUS_ICONS = `
  * Lays one capture into its captioned panel.
  * @param {import("@playwright/test").Page} page @param {Device} device
  * @param {(typeof PANELS)[number]} panel @param {Buffer} shot @param {{ fraunces: string, inter: string }} fonts
+ * @param {{ courses: number, lessons: number, specs: number }} counts
  */
-async function compose(page, device, panel, shot, fonts) {
+async function compose(page, device, panel, shot, fonts, counts) {
+  // Counts in captions come from the content, so they stay true as it grows.
+  const headlineText = panel.headline.replace(/\{(\w+)\}/g, (_, key) => {
+    const value = counts[/** @type {keyof typeof counts} */ (key)];
+    if (value === undefined) throw new Error(`Unknown caption count {${String(key)}}`);
+    return String(value);
+  });
   const [W, H] = device.size;
   const [sw, sh] = device.screen;
   const ipad = device.frame === "ipad";
@@ -329,7 +336,7 @@ p { margin-top: ${String(ipad ? 34 : 30 * u)}px; font-size: ${String(sub)}px; li
 .home { height: ${String(device.bottom)}px; flex: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
 .home span { width: ${String(ipad ? 300 : 140)}px; height: 5px; border-radius: 3px; background: #1d1a17; }
 </style></head><body>
-<div class="cap"><h1>${panel.headline}</h1><p>${panel.sub}</p></div>
+<div class="cap"><h1>${headlineText}</h1><p>${panel.sub}</p></div>
 <div class="device" id="device"><div class="screen">
   <div class="status"><span>9:41</span>${device.frame === "island" ? '<i class="island"></i>' : device.frame === "notch" ? '<i class="notch"></i>' : ""}<span class="icons">${STATUS_ICONS}</span></div>
   <img class="shot" src="data:image/png;base64,${shot.toString("base64")}">
@@ -423,7 +430,7 @@ try {
     for (const panel of PANELS) {
       const shot = shots.get(panel.id);
       if (!shot) throw new Error(`Missing capture ${panel.id}`);
-      const jpg = await compose(composer, device, panel, shot, fonts);
+      const jpg = await compose(composer, device, panel, shot, fonts, seed.contentCounts());
       await writeFile(`${outDir}/screenshots/${device.id}/${panel.id}.jpg`, jpg);
       panels.set(panel.id, jpg);
     }

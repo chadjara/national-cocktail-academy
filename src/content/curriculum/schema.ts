@@ -43,6 +43,13 @@ export const questionSchema = z
     options: z.array(z.string().min(1)).min(2).max(5),
     answer: z.number().int().min(0),
     explanation: z.string().min(10),
+    /**
+     * "situation" marks a diagnose-and-fix or "what do you do?" question: a
+     * guest, a drink or a shift in front of you. "knowledge" (the default) is
+     * a fact to know. Courses keep at least a third of their questions as
+     * situations (curriculum.test.ts).
+     */
+    format: z.enum(["knowledge", "situation"]).optional(),
   })
   .refine((q) => q.answer < q.options.length, { message: "answer must index an option" })
   .refine((q) => new Set(q.options).size === q.options.length, {
@@ -57,6 +64,8 @@ export const drillFacetSchema = z.enum([
   "amount",
   "ingredient",
   "ice",
+  /** The whole build, every line and amount, against realistic wrong builds. */
+  "spec",
 ]);
 export type DrillFacet = z.infer<typeof drillFacetSchema>;
 
