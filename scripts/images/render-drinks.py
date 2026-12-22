@@ -397,7 +397,10 @@ def citrus_materials(fruit):
 
     p, peel = principled(f"{fruit}-peel", srgb(f["peel"]), Roughness=0.34, IOR=1.45)
     pores = p.add("ShaderNodeTexVoronoi", Scale=7.0)
-    pore_bump = p.add("ShaderNodeBump", Strength=0.75, Distance=0.09)
+    pore_bump = p.add("ShaderNodeBump", Strength=0.45, Distance=0.05)
+    # Real-size pores: without this the pattern stretches to fit each piece.
+    real_size = p.add("ShaderNodeTexCoord")
+    p.link(real_size.outputs["Object"], pores.inputs["Vector"])
     p.link(pores.outputs[0], pore_bump.inputs["Height"])
     p.link(pore_bump.outputs[0], peel.inputs["Normal"])
     peel.inputs["Subsurface Weight"].default_value = 0.2
