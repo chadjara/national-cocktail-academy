@@ -17,10 +17,12 @@ export function countsFor(oz: number): number {
 
 export function formatPour(oz: number, units: UnitSystem): string {
   const ml = oz * appConfig.units.mlPerOz;
-  return units === "oz" ? `${mlToOz(ml)} oz` : `${String(Math.round(ml * 10) / 10)} ml`;
+  if (units === "oz") return `${mlToOz(ml)} oz`;
+  // Read back to the nearest 2.5 ml, the finest line on a metric jigger.
+  return `${String(Math.round(ml / 2.5) * 2.5)} ml`;
 }
 
-/** Points for a pour: 2 within ⅛ oz of the target, 1 within ¼ oz, otherwise 0. */
+/** Points for a pour: 2 on the line (closer to it than to the next), 1 within ¼ oz, otherwise 0. */
 export function scorePour(targetOz: number, pouredOz: number): number {
   const error = Math.abs(pouredOz - targetOz);
   if (error <= 0.125 + 1e-9) return 2;
@@ -46,16 +48,14 @@ export function pourTargets(random: Random): number[] {
   return Array.from({ length: POURS_PER_ROUND }, () => sample(POUR_TARGETS_OZ, 1, random)[0] ?? 1);
 }
 
-/** The readings a student can log after pouring water into a jigger, from ½ oz under to ½ oz over. */
+/** The readings a student can log after pouring water into a jigger, from ½ oz under to ½ oz over, in the steps a jigger shows. */
 export function readingOptions(targetOz: number): number[] {
-  return [-0.5, -0.25, -0.125, 0, 0.125, 0.25, 0.5]
-    .map((delta) => targetOz + delta)
-    .filter((oz) => oz > 0);
+  return [-0.5, -0.25, 0, 0.25, 0.5].map((delta) => targetOz + delta).filter((oz) => oz > 0);
 }
 
-/** "On target", "⅛ oz over", "¼ oz under": a reading relative to the target. */
+/** "On target", "¼ oz over", "½ oz under": a reading relative to the target, to the nearest quarter. */
 export function describeError(targetOz: number, pouredOz: number, units: UnitSystem): string {
-  const delta = pouredOz - targetOz;
-  if (Math.abs(delta) < 1e-9) return "On target";
+  const delta = Math.round((pouredOz - targetOz) * 4) / 4;
+  if (delta === 0) return "On target";
   return `${formatPour(Math.abs(delta), units)} ${delta > 0 ? "over" : "under"}`;
 }

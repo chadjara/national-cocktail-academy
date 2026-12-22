@@ -14,7 +14,7 @@ import {
   StepList,
 } from "~/design-system";
 import { specRows } from "~/features/library/services/spec-rows";
-import type { UnitSystem } from "~/features/library/services/units";
+import { inUnits, type UnitSystem } from "~/features/library/services/units";
 import type { ReviewFacet } from "~/lib/db/records";
 
 import { facetLabels } from "../services/cards";
@@ -63,7 +63,7 @@ function Answer({
               <Badge key={technique}>{techniqueLabels[technique]}</Badge>
             ))}
           </div>
-          <StepList title="Steps" items={cocktail.steps} />
+          <StepList title="Steps" items={inUnits(cocktail.steps, units)} />
         </div>
       );
   }

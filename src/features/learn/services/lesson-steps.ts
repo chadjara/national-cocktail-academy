@@ -1,7 +1,7 @@
 import { getCocktail, type Cocktail } from "~/content";
 import type { Block, Course, Lesson, Question } from "~/content/curriculum";
 import { getScenario, type Scenario } from "~/content/scenarios";
-import type { UnitSystem } from "~/features/library/services/units";
+import { inUnits, type UnitSystem } from "~/features/library/services/units";
 
 import { drillQuestions, presentQuestion } from "./drill";
 
@@ -67,11 +67,12 @@ export function lessonSteps(course: Course, lesson: Lesson, units: UnitSystem): 
     }
   });
 
-  return [
+  const all: LessonStep[] = [
     { kind: "intro", key: `${base}/intro`, text: opening },
     ...steps,
     { kind: "finish", key: `${base}/finish` },
   ];
+  return inUnits(all, units);
 }
 
 /** Steps that must be solved before the lesson counts as finished. */

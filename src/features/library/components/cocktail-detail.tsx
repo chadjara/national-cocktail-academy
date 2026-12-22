@@ -23,6 +23,7 @@ import { useHydrated } from "~/lib/use-hydrated";
 import { useFavorites } from "../hooks/use-favorites";
 import { useUnits } from "../hooks/use-units";
 import { drinkArt } from "../services/drink-art";
+import { inUnits } from "../services/units";
 import { buildShareText } from "../services/share-text";
 import { drinkAlt } from "./drink-image";
 import { RecipeView, UnitsToggle } from "./recipe-view";
@@ -145,7 +146,10 @@ function RecipePicture({ cocktail }: { cocktail: Cocktail }) {
   );
 }
 
-export function CocktailDetail({ cocktail }: { cocktail: Cocktail }) {
+export function CocktailDetail({ cocktail: spec }: { cocktail: Cocktail }) {
+  const { units } = useUnits();
+  // Steps and notes mention measures too, so they follow the same units as the recipe.
+  const cocktail = inUnits(spec, units);
   const photo = getDrinkPhoto(cocktail.id);
   return (
     <article className="flex flex-col gap-3 sm:gap-4">

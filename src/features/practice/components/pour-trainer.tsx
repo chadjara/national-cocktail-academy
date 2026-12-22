@@ -132,7 +132,7 @@ function TimingDrill() {
             <li key={i} className="flex justify-between gap-2 py-1 text-sm">
               <span className="text-ink">Target {formatPour(targets[i] ?? 0, units)}</span>
               <span className="text-ink-muted">
-                {describeError(targets[i] ?? 0, Math.round(poured * 8) / 8, units)}
+                {describeError(targets[i] ?? 0, poured, units)}
               </span>
             </li>
           ))}
@@ -189,11 +189,9 @@ function TimingDrill() {
       <p aria-live="polite" className="min-h-3 text-base text-ink">
         {lastPoured !== undefined && lastTarget !== undefined && (
           <>
-            Last pour: about {formatPour(Math.round(lastPoured * 8) / 8, units)} for a{" "}
-            {formatPour(lastTarget, units)} target.{" "}
-            <span className="font-semibold">
-              {describeError(lastTarget, Math.round(lastPoured * 8) / 8, units)}.
-            </span>
+            Last pour: about {formatPour(lastPoured, units)} for a {formatPour(lastTarget, units)}{" "}
+            target.{" "}
+            <span className="font-semibold">{describeError(lastTarget, lastPoured, units)}.</span>
           </>
         )}
       </p>

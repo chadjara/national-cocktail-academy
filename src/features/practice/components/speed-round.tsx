@@ -14,7 +14,6 @@ import {
   Text,
   TicketCard,
 } from "~/design-system";
-import { useUnits } from "~/features/library/hooks/use-units";
 import { useLiveQuery } from "~/lib/db/use-live-query";
 import { tapFeedback } from "~/lib/native";
 
@@ -43,16 +42,14 @@ type Phase =
  * tap on an answer moves straight on, the way a bartender works down a build.
  */
 export function SpeedRound() {
-  const { units } = useUnits();
   const learned = useLiveQuery(async () => [...(await reviewRepository.enrolledCocktailIds())], []);
   const stats = useRuns("speed-round");
   const record = useRecordRun();
 
   const [seed, setSeed] = useState<string | null>(null);
   const tickets = useMemo(
-    () =>
-      seed === null ? [] : makeRound(learned.status === "ready" ? learned.data : [], units, seed),
-    // A round is dealt once per seed; changing units mid-round must not redeal it.
+    () => (seed === null ? [] : makeRound(learned.status === "ready" ? learned.data : [], seed)),
+    // A round is dealt once per seed; a drink learned mid-round must not redeal it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [seed],
   );

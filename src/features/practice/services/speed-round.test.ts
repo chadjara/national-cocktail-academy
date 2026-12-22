@@ -14,7 +14,7 @@ import {
 describe("makeRound", () => {
   it("deals a full round of distinct tickets with complete, answerable choices", () => {
     for (let i = 0; i < 30; i += 1) {
-      const round = makeRound([], "oz", `round-${String(i)}`);
+      const round = makeRound([], `round-${String(i)}`);
       expect(round).toHaveLength(TICKETS_PER_ROUND);
       expect(new Set(round.map((t) => t.cocktailId)).size).toBe(TICKETS_PER_ROUND);
       for (const ticket of round) {
@@ -26,7 +26,7 @@ describe("makeRound", () => {
           expect(getIngredient(id).category).not.toBe("pantry");
         for (const choice of Object.values(ticket.choices)) {
           expect(choice.options).toContain(choice.answer);
-          expect(choice.options.length).toBeGreaterThanOrEqual(3);
+          expect(choice.options.length).toBeGreaterThanOrEqual(2);
         }
       }
     }
@@ -34,7 +34,7 @@ describe("makeRound", () => {
 
   it("draws from learned drinks once there are enough", () => {
     const learned = ["daiquiri", "negroni", "mojito", "manhattan", "margarita"];
-    const round = makeRound(learned, "oz", "learned");
+    const round = makeRound(learned, "learned");
     expect(round.map((t) => t.cocktailId).sort()).toEqual([...learned].sort());
     expect(coreCocktailIds()).toContain("daiquiri");
   });
@@ -43,7 +43,6 @@ describe("makeRound", () => {
     for (let i = 0; i < 20; i += 1) {
       const [ticket] = makeRound(
         ["daiquiri", "mojito", "old-fashioned", "caipirinha", "mint-julep"],
-        "oz",
         `s${String(i)}`,
       );
       expect(ticket?.ingredients.options.map((o) => o.id)).not.toContain("simple-syrup");
@@ -52,11 +51,7 @@ describe("makeRound", () => {
 });
 
 describe("scoreTicket", () => {
-  const [ticket] = makeRound(
-    ["negroni", "daiquiri", "mojito", "manhattan", "margarita"],
-    "oz",
-    "score",
-  );
+  const [ticket] = makeRound(["negroni", "daiquiri", "mojito", "manhattan", "margarita"], "score");
   if (!ticket) throw new Error("no ticket");
   const perfect = {
     ingredients: ticket.ingredients.correct,

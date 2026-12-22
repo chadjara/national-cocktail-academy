@@ -56,7 +56,7 @@ export const tropicalSparklingAndMore = defineCocktails([
       "Pour into a tall glass.",
     ],
     history: "Created by Donn Beach at Don the Beachcomber in Hollywood in the 1930s.",
-    note: "105 ml of rum. Serve one per guest.",
+    note: "120 ml of rum. Serve one per guest.",
     iba: "contemporary-classics",
     sources: [IBA],
   },

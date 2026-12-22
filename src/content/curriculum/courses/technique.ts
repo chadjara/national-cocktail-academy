@@ -300,7 +300,7 @@ export const technique: CourseInput = {
         ]),
         points(
           [
-            "Adjust in small steps: about a barspoon, roughly 5 ml, of syrup or citrus at a time, then taste again.",
+            "Adjust in small steps: about a barspoon of syrup or citrus at a time, then taste again.",
             "Fix the cause, not the symptom. If the lime this week is extra sharp, adjust the syrup for the whole shift and tell the team.",
             "Too watery can't be fixed in the glass. Remake it with fresh ice and a shorter shake or stir.",
             "If a guest sends a drink back, thank them, taste it, and remake it to their taste. They're not wrong about what they like.",

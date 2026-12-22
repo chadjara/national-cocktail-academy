@@ -3,42 +3,48 @@ import type { Amount } from "~/content/schema";
 
 export type UnitSystem = "oz" | "ml";
 
-/** Fractions a bartender actually reads off a jigger. */
-const FRACTIONS: ReadonlyArray<readonly [number, string]> = [
-  [0, ""],
-  [1 / 8, "⅛"],
-  [1 / 4, "¼"],
-  [1 / 3, "⅓"],
-  [3 / 8, "⅜"],
-  [1 / 2, "½"],
-  [5 / 8, "⅝"],
-  [2 / 3, "⅔"],
-  [3 / 4, "¾"],
-  [7 / 8, "⅞"],
-  [1, ""],
-];
+/** The lines on a jigger. Every ounce figure in the app lands on one of these. */
+const QUARTERS = ["", "¼", "½", "¾"] as const;
 
-/** Within this many ml we call it exact; beyond it we prefix "≈". */
-const EXACT_TOLERANCE_ML = 0.6;
+/** At or under this, a jigger is no help: it's a barspoon. */
+export const BARSPOON_ML = 5;
 
 /**
- * Converts ml to an ounce string using the bar convention of 30 ml per oz,
- * so 22.5 ml reads ¾ oz and 45 ml reads 1½ oz.
+ * Reads ml as ounces the way a US bar measures: 30 ml to the ounce, to the
+ * nearest quarter. The exact ml stay in the spec; only the display rounds.
  */
 export function mlToOz(ml: number, mlPerOz: number = appConfig.units.mlPerOz): string {
-  const oz = ml / mlPerOz;
-  let whole = Math.floor(oz);
-  const remainder = oz - whole;
+  const quarters = Math.max(1, Math.round((ml / mlPerOz) * 4));
+  const whole = Math.floor(quarters / 4);
+  return `${whole > 0 ? String(whole) : ""}${QUARTERS[quarters % 4] ?? ""}`;
+}
 
-  let best: readonly [number, string] = [0, ""];
-  for (const fraction of FRACTIONS) {
-    if (Math.abs(fraction[0] - remainder) < Math.abs(best[0] - remainder)) best = fraction;
-  }
-  if (best[0] === 1) whole += 1;
+/** Any ml figure in running text, alone or as a range: "15 ml", "15–22.5 ml". Figures in parentheses stay. */
+const ML_IN_TEXT = /(?<![(\d.])(\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))? ml\b(?!\))/g;
 
-  const approximate = Math.abs(best[0] - remainder) * mlPerOz > EXACT_TOLERANCE_ML;
-  const text = `${whole > 0 ? String(whole) : ""}${best[1]}` || "0";
-  return approximate ? `≈ ${text}` : text;
+/** Puts the measures in a sentence into the student's units, so text and recipe always agree. */
+export function textInUnits(text: string, system: UnitSystem): string {
+  if (system === "ml") return text;
+  return text.replace(ML_IN_TEXT, (_, first: string, second?: string) => {
+    if (second !== undefined) {
+      const [low, high] = [mlToOz(Number(first)), mlToOz(Number(second))];
+      return low === high ? `${low} oz` : `${low}–${high} oz`;
+    }
+    return Number(first) <= BARSPOON_ML ? "1 barspoon" : `${mlToOz(Number(first))} oz`;
+  });
+}
+
+/** `textInUnits` for a whole piece of content: every string inside it, at any depth. */
+export function inUnits<T>(value: T, system: UnitSystem): T {
+  if (system === "ml") return value;
+  const convert = (item: unknown): unknown => {
+    if (typeof item === "string") return textInUnits(item, system);
+    if (Array.isArray(item)) return item.map(convert);
+    if (item !== null && typeof item === "object")
+      return Object.fromEntries(Object.entries(item).map(([key, inner]) => [key, convert(inner)]));
+    return item;
+  };
+  return convert(value) as T;
 }
 
 function formatNumber(value: number): string {
@@ -62,6 +68,8 @@ export type FormattedAmount = { quantity: string; unit: string };
 export function formatAmount(amount: Amount, system: UnitSystem): FormattedAmount {
   switch (amount.unit) {
     case "ml":
+      if (system === "oz" && amount.value <= BARSPOON_ML)
+        return { quantity: "1", unit: "barspoon" };
       return system === "oz"
         ? { quantity: mlToOz(amount.value), unit: "oz" }
         : { quantity: formatNumber(amount.value), unit: "ml" };
