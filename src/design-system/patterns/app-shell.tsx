@@ -1,22 +1,31 @@
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 
 import { cn } from "../cn";
-import { ICON_STROKE } from "../components/icon";
+import { NavIcon, type NavIconName } from "../components/nav-icon";
 
 export type NavItem = {
   to: string;
   label: string;
-  icon: LucideIcon;
+  icon: NavIconName;
   /** Match only the exact path (for the index route). */
   end?: boolean;
 };
+
+/**
+ * How much of the frame a screen shows:
+ * - "standard": the name bar on phones, plus the tabs.
+ * - "bleed": the tabs only, so a picture can run to the top of the phone.
+ * - "focus": neither, for a lesson that holds the whole screen.
+ */
+export type Chrome = "standard" | "bleed" | "focus";
 
 function Wordmark({ name }: { name: string }) {
   return (
     <Link
       to="/"
+      data-nav="tab"
+      viewTransition
       className="font-display-optical text-heading-md font-medium tracking-[-0.01em] text-ink"
     >
       {name}
@@ -32,19 +41,25 @@ function Wordmark({ name }: { name: string }) {
 export function AppShell({
   academyName,
   nav,
+  chrome = "standard",
   railFooter,
+  onNavSelect,
   children,
 }: {
   academyName: string;
   nav: readonly NavItem[];
+  chrome?: Chrome;
   /** Small print pinned to the bottom of the desktop rail (e.g. the privacy link). */
   railFooter?: ReactNode;
+  /** Called when a tab is tapped, e.g. for haptics. */
+  onNavSelect?: () => void;
   children: ReactNode;
 }) {
-  const showNav = nav.length > 1;
+  const focus = chrome === "focus";
+  const showNav = nav.length > 1 && !focus;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
+    <div className={cn("min-h-dvh", !focus && "lg:grid lg:grid-cols-[240px_1fr]")}>
       <a
         href="#main"
         className="sr-only z-50 rounded-base bg-raised px-2 py-1 text-sm font-medium text-ink focus:not-sr-only focus:fixed focus:top-1 focus:left-1"
@@ -52,49 +67,62 @@ export function AppShell({
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 box-content flex h-7 items-center border-b border-line bg-canvas px-2 pt-[env(safe-area-inset-top)] lg:hidden">
-        <Wordmark name={academyName} />
-      </header>
+      {chrome === "standard" && (
+        <header className="sticky top-0 z-30 box-content flex h-7 items-center border-b border-line bg-canvas px-2 pt-[env(safe-area-inset-top)] lg:hidden">
+          <Wordmark name={academyName} />
+        </header>
+      )}
 
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-4 lg:border-r lg:border-line lg:px-3 lg:py-4">
-        <Wordmark name={academyName} />
-        {showNav && (
-          <nav aria-label="Primary">
-            <ul className="flex flex-col gap-0.5">
-              {nav.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    {...(item.end !== undefined ? { end: item.end } : {})}
-                    className={({ isActive }) =>
-                      cn(
-                        "flex h-5 items-center gap-1.5 rounded-base px-1.5 text-sm font-medium",
-                        "transition-colors duration-(--duration-fast) ease-(--ease-out)",
-                        isActive
-                          ? "bg-sunken text-ink"
-                          : "text-ink-muted hover:bg-sunken hover:text-ink",
-                      )
-                    }
-                  >
-                    <item.icon aria-hidden size={20} strokeWidth={ICON_STROKE} />
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-        {railFooter !== undefined && (
-          <div className="mt-auto text-caption text-ink-subtle">{railFooter}</div>
-        )}
-      </aside>
+      {!focus && (
+        <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-5 lg:px-3 lg:py-5">
+          <Wordmark name={academyName} />
+          {showNav && (
+            <nav aria-label="Primary">
+              <ul className="-mx-1 flex flex-col gap-0.5">
+                {nav.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      data-nav="tab"
+                      viewTransition
+                      {...(item.end !== undefined ? { end: item.end } : {})}
+                      {...(onNavSelect ? { onClick: onNavSelect } : {})}
+                      className={({ isActive }) =>
+                        cn(
+                          "flex h-6 press-soft items-center gap-1.5 rounded-lg px-1.5 text-base font-medium",
+                          isActive
+                            ? "bg-sunken text-accent-text"
+                            : "text-ink-muted hover:bg-sunken/60 hover:text-ink",
+                        )
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <NavIcon name={item.icon} active={isActive} size={24} />
+                          <span className={isActive ? "text-ink" : ""}>{item.label}</span>
+                        </>
+                      )}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          {railFooter !== undefined && (
+            <div className="mt-auto text-caption text-ink-subtle">{railFooter}</div>
+          )}
+        </aside>
+      )}
 
       <main
         id="main"
         tabIndex={-1}
         className={cn(
-          "mx-auto w-full max-w-180 px-2 pt-3 outline-none sm:px-4 lg:px-6 lg:pt-6 lg:pb-8",
-          showNav ? "pb-[calc(88px+env(safe-area-inset-bottom))]" : "pb-6",
+          "outline-none",
+          !focus && "mx-auto w-full max-w-180 px-2 sm:px-4 lg:px-6 lg:pt-6 lg:pb-8",
+          chrome === "standard" && "pt-3",
+          chrome === "bleed" && "sm:pt-3",
+          !focus && (showNav ? "pb-[calc(96px+env(safe-area-inset-bottom))]" : "pb-6"),
         )}
       >
         {children}
@@ -103,24 +131,30 @@ export function AppShell({
       {showNav && (
         <nav
           aria-label="Primary"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 bg-canvas/88 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 vt-tab-bar lg:hidden"
         >
-          <ul className="mx-auto flex max-w-80 items-stretch justify-around">
+          <ul className="mx-auto flex max-w-80 items-stretch justify-around px-1">
             {nav.map((item) => (
               <li key={item.to} className="flex-1">
                 <NavLink
                   to={item.to}
+                  data-nav="tab"
+                  viewTransition
                   {...(item.end !== undefined ? { end: item.end } : {})}
+                  {...(onNavSelect ? { onClick: onNavSelect } : {})}
                   className={({ isActive }) =>
                     cn(
-                      "flex h-8 flex-col items-center justify-center gap-0.5 text-caption font-medium",
-                      "transition-colors duration-(--duration-fast) ease-(--ease-out)",
+                      "flex h-8 press flex-col items-center justify-center gap-0.5 text-caption font-medium",
                       isActive ? "text-accent-text" : "text-ink-subtle hover:text-ink",
                     )
                   }
                 >
-                  <item.icon aria-hidden size={24} strokeWidth={ICON_STROKE} />
-                  {item.label}
+                  {({ isActive }) => (
+                    <>
+                      <NavIcon name={item.icon} active={isActive} />
+                      {item.label}
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}

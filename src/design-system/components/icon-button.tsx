@@ -6,7 +6,7 @@ type IconButtonProps = Omit<ComponentPropsWithRef<"button">, "children" | "aria-
   /** Required: an icon-only control must have an accessible name. */
   label: string;
   icon: ReactNode;
-  variant?: "ghost" | "secondary" | undefined;
+  variant?: "ghost" | "secondary" | "float" | undefined;
 };
 
 export function IconButton({
@@ -23,10 +23,11 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex size-5.5 shrink-0 items-center justify-center rounded-base text-ink",
-        "transition-colors duration-(--duration-fast) ease-(--ease-out)",
+        "inline-flex size-5.5 shrink-0 press items-center justify-center text-ink",
+        variant === "float" ? "rounded-full" : "rounded-base",
         "disabled:pointer-events-none disabled:opacity-48",
         variant === "ghost" && "hover:bg-sunken",
+        variant === "float" && "bg-canvas/85 backdrop-blur-xl hover:bg-canvas",
         variant === "secondary" && "border border-line-strong bg-raised hover:bg-surface",
         className,
       )}

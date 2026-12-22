@@ -1,7 +1,9 @@
 export { cn } from "./cn";
 export { Button, buttonClasses, type ButtonSize, type ButtonVariant } from "./components/button";
+export { AnswerList } from "./components/answer-list";
 export { Checkbox, RadioGroup, Switch, type RadioOption } from "./components/choice";
 export { CoverImage } from "./components/cover";
+export { Disclosure } from "./components/disclosure";
 export { Dialog, Sheet } from "./components/dialog";
 export {
   EmptyState,
@@ -27,6 +29,9 @@ export {
   StepList,
   type ChoiceResult,
 } from "./components/lesson";
+export { NavIcon, type NavIconName } from "./components/nav-icon";
+export { ProgressLine } from "./components/progress-line";
+export { MethodSteps, Recipe, ServeFacts } from "./components/recipe";
 export { ChipGroup, SearchField, type ChipOption } from "./components/search";
 export { SegmentedControl, type SegmentOption } from "./components/segmented-control";
 export { Select, type SelectOption } from "./components/select";
@@ -38,5 +43,7 @@ export { toneVar, type Tone } from "./components/tone";
 export { ToolIcon, type ToolShape } from "./components/tool-icon";
 export { ToastProvider, useToast, type ToastInput, type ToastTone } from "./components/toast";
 export { Display, Eyebrow, Heading, Text } from "./components/typography";
-export { AppShell, type NavItem } from "./patterns/app-shell";
+export { AppShell, type Chrome, type NavItem } from "./patterns/app-shell";
 export { PageHeader } from "./patterns/page-header";
+export { Stage } from "./patterns/stage";
+export { StepScreen } from "./patterns/step-screen";

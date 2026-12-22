@@ -13,16 +13,18 @@ import {
 } from "react-router";
 
 import { appConfig } from "~/config/app.config";
-import { AppShell, Button, ErrorState, ICON_STROKE, ToastProvider } from "~/design-system";
-import { startPageBootScript, TodayHero } from "~/features/app-shell/today-hero";
-import { useAppLaunch } from "~/features/app-shell/use-app-launch";
+import { AppShell, Button, ErrorState, ICON_STROKE, Stage, ToastProvider } from "~/design-system";
+import { startPageBootScript } from "~/features/app-shell/today-hero";
+import { useAppLaunch, useNavDirection } from "~/features/app-shell/use-app-launch";
 import { themeBootScript } from "~/features/theme/theme";
+import { selectFeedback } from "~/lib/native";
 
 import frauncesLatin from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import { useChrome } from "./chrome";
 import { primaryNav } from "./navigation";
 
 export const links: Route.LinksFunction = () => [
@@ -75,8 +77,16 @@ function RailFooter() {
 
 function Frame({ children }: { children: ReactNode }) {
   useAppLaunch();
+  useNavDirection();
+  const chrome = useChrome();
   return (
-    <AppShell academyName={appConfig.academy.name} nav={primaryNav} railFooter={<RailFooter />}>
+    <AppShell
+      academyName={appConfig.academy.name}
+      nav={primaryNav}
+      chrome={chrome}
+      railFooter={<RailFooter />}
+      onNavSelect={selectFeedback}
+    >
       {children}
     </AppShell>
   );
@@ -85,7 +95,7 @@ function Frame({ children }: { children: ReactNode }) {
 /**
  * What index.html shows before React takes over. It is the same file for every
  * screen, so it is blank (just the page background) except when the app opens
- * on Today: then Today's hero, laid out where the real page puts it, paints
+ * on Today: then the dark frame of Today's picture, where the real page puts it, paints
  * straight from the HTML instead of waiting for the JavaScript. In the iOS app
  * the launch screen covers this moment either way.
  */
@@ -93,10 +103,15 @@ export function HydrateFallback() {
   return (
     <div className="min-h-dvh bg-canvas">
       <div className="hidden in-data-[start=today]:block">
-        {/* Stands in for the phone header bar so the hero lands where it will stay. */}
-        <div className="box-content h-7 border-b border-transparent pt-[env(safe-area-inset-top)] lg:hidden" />
-        <div className="mx-auto w-full max-w-180 px-2 pt-3 sm:px-4 lg:px-6 lg:pt-6">
-          <TodayHero />
+        <div className="mx-auto w-full max-w-180 px-2 sm:px-4 sm:pt-3 lg:px-6 lg:pt-6">
+          <Stage
+            tone="charcoal"
+            top={
+              <p className="font-display-optical text-heading-sm text-on-image">
+                {appConfig.academy.name}
+              </p>
+            }
+          />
         </div>
       </div>
     </div>
