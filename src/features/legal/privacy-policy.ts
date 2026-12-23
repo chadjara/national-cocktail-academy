@@ -26,7 +26,7 @@ export type PolicySection = { id: string; heading: string; blocks: readonly Poli
 export const policySummary: readonly string[] = [
   "NCA currently has no accounts, in-app analytics, advertising or tracking.",
   "NCA is designed to store your saved specs, bar inventory, preferences and training records on your device, not to send them to us.",
-  "We do our best to prevent leaks and loss, but no app, device or service is completely secure. We do not guarantee the privacy or security of your information. Please read “No guarantees” and “Limits on our responsibility” below.",
+  "We attempt to prevent leaks and loss, but no app, device or service is completely secure. We do not guarantee the privacy or security of your information. Please read “No guarantees” and “Limits on our responsibility” below.",
 ];
 
 export type StoredItem = { item: string; why: string; when: "now" | "planned" };
@@ -183,7 +183,7 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "We do our best to prevent information from being lost, leaked, or accessed without permission. Even so, no app, device, storage method or way of sending information is completely secure, and our efforts may not prevent every problem. We do not promise or guarantee that your information will stay private, that it will not be lost, or that it will not be accessed, disclosed, changed or destroyed without permission.",
+        text: "We attempt to prevent information from being lost, leaked, or accessed without permission. Even so, no app, device, storage method or way of sending information is completely secure, and our attempts may not prevent every problem. We do not promise or guarantee that your information will stay private, that it will not be lost, or that it will not be accessed, disclosed, changed or destroyed without permission.",
       },
       {
         kind: "paragraph",
@@ -240,7 +240,7 @@ export const policySections: readonly PolicySection[] = [
       },
       {
         kind: "paragraph",
-        text: "If you contact us, we receive your message and any contact details or attachments you include. Companies that provide our email or website may process it for us. We use it to respond and fix problems, and keep it for as long as we reasonably need it for that or to meet legal obligations. We do our best to prevent others from seeing it without permission, but we cannot guarantee that. Please do not send passwords or other sensitive information.",
+        text: "If you contact us, we receive your message and any contact details or attachments you include. Companies that provide our email or website may process it for us. We use it to respond and fix problems, and keep it for as long as we reasonably need it for that or to meet legal obligations. We attempt to prevent others from seeing it without permission, but we cannot guarantee that. Please do not send passwords or other sensitive information.",
       },
     ],
   },
