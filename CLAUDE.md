@@ -11,7 +11,7 @@ or a known issue without the owner's say-so.
 
 - **Don't remove or change existing functionality without the owner's approval.** Propose it first.
 - **Privacy:** never put the owner's email or other personal details in the product, in commits, or in requests to outside services. That includes contact details in a User-Agent; use a generic client name or ask.
-- **The privacy policy guarantees nothing.** "Make no guarantees to privacy because I don't want someone to sue if there is a leak." It says what the app does today, says no security is promised, and limits liability "to the fullest extent the law allows". It must still be true. The same goes for privacy wording elsewhere in the app: no "only on this device".
+- **The privacy policy guarantees nothing.** "Make no guarantees to privacy because I don't want someone to sue if there is a leak." It says what the app does today, says no security is promised, and limits liability "to the fullest extent the law allows". It covers "CJaraTech, National Cocktail Academy, site owners, operators, or creators", and uses "we do our best to prevent", always next to what isn't guaranteed. It must still be true. The same goes for privacy wording elsewhere in the app: no "only on this device".
 - **Secrets:** never ask for or accept them in chat. They live in GitHub Actions secrets (see the README's iOS section).
 - **Commits and PRs:** no model identifiers in commits, PR titles or bodies, code or docs. End commits and PR bodies with the attribution lines the session provides.
 - **PRs:** open one only when asked, or as part of a plan the owner approved. The usual milestone flow (PR, then merge, then TestFlight) has been approved each time through a plan.
@@ -152,7 +152,7 @@ pnpm dev                 # dev server
 pnpm build               # production build plus the CSP step
 pnpm preview             # serve the build like the app loads it (port 4173)
 pnpm typecheck && pnpm lint && pnpm format:check
-pnpm test                # Vitest (497 tests)
+pnpm test                # Vitest (498 tests)
 pnpm e2e                 # Playwright, phone and desktop, axe in both themes (258 tests); add --trace off
 pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
 node scripts/generate-icons.mjs   # app icons, launch screen, website icons, from logo.json

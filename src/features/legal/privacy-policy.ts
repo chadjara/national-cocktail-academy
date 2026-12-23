@@ -26,7 +26,7 @@ export type PolicySection = { id: string; heading: string; blocks: readonly Poli
 export const policySummary: readonly string[] = [
   "NCA currently has no accounts, in-app analytics, advertising or tracking.",
   "NCA is designed to store your saved specs, bar inventory, preferences and training records on your device, not to send them to us.",
-  "No app, device or service is completely secure. We do not guarantee the privacy or security of your information. Please read “No guarantees” and “Limits on our responsibility” below.",
+  "We do our best to prevent leaks and loss, but no app, device or service is completely secure. We do not guarantee the privacy or security of your information. Please read “No guarantees” and “Limits on our responsibility” below.",
 ];
 
 export type StoredItem = { item: string; why: string; when: "now" | "planned" };
@@ -73,7 +73,7 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: `${appConfig.academy.name} (“NCA”) is an app for iPhone and iPad. ${appConfig.academy.disclaimer} In this policy, “we” and “us” mean ${appConfig.academy.name} and its publisher, CJaraTech.`,
+        text: `${appConfig.academy.name} (“NCA”) is an app for iPhone and iPad. ${appConfig.academy.disclaimer} In this policy, “we”, “us” and “our” mean CJaraTech, ${appConfig.academy.name}, and the site owners, operators and creators of either one.`,
       },
       {
         kind: "paragraph",
@@ -183,7 +183,7 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "No app, device, storage method or way of sending information is completely secure. We do not promise or guarantee that your information will stay private, that it will not be lost, or that it will not be accessed, disclosed, changed or destroyed without permission.",
+        text: "We do our best to prevent information from being lost, leaked, or accessed without permission. Even so, no app, device, storage method or way of sending information is completely secure, and our efforts may not prevent every problem. We do not promise or guarantee that your information will stay private, that it will not be lost, or that it will not be accessed, disclosed, changed or destroyed without permission.",
       },
       {
         kind: "paragraph",
@@ -201,7 +201,7 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "To the fullest extent the law allows, we are not liable for any loss or damage, whether direct, indirect, incidental, special or consequential, that results from information being accessed, disclosed, changed, lost or destroyed. This includes loss or damage connected with:",
+        text: "To the fullest extent the law allows, CJaraTech, National Cocktail Academy, and their site owners, operators and creators are not liable for any loss or damage, whether direct, indirect, incidental, special or consequential, that results from information being accessed, disclosed, changed, lost or destroyed. This includes loss or damage connected with:",
       },
       {
         kind: "list",
@@ -240,7 +240,7 @@ export const policySections: readonly PolicySection[] = [
       },
       {
         kind: "paragraph",
-        text: "If you contact us, we receive your message and any contact details or attachments you include. Companies that provide our email or website may process it for us. We use it to respond and fix problems, and keep it for as long as we reasonably need it for that or to meet legal obligations. Please do not send passwords or other sensitive information.",
+        text: "If you contact us, we receive your message and any contact details or attachments you include. Companies that provide our email or website may process it for us. We use it to respond and fix problems, and keep it for as long as we reasonably need it for that or to meet legal obligations. We do our best to prevent others from seeing it without permission, but we cannot guarantee that. Please do not send passwords or other sensitive information.",
       },
     ],
   },

@@ -47,8 +47,17 @@ describe("privacy policy content", () => {
     ].join("\n");
     expect(words).not.toMatch(/\bnever\b|\bis protected\b|\bcannot (access|see)\b|\bonly on\b/i);
     expect(words).not.toMatch(/\b(we|NCA) (guarantee|ensure|promise)s?\b/i);
+    // Saying we do our best is fine, as long as the policy says what it doesn't promise.
+    expect(words).toMatch(/do our best to prevent[^\n]*do not (promise or )?guarantee/i);
     const headings = policySections.map((section) => section.id);
     expect(headings).toEqual(expect.arrayContaining(["no-guarantees", "limits"]));
+  });
+
+  it("covers everyone behind the app", () => {
+    const limits = JSON.stringify(policySections.find((section) => section.id === "limits"));
+    for (const who of ["CJaraTech", appConfig.academy.name, "owners", "operators", "creators"]) {
+      expect(limits).toContain(who);
+    }
   });
 
   it("only links out over https", () => {
