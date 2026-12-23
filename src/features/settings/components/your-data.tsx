@@ -77,7 +77,7 @@ export function YourData() {
           Your progress
         </Heading>
         <p className="text-lg text-ink-muted">
-          It's kept only on this device. Save a backup to keep a copy, or to move to a new phone.
+          It's kept on this device. Save a backup to keep a copy, or to move to a new phone.
         </p>
         <Button
           size="xl"

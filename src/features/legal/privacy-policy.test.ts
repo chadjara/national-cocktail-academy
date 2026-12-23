@@ -34,6 +34,23 @@ describe("privacy policy content", () => {
     expect(links).toEqual([appConfig.academy.contactUrl]);
   });
 
+  it("makes no promises about security or the future", () => {
+    const words = [
+      ...policySummary,
+      ...storedOnDevice.flatMap((entry) => [entry.item, entry.why]),
+      ...policySections.flatMap((section) => [
+        section.heading,
+        ...section.blocks.flatMap((block) =>
+          block.kind === "paragraph" ? [block.text] : block.kind === "list" ? block.items : [],
+        ),
+      ]),
+    ].join("\n");
+    expect(words).not.toMatch(/\bnever\b|\bis protected\b|\bcannot (access|see)\b|\bonly on\b/i);
+    expect(words).not.toMatch(/\b(we|NCA) (guarantee|ensure|promise)s?\b/i);
+    const headings = policySections.map((section) => section.id);
+    expect(headings).toEqual(expect.arrayContaining(["no-guarantees", "limits"]));
+  });
+
   it("only links out over https", () => {
     for (const section of policySections) {
       for (const block of section.blocks) {
