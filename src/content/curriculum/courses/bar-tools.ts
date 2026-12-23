@@ -3,7 +3,7 @@ import type { CourseInput } from "../schema";
 
 export const barTools: CourseInput = {
   id: "bar-tools",
-  group: "foundations",
+  group: "deeper",
   title: "Bar Tools",
   summary:
     "The sixteen tools on every professional station, the prep behind them, and the habits that keep you fast and clean.",

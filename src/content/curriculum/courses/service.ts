@@ -3,7 +3,7 @@ import type { CourseInput } from "../schema";
 
 export const service: CourseInput = {
   id: "service",
-  group: "foundations",
+  group: "deeper",
   title: "Service & Responsibility",
   summary:
     "Taking orders and speaking the guest's language, opening and closing the station, beer and wine, a clean bar, checking ID and serving alcohol responsibly.",

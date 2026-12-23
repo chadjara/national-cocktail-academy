@@ -9,7 +9,7 @@ import type { CourseInput } from "../schema";
  */
 export const spirits: CourseInput = {
   id: "spirits",
-  group: "foundations",
+  group: "deeper",
   title: "Spirits & Products",
   summary:
     "What's in the bottles: how spirits are made, what legally makes a bourbon or a tequila, and the liqueurs, vermouths and bitters behind every classic.",

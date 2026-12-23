@@ -29,6 +29,8 @@ export const routes = [
   "/my-bar",
   "/saved",
   "/learn",
+  "/learn/essentials",
+  "/learn/essentials/shake-stir-build",
   "/learn/bar-tools",
   "/learn/bar-tools/strainers",
   "/learn/sours/margarita",

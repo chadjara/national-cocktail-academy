@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import {
   courseGroupLabels,
   listCourses,
+  listProgramCourses,
   type Course,
   type CourseGroup,
 } from "~/content/curriculum";
@@ -80,12 +81,25 @@ function PathStop({ stop, last }: { stop: Stop; last: boolean }) {
   );
 }
 
-function Path({ id, title, stops }: { id: string; title: string; stops: readonly Stop[] }) {
+function Path({
+  id,
+  title,
+  summary,
+  stops,
+}: {
+  id: string;
+  title: string;
+  summary?: string;
+  stops: readonly Stop[];
+}) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-1.5">
-      <Heading as="h2" size="lg" id={id}>
-        {title}
-      </Heading>
+      <div className="flex flex-col gap-0.5">
+        <Heading as="h2" size="lg" id={id}>
+          {title}
+        </Heading>
+        {summary !== undefined && <p className="text-base text-ink-muted">{summary}</p>}
+      </div>
       <ol aria-labelledby={id} className="flex flex-col">
         {stops.map((stop, index) => (
           <PathStop key={stop.to} stop={stop} last={index === stops.length - 1} />
@@ -95,7 +109,10 @@ function Path({ id, title, stops }: { id: string; title: string; stops: readonly
   );
 }
 
-/** The program as one path: the courses in order, then the final shift and the certificate. */
+/**
+ * The program as one path: Essentials, Core Cocktails, then the final shift and
+ * the certificate. The optional courses come after it, set apart.
+ */
 export function CourseList() {
   const state = useProgress();
   const exams = useExamStatuses();
@@ -104,7 +121,7 @@ export function CourseList() {
   const progress = state.status === "ready" ? state.data : emptyProgress;
   const passed = passedExamIds(exams);
   const ready = state.status === "ready" && exams.status === "ready";
-  const next = ready ? recommendNext(listCourses(), progress, passed) : undefined;
+  const next = ready ? recommendNext(listProgramCourses(), progress, passed) : undefined;
 
   function courseStop(course: Course): Stop {
     const { done, total } = courseProgress(course, progress);
@@ -152,20 +169,22 @@ export function CourseList() {
     },
   ];
 
-  const groups: CourseGroup[] = ["foundations", "families"];
+  const group = (id: CourseGroup) => (
+    <Path
+      id={`group-${id}`}
+      title={courseGroupLabels[id].label}
+      summary={courseGroupLabels[id].summary}
+      stops={listCourses()
+        .filter((course) => course.group === id)
+        .map(courseStop)}
+    />
+  );
   return (
     <div className="flex flex-col gap-5">
-      {groups.map((group) => (
-        <Path
-          key={group}
-          id={`group-${group}`}
-          title={courseGroupLabels[group].label}
-          stops={listCourses()
-            .filter((course) => course.group === group)
-            .map(courseStop)}
-        />
-      ))}
+      {group("essentials")}
+      {group("core")}
       <Path id="group-finish" title="The finish" stops={finish} />
+      <div className="border-t border-line pt-4">{group("deeper")}</div>
     </div>
   );
 }

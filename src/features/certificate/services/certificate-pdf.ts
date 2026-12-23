@@ -4,11 +4,7 @@ import { appConfig } from "~/config/app.config";
 import logo from "~/design-system/logo.json";
 import type { CertificateRecord } from "~/lib/db/records";
 
-import {
-  CERTIFICATE_DISCLAIMER,
-  CERTIFICATE_STATEMENT,
-  certificateDateFormat,
-} from "./certificate";
+import { CERTIFICATE_DISCLAIMER, certificateStatement, certificateDateFormat } from "./certificate";
 
 /** The palette from the design tokens, as PDF colors. */
 const INK = rgb(0.13, 0.12, 0.11);
@@ -151,7 +147,7 @@ export async function certificatePdf(certificate: CertificateRecord): Promise<Ui
     color: BRASS,
   });
 
-  paragraph(CERTIFICATE_STATEMENT, height - 322, 14, 520, serif, INK);
+  paragraph(certificateStatement(certificate), height - 322, 14, 520, serif, INK);
 
   const date = certificateDateFormat.format(new Date(certificate.issuedAt));
   centered(`Issued ${date}`, 150, 12, sans, INK);

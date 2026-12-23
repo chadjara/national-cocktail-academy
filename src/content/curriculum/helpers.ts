@@ -1,4 +1,5 @@
-import type { BlockInput } from "./schema";
+import type { StandardId } from "../standards";
+import type { BlockInput, CriticalTopic } from "./schema";
 
 /**
  * Authors a multiple-choice question. The correct option is written first for
@@ -57,4 +58,15 @@ export function warning(title: string, body: string): BlockInput {
 
 export function steps(title: string, items: string[]): BlockInput {
   return { kind: "steps", title, items };
+}
+
+/** The academy's standard for a technique, worded once in src/content/standards.ts. */
+export function standard(id: StandardId): BlockInput {
+  return { kind: "standard", standard: id };
+}
+
+/** Marks a question as one every exam for its course must be able to ask. */
+export function critical(topic: CriticalTopic, block: BlockInput): BlockInput {
+  if (block.kind !== "question") throw new Error("Only a question can be critical");
+  return { ...block, question: { ...block.question, critical: topic } };
 }

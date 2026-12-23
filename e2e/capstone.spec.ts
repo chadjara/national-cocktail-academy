@@ -2,39 +2,40 @@ import { readFile } from "node:fs/promises";
 
 import type { Page } from "@playwright/test";
 
-import { listCourses } from "../src/content/curriculum";
+import { listProgramCourses } from "../src/content/curriculum";
+import { EARLIER_LESSONS } from "../src/content/curriculum/moves";
 import { expect, test } from "./fixtures";
 import { buildTicket, finishLesson } from "./helpers";
 
 const at = "2026-11-25T10:00:00.000Z";
 
-/** A backup in which every course exam and the Service Sim are passed. */
+/** A backup saved by 0.8.0, with all fifteen of its exams and the Service Sim passed. */
 function graduateBackup(): string {
   return JSON.stringify({
     format: "nca-backup",
     version: 1,
     exportedAt: at,
-    appVersion: "0.6.0",
+    appVersion: "0.8.0",
     tables: {
       meta: [],
       // Exams unlock only after their lessons, so a graduate has finished every lesson too.
-      lessonProgress: listCourses().flatMap((course) =>
-        course.lessons.map((lesson) => ({
-          id: `${course.id}/${lesson.id}`,
-          courseId: course.id,
-          lessonId: lesson.id,
+      lessonProgress: Object.entries(EARLIER_LESSONS).flatMap(([courseId, lessons]) =>
+        lessons.map((lessonId) => ({
+          id: `${courseId}/${lessonId}`,
+          courseId,
+          lessonId,
           completedAt: at,
         })),
       ),
-      examAttempts: listCourses().map((course, i) => ({
+      examAttempts: Object.entries(EARLIER_LESSONS).map(([courseId, lessons], i) => ({
         id: i + 1,
-        courseId: course.id,
+        courseId,
         seed: String(i),
         questionIds: ["q"],
         score: 9,
         total: 10,
         passed: true,
-        topics: [{ lessonId: course.lessons[0]?.id ?? "x", right: 9, total: 10 }],
+        topics: [{ lessonId: lessons[0] ?? "x", right: 9, total: 10 }],
         startedAt: at,
         submittedAt: at,
       })),
@@ -94,13 +95,13 @@ test("the certificate lists what's left, then issues once everything is passed",
 }) => {
   await page.goto("/certificate");
   await expect(
-    page.getByRole("heading", { name: `0 of ${String(listCourses().length + 1)} done` }),
+    page.getByRole("heading", { name: `0 of ${String(listProgramCourses().length + 1)} done` }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "You've earned it" })).toHaveCount(0);
 
   await restore(page, graduateBackup());
   const dialog = page.getByRole("dialog", { name: "Restore this backup?" });
-  await expect(dialog).toContainText(`${String(listCourses().length)} exams passed`);
+  await expect(dialog).toContainText(`${String(Object.keys(EARLIER_LESSONS).length)} exams passed`);
   await dialog.getByRole("button", { name: "Restore" }).click();
   await expect(page.getByText("Backup restored").first()).toBeVisible();
 
@@ -141,7 +142,7 @@ test("a backup downloads as a valid file, and a foreign file is rejected", async
 });
 
 test("erasing all progress asks first, then starts the student over", async ({ page }) => {
-  await finishLesson(page, "/learn/bar-tools/your-station");
+  await finishLesson(page, "/learn/essentials/station-and-tools");
   await page.goto("/settings");
   await page.getByRole("button", { name: "Erase all progress" }).click();
   await page
@@ -153,5 +154,5 @@ test("erasing all progress asks first, then starts the student over", async ({ p
     .getByRole("navigation", { name: "Primary" })
     .getByRole("link", { name: "Today" })
     .click();
-  await expect(page.getByText("Bar Tools, lesson 1 of 8")).toBeVisible();
+  await expect(page.getByText("Essentials, lesson 1 of 12")).toBeVisible();
 });

@@ -48,7 +48,9 @@ describe("buildQueue", () => {
 describe("learnedCocktailIds", () => {
   it("collects drinks from finished drink lessons only", () => {
     expect(
-      learnedCocktailIds(new Set(["sours/daiquiri", "sours/review", "highballs/spirit-and-mixer"])),
+      learnedCocktailIds(
+        new Set(["sours/daiquiri", "sours/review", "long-drinks/spirit-and-mixer"]),
+      ),
     ).toEqual(["daiquiri"]);
   });
 });

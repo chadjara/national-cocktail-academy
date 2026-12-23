@@ -4,7 +4,7 @@ import { seededRandom, shuffle } from "~/lib/rng";
 
 import { inUnits, type UnitSystem } from "../../library/services/units";
 import { drillQuestions, presentQuestion } from "./drill";
-import { isLessonComplete, type Progress } from "./progress";
+import { lessonsLeft, type Progress } from "./progress";
 
 /** Questions per exam. A course with a smaller pool uses all of it. */
 export const EXAM_SIZE = 10;
@@ -39,28 +39,56 @@ export function examPool(course: Course, units: UnitSystem, seed: string): ExamQ
   return [...pool.values()];
 }
 
+type Need = (question: ExamQuestion) => boolean;
+
 /**
- * Deals an exam: questions are drawn lesson by lesson in turn, so every part
- * of the course is covered, then shuffled. A new seed deals a new exam.
+ * What every exam for a course must ask, whatever the shuffle: each critical
+ * topic it teaches (checking ID, cutting off, allergens), and in a drink
+ * course a recipe, a method and a "what went wrong?".
+ */
+function mustAsk(course: Course, pool: readonly ExamQuestion[]): Need[] {
+  const critical = new Set(pool.flatMap((question) => question.critical ?? []));
+  const needs: Need[] = [...critical].map((topic) => (question) => question.critical === topic);
+  if (course.lessons.some((lesson) => lesson.blocks.some((block) => block.kind === "cocktail"))) {
+    needs.push(
+      (question) => /:(amount|spec)$/.test(question.id),
+      (question) => question.id.endsWith(":method"),
+      (question) => question.format === "situation",
+    );
+  }
+  return needs;
+}
+
+/**
+ * Deals an exam: first the questions it must ask, then the rest lesson by
+ * lesson in turn, so every part of the course is covered, then shuffled. A new
+ * seed deals a new exam.
  */
 export function buildExam(course: Course, units: UnitSystem, seed: string): ExamQuestion[] {
   const random = seededRandom(seed);
-  const byLesson = new Map<string, ExamQuestion[]>();
-  for (const question of examPool(course, units, seed)) {
-    byLesson.set(question.lessonId, [...(byLesson.get(question.lessonId) ?? []), question]);
+  const pool = shuffle(examPool(course, units, seed), random);
+  const picked = new Set<ExamQuestion>();
+  const perLesson = new Map<string, number>();
+  const pick = (question: ExamQuestion) => {
+    picked.add(question);
+    perLesson.set(question.lessonId, (perLesson.get(question.lessonId) ?? 0) + 1);
+  };
+  for (const need of mustAsk(course, pool)) {
+    const matching = pool.filter((question) => need(question) && !picked.has(question));
+    const chosen = matching.find((question) => !perLesson.has(question.lessonId)) ?? matching[0];
+    if (chosen) pick(chosen);
   }
-  const queues = shuffle(
-    [...byLesson.values()].map((questions) => shuffle(questions, random)),
-    random,
-  );
-  const picked: ExamQuestion[] = [];
-  while (picked.length < EXAM_SIZE && queues.some((queue) => queue.length > 0)) {
-    for (const queue of queues) {
-      const next = queue.shift();
-      if (next && picked.length < EXAM_SIZE) picked.push(next);
+  const lessons = shuffle([...new Set(pool.map((question) => question.lessonId))], random);
+  const size = Math.min(EXAM_SIZE, pool.length);
+  for (let round = 1; picked.size < size; round += 1) {
+    for (const lessonId of lessons) {
+      if (picked.size >= size) break;
+      if ((perLesson.get(lessonId) ?? 0) >= round) continue;
+      const next = pool.find((question) => question.lessonId === lessonId && !picked.has(question));
+      if (next) pick(next);
     }
   }
-  return shuffle(picked, random).map((question) =>
+  return shuffle([...picked], random).map((question) =>
     inUnits({ ...question, ...presentQuestion(question, `${seed}/${question.id}`) }, units),
   );
 }
@@ -115,15 +143,14 @@ export function gradeExam(
   };
 }
 
-/** A course's exam unlocks once every lesson in it is finished. */
+/** A course's exam unlocks once every lesson in it is finished, and stays open once passed. */
 export function examUnlock(
   course: Course,
   progress: Progress,
+  passed = false,
 ): { unlocked: boolean; remaining: Lesson[] } {
-  const remaining = course.lessons.filter(
-    (lesson) => !isLessonComplete(progress, course.id, lesson.id),
-  );
-  return { unlocked: remaining.length === 0, remaining };
+  const remaining = lessonsLeft(course, progress);
+  return { unlocked: passed || remaining.length === 0, remaining };
 }
 
 /** When a failed exam can be retaken. With no cooldown configured, that's right away. */

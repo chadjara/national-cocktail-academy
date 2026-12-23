@@ -153,8 +153,8 @@ const favorites = (now: Date) =>
 const daysAgo = (now: Date, days: number) => new Date(now.getTime() - days * DAY);
 
 /**
- * Two weeks in: the foundations done (three exams passed, Garnishes' exam
- * waiting), halfway through Sours, cards due and a Speed Round best.
+ * Two weeks in: Essentials done and its exam passed, halfway through Sours,
+ * cards due and a Speed Round best.
  */
 export function studentBackup(now: Date = new Date()): Backup {
   return backup(
@@ -162,18 +162,11 @@ export function studentBackup(now: Date = new Date()): Backup {
       favorites: favorites(now),
       barItems: bottles(now),
       lessonProgress: [
-        ...lessonsDone("bar-tools", 7, (i) => daysAgo(now, 14 - i * 0.1)),
-        ...lessonsDone("glassware-and-ice", 6, (i) => daysAgo(now, 12 - i * 0.1)),
-        ...lessonsDone("technique", 8, (i) => daysAgo(now, 10 - i * 0.1)),
-        ...lessonsDone("garnishes", 7, (i) => daysAgo(now, 7 - i * 0.1)),
+        ...lessonsDone("essentials", 12, (i) => daysAgo(now, 14 - i * 0.5)),
         ...lessonsDone("sours", 5, (i) => daysAgo(now, 4 - i * 0.5)),
       ],
-      examAttempts: [
-        passedExam("bar-tools", daysAgo(now, 13), 1),
-        passedExam("glassware-and-ice", daysAgo(now, 11), 0),
-        passedExam("technique", daysAgo(now, 9), 2),
-      ],
-      reviewCards: reviewCards(["daiquiri", "margarita", "whiskey-sour", "sidecar"], now),
+      examAttempts: [passedExam("essentials", daysAgo(now, 7), 1)],
+      reviewCards: reviewCards(["margarita", "daiquiri", "whiskey-sour", "cosmopolitan"], now),
       practiceRuns: [
         {
           kind: "speed-round",
@@ -195,7 +188,7 @@ export function studentBackup(now: Date = new Date()): Backup {
   );
 }
 
-/** Every course and exam passed, the Service Sim passed, and the certificate issued. */
+/** The whole program and every optional course passed, the Service Sim passed, and the certificate issued. */
 export function graduateBackup(now: Date = new Date()): Backup {
   const courses = listCourses();
   const shiftTotal = SHIFT_TICKETS * POINTS_PER_TICKET + SHIFT_MOMENTS * POINTS_PER_MOMENT;

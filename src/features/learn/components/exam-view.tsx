@@ -290,8 +290,8 @@ export function ExamView({ course }: { course: Course }) {
     );
   }
 
-  const { unlocked, remaining } = examUnlock(course, progress.data);
   const status = statuses.status === "ready" ? statuses.data.get(course.id) : undefined;
+  const { unlocked, remaining } = examUnlock(course, progress.data, status?.passed);
   const best = status?.best && Math.round((status.best.score / status.best.total) * 100);
   const count = Math.min(EXAM_SIZE, examPool(course, units, "count").length);
   const [nextLesson] = remaining;
@@ -305,9 +305,14 @@ export function ExamView({ course }: { course: Course }) {
             <p className="text-heading-md leading-[1.5] text-ink-muted">
               {count} questions. You need {passMark}. Answers and explanations come at the end.
             </p>
+            {status?.credited && (
+              <p className="text-lg text-ink">
+                Already passed, thanks to the exams you&apos;d taken before.
+              </p>
+            )}
             {best !== undefined && (
               <p className="text-lg text-ink">
-                {status?.passed ? "Already passed. " : ""}Your best is {best}%.
+                {status?.passed && !status.credited ? "Already passed. " : ""}Your best is {best}%.
               </p>
             )}
           </>

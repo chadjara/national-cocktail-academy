@@ -11,7 +11,7 @@ export type Eligibility = {
   eligible: boolean;
 };
 
-/** What the certificate needs: every course exam passed, then the Service Sim. */
+/** What the certificate needs: every exam in the program passed, then the Service Sim. */
 export function certificateEligibility(
   courses: readonly Course[],
   exams: ExamStatuses,

@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 
+import { carryOver } from "./carry-over";
 import type {
   BarItemRecord,
   CapstoneAttemptRecord,
@@ -75,6 +76,26 @@ export class AcademyDatabase extends Dexie {
     this.version(7).stores({
       lessonPlaces: "id, courseId",
     });
+
+    // v8 (0.9.0): the focused program. Same tables; progress moves to its new courses.
+    this.version(8)
+      .stores({})
+      .upgrade(async (tx) => {
+        const meta = tx.table<MetaRecord>("meta");
+        const lessonProgress = tx.table<LessonProgressRecord>("lessonProgress");
+        const lessonPlaces = tx.table<LessonPlaceRecord>("lessonPlaces");
+        const carried = carryOver({
+          meta: await meta.toArray(),
+          lessonProgress: await lessonProgress.toArray(),
+          lessonPlaces: await lessonPlaces.toArray(),
+          examAttempts: await tx.table<ExamAttemptRecord>("examAttempts").toArray(),
+        });
+        await meta.bulkPut(carried.meta);
+        await lessonProgress.clear();
+        await lessonProgress.bulkPut(carried.lessonProgress);
+        await lessonPlaces.clear();
+        await lessonPlaces.bulkPut(carried.lessonPlaces);
+      });
   }
 }
 

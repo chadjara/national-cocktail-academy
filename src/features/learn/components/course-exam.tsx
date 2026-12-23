@@ -18,7 +18,7 @@ export function CourseExam({
   progress: Progress;
   status: ExamStatus | undefined;
 }) {
-  const { unlocked, remaining } = examUnlock(course, progress);
+  const { unlocked, remaining } = examUnlock(course, progress, status?.passed);
   const best = status?.best && Math.round((status.best.score / status.best.total) * 100);
   const passMark = `${String(appConfig.assessment.passMarkPercent)}%`;
 
@@ -35,11 +35,13 @@ export function CourseExam({
           <p className="text-base text-ink-muted">
             {!unlocked
               ? `Opens after ${String(remaining.length)} more ${remaining.length === 1 ? "lesson" : "lessons"}.`
-              : status?.passed
-                ? `Passed. Your best is ${String(best)}%.`
-                : best !== undefined
-                  ? `Your best is ${String(best)}%. You need ${passMark}.`
-                  : `Ten questions. You need ${passMark}.`}
+              : status?.credited
+                ? "Passed, thanks to the exams you'd already taken."
+                : status?.passed
+                  ? `Passed. Your best is ${String(best)}%.`
+                  : best !== undefined
+                    ? `Your best is ${String(best)}%. You need ${passMark}.`
+                    : `Ten questions. You need ${passMark}.`}
           </p>
         </div>
         {status?.passed && <AnswerMark kind="right" size={28} />}

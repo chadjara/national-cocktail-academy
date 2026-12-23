@@ -1,27 +1,22 @@
-import { listCourses } from "~/content/curriculum";
+import { listProgramCourses } from "~/content/curriculum";
 import { ProgressLine } from "~/design-system";
 
 import { useExamStatuses } from "../hooks/use-exams";
 import { useProgress } from "../hooks/use-progress";
 import { passedExamIds } from "../services/exam-status";
-import { courseProgress } from "../services/progress";
+import { programProgress } from "../services/progress";
 
-/** How far along the whole program is: one line and one sentence. */
+/** How far along the program is, leaving out the optional courses: one line and one sentence. */
 export function ProgramProgress() {
   const progress = useProgress();
   const exams = useExamStatuses();
   if (progress.status !== "ready" || exams.status !== "ready") return <div className="h-9" />;
 
-  const courses = listCourses();
-  const lessons = courses.reduce(
-    (sum, course) => {
-      const { done, total } = courseProgress(course, progress.data);
-      return { done: sum.done + done, total: sum.total + total };
-    },
-    { done: 0, total: 0 },
+  const { lessons, exams: passed } = programProgress(
+    listProgramCourses(),
+    progress.data,
+    passedExamIds(exams),
   );
-  const passed = passedExamIds(exams);
-  const examsDone = courses.filter((course) => passed.has(course.id)).length;
 
   return (
     <section aria-labelledby="program-heading" className="flex flex-col gap-1.5">
@@ -35,7 +30,7 @@ export function ProgramProgress() {
         tone="brass"
       />
       <p className="text-base text-ink-muted">
-        {lessons.done} of {lessons.total} lessons, {examsDone} of {courses.length} exams
+        {lessons.done} of {lessons.total} lessons, {passed.done} of {passed.total} exams
       </p>
     </section>
   );

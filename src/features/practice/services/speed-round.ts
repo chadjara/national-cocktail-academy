@@ -5,7 +5,7 @@ import {
   type Cocktail,
   type Ingredient,
 } from "~/content";
-import { listCourses } from "~/content/curriculum";
+import { listProgramCourses } from "~/content/curriculum";
 import { sample, seededRandom, shuffle, type Random } from "~/lib/rng";
 
 import { ticketChoice } from "../../learn/services/drill";
@@ -78,9 +78,9 @@ function ingredientOptions(cocktail: Cocktail, random: Random): Ticket["ingredie
   };
 }
 
-/** Drinks taught in the drink-family courses: the default pool before a student has learned any. */
+/** The Core Cocktails: every drink the program teaches, and the default pool before a student has learned any. */
 export function coreCocktailIds(): string[] {
-  return listCourses().flatMap((course) =>
+  return listProgramCourses().flatMap((course) =>
     course.lessons.flatMap((lesson) =>
       lesson.blocks.flatMap((block) => (block.kind === "cocktail" ? [block.cocktailId] : [])),
     ),

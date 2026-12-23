@@ -3,7 +3,7 @@ import type { CourseInput } from "../schema";
 
 export const glasswareAndIce: CourseInput = {
   id: "glassware-and-ice",
-  group: "foundations",
+  group: "deeper",
   title: "Glassware & Ice",
   summary:
     "Which glass each style of drink goes in and why, how to chill and handle glassware, and the four kinds of ice a bar runs on.",

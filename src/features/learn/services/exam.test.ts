@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getCourse, listCourses } from "~/content/curriculum";
-import { questionSchema } from "~/content/curriculum/schema";
+import { criticalTopicSchema, questionSchema } from "~/content/curriculum/schema";
 
 import { buildExam, EXAM_SIZE, examPool, examUnlock, gradeExam, retakeAvailableAt } from "./exam";
 import type { Progress } from "./progress";
@@ -34,6 +34,37 @@ describe("exams", () => {
     expect(new Set(exam.map((q) => q.lessonId)).size).toBe(
       Math.min(EXAM_SIZE, lessonsWithQuestions.size),
     );
+  });
+
+  it("always asks about ID, cutting off and allergens in the Essentials exam", () => {
+    for (let i = 0; i < 300; i += 1) {
+      const topics = buildExam(course("essentials"), "oz", `deal-${String(i)}`).map(
+        (q) => q.critical,
+      );
+      for (const topic of criticalTopicSchema.options) expect(topics, String(i)).toContain(topic);
+    }
+  });
+
+  it("always mixes recipe, method and what-went-wrong in a drink exam", () => {
+    for (const c of listCourses()) {
+      if (!c.lessons.some((l) => l.blocks.some((b) => b.kind === "cocktail"))) continue;
+      for (let i = 0; i < 100; i += 1) {
+        const exam = buildExam(c, "oz", `deal-${String(i)}`);
+        const where = `${c.id} ${String(i)}`;
+        expect(
+          exam.some((q) => /:(amount|spec)$/.test(q.id)),
+          where,
+        ).toBe(true);
+        expect(
+          exam.some((q) => q.id.endsWith(":method")),
+          where,
+        ).toBe(true);
+        expect(
+          exam.some((q) => q.format === "situation"),
+          where,
+        ).toBe(true);
+      }
+    }
   });
 
   it("is stable for a seed and different for another", () => {
@@ -79,6 +110,8 @@ describe("exams", () => {
       latest: undefined,
     };
     expect(examUnlock(tools, all)).toEqual({ unlocked: true, remaining: [] });
+    // A passed exam can always be taken again, even if a lesson has been added since.
+    expect(examUnlock(tools, none, true).unlocked).toBe(true);
   });
 
   it("allows an immediate retake with no cooldown, and honors one when configured", () => {

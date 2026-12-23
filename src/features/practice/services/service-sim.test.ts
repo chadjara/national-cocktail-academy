@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { coreCocktailIds } from "./speed-round";
 import {
   makeShift,
   scoreShift,
@@ -55,5 +56,17 @@ describe("Service Sim", () => {
       e.kind === "ticket" ? { kind: "ticket", points: 3 } : { kind: "moment", outcome: "best" },
     );
     expect(scoreShift(shift, sloppy).passed).toBe(false);
+  });
+});
+
+describe("what a shift orders", () => {
+  it("only ever orders the forty core drinks, whatever else the student has learned", () => {
+    const core = new Set(coreCocktailIds());
+    expect(core.size).toBe(40);
+    const optional = ["zombie", "jungle-bird", "ramos-fizz", "martinez", "kir", "toronto"];
+    const learned = [...optional, "daiquiri", "negroni", "mojito"];
+    for (let i = 0; i < 300; i += 1)
+      for (const event of makeShift(learned, "oz", `core-${String(i)}`))
+        if (event.kind === "ticket") expect(core.has(event.ticket.cocktailId)).toBe(true);
   });
 });

@@ -2,7 +2,7 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 
 import { appConfig } from "~/config/app.config";
-import { listCourses } from "~/content/curriculum";
+import { listProgramCourses } from "~/content/curriculum";
 import {
   AnswerMark,
   Button,
@@ -29,7 +29,7 @@ import { successFeedback, tapFeedback } from "~/lib/native";
 import { useCertificate } from "../hooks/use-certificate";
 import {
   CERTIFICATE_DISCLAIMER,
-  CERTIFICATE_STATEMENT,
+  certificateStatement,
   certificateDateFormat,
   issueCertificate,
 } from "../services/certificate";
@@ -61,7 +61,7 @@ function CertificatePreview({
         <p className="border-b border-brass px-2 pb-0.5 font-display-optical text-display-sm text-ink">
           {certificate.displayName}
         </p>
-        <p className="max-w-60 text-base text-ink">{CERTIFICATE_STATEMENT}</p>
+        <p className="max-w-60 text-base text-ink">{certificateStatement(certificate)}</p>
         <span
           className={cn(
             "inline-flex size-9 items-center justify-center rounded-full border border-brass outline-1 outline-offset-2 outline-brass",
@@ -201,7 +201,7 @@ export function CertificateView() {
     );
   }
 
-  const eligibility = certificateEligibility(listCourses(), exams.data, capstone.data);
+  const eligibility = certificateEligibility(listProgramCourses(), exams.data, capstone.data);
   const issued = certificate.data;
 
   async function issue(name: string) {
@@ -272,8 +272,8 @@ export function CertificateView() {
         </section>
       ) : (
         <p className="text-lg text-ink-muted">
-          Pass every course exam and the Service Sim. Your certificate is made on this device, with
-          your name and the date.
+          Pass every exam in Essentials and Core Cocktails, then the Service Sim. Your certificate
+          is made on this device, with your name and the date.
         </p>
       )}
 

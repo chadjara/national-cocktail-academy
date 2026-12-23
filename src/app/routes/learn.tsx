@@ -8,8 +8,7 @@ export const meta: Route.MetaFunction = () => [
   { title: `Learn · ${appConfig.academy.name}` },
   {
     name: "description",
-    content:
-      "Courses on bar tools, glassware, technique, garnishes, service and every family of classic cocktails.",
+    content: "The essentials, forty core cocktails, and optional courses to go deeper.",
   },
 ];
 

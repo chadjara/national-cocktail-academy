@@ -82,7 +82,7 @@ const PANELS = [
     id: "02-courses",
     tone: "#2e2a26",
     headline: "{courses} courses. {lessons} lessons.",
-    sub: "Tools, glassware, technique, garnishes and service, then every family of classics.",
+    sub: "The essentials first, then the forty drinks guests order most.",
     data: "student",
     path: "/learn",
   },
@@ -92,7 +92,7 @@ const PANELS = [
     headline: "Every classic, spec by spec.",
     sub: "Glass, ice, method and garnish, in ounces or milliliters.",
     data: "student",
-    path: "/learn/martinis-and-manhattans/negroni",
+    path: "/learn/stirred/negroni",
   },
   {
     id: "04-library",
@@ -119,7 +119,7 @@ const PANELS = [
     headline: "Prove it on the exam.",
     sub: "Every course ends with an exam. Pass with 80%, retake any time.",
     data: "student",
-    path: "/learn/garnishes/exam",
+    path: "/learn/essentials/exam",
     act: async (page, seed) => {
       await page.getByRole("button", { name: "Start the exam" }).click();
       // Show a question with its right answer chosen. Generated questions are

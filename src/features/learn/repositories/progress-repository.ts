@@ -16,6 +16,12 @@ export const progressRepository = {
     });
   },
 
+  /** New lessons this student doesn't owe, because of what they'd done before 0.9.0. */
+  async waived(): Promise<string[]> {
+    const row = await getDatabase().meta.get("waived-lessons");
+    return row?.value.split(" ") ?? [];
+  },
+
   /** Marks a lesson finished. Finishing it again keeps the first date. */
   async complete(courseId: string, lessonId: string, at: Date = new Date()): Promise<void> {
     const id = `${courseId}/${lessonId}`;

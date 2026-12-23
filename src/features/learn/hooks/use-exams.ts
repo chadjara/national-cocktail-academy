@@ -11,11 +11,16 @@ export type ExamStatus = {
   best: ExamAttemptRecord | undefined;
   latest: ExamAttemptRecord | undefined;
   passed: boolean;
+  /** Passed by exams taken before 0.9.0, not by an attempt at this one. */
+  credited?: boolean;
 };
 
 export type ExamStatuses = ReadonlyMap<string, ExamStatus>;
 
-export function summarizeExams(attempts: readonly ExamAttemptRecord[]): ExamStatuses {
+export function summarizeExams(
+  attempts: readonly ExamAttemptRecord[],
+  credited: readonly string[] = [],
+): ExamStatuses {
   const byCourse = new Map<string, ExamStatus>();
   for (const attempt of attempts) {
     const current = byCourse.get(attempt.courseId) ?? {
@@ -33,12 +38,29 @@ export function summarizeExams(attempts: readonly ExamAttemptRecord[]): ExamStat
       passed: current.passed || attempt.passed,
     });
   }
+  for (const courseId of credited) {
+    const current = byCourse.get(courseId);
+    if (current?.passed) continue;
+    byCourse.set(courseId, {
+      attempts: current?.attempts ?? 0,
+      best: current?.best,
+      latest: current?.latest,
+      passed: true,
+      credited: true,
+    });
+  }
   return byCourse;
 }
 
 /** Exam results for every course, live. Attempts arrive newest first, so `latest` is the first seen. */
 export function useExamStatuses(): LiveQueryState<ExamStatuses> {
-  return useLiveQuery(async () => summarizeExams(await examRepository.list()), []);
+  return useLiveQuery(async () => {
+    const [attempts, credited] = await Promise.all([
+      examRepository.list(),
+      examRepository.credited(),
+    ]);
+    return summarizeExams(attempts, credited);
+  }, []);
 }
 
 export function useSaveExam(): (attempt: Omit<ExamAttemptRecord, "id">) => Promise<void> {

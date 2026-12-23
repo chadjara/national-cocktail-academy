@@ -3,7 +3,7 @@ import type { CourseInput } from "../schema";
 
 export const garnishes: CourseInput = {
   id: "garnishes",
-  group: "foundations",
+  group: "deeper",
   title: "Garnishes",
   summary:
     "Twists, wheels, wedges, cherries, olives, herbs and rims: how to cut them, when each one belongs, and how to keep them safe.",

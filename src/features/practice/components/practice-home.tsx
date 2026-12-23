@@ -1,12 +1,12 @@
 import { Calculator, Droplets, Timer, Wine, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 
-import { listCourses } from "~/content/curriculum";
+import { listProgramCourses } from "~/content/curriculum";
 import { Button, Disclosure, Heading, ICON_STROKE, Row, RowList, Skeleton } from "~/design-system";
 import { useExamStatuses } from "~/features/learn/hooks/use-exams";
 import { useProgress } from "~/features/learn/hooks/use-progress";
 import { passedExamIds } from "~/features/learn/services/exam-status";
-import { courseProgress } from "~/features/learn/services/progress";
+import { lessonsLeft, programProgress } from "~/features/learn/services/progress";
 
 import { useCapstoneStatus } from "../hooks/use-capstone";
 import { useReviewSummary } from "../hooks/use-review";
@@ -126,16 +126,16 @@ function ProgressSummary() {
   const review = useReviewSummary();
   const exams = useExamStatuses();
   if (progress.status !== "ready") return null;
-  const courses = listCourses();
-  const lessons = courses.reduce((sum, course) => sum + course.lessons.length, 0);
-  const finishedCourses = courses.filter((course) => {
-    const { done, total } = courseProgress(course, progress.data);
-    return done === total;
-  }).length;
+  const courses = listProgramCourses();
+  const passed = passedExamIds(exams);
+  const program = programProgress(courses, progress.data, passed);
+  const finishedCourses = courses.filter(
+    (course) => passed.has(course.id) || lessonsLeft(course, progress.data).length === 0,
+  ).length;
   const stats = [
     {
       label: "Lessons finished",
-      value: `${String(progress.data.completed.size)} of ${String(lessons)}`,
+      value: `${String(program.lessons.done)} of ${String(program.lessons.total)}`,
     },
     {
       label: "Courses with every lesson done",
@@ -143,7 +143,7 @@ function ProgressSummary() {
     },
     {
       label: "Exams passed",
-      value: `${String(passedExamIds(exams).size)} of ${String(courses.length)}`,
+      value: `${String(program.exams.done)} of ${String(program.exams.total)}`,
     },
     {
       label: "Drinks in review",

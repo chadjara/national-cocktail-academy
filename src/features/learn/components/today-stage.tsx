@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
 import { appConfig } from "~/config/app.config";
-import { listCourses } from "~/content/curriculum";
+import { listProgramCourses } from "~/content/curriculum";
 import { scenePhotoSrc } from "~/content/photos";
 import { Button, ICON_STROKE, Logo, Stage, type Tone } from "~/design-system";
 import { rememberStartPicture, startPicture } from "~/features/app-shell/start-page";
@@ -81,7 +81,7 @@ export function TodayStage() {
     return <Stage opening tone="charcoal" top={<TopBar />} />;
   }
 
-  const next = recommendNext(listCourses(), progress.data, passedExamIds(exams));
+  const next = recommendNext(listProgramCourses(), progress.data, passedExamIds(exams));
   let picture: { image: string; tone: Tone };
   let message: ReactNode;
 
