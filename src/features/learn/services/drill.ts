@@ -182,10 +182,12 @@ function amountQuestion(
   const value = line.amount.value;
   const correct = amountText(value, units);
   const avoid = [...amountsInNote(cocktail)];
-  const wrongPours = POURS.filter(
+  const candidates = POURS.filter(
     (pour) => clearlyWrong(pour, value) && !avoid.some((noted) => Math.abs(noted - pour) < 7),
-  )
-    .sort((a, b) => Math.abs(a - value) - Math.abs(b - value) || random() - 0.5)
+  );
+  // Shuffled first, so ties fall in a random order that's the same in every browser engine.
+  const wrongPours = shuffle(candidates, random)
+    .sort((a, b) => Math.abs(a - value) - Math.abs(b - value))
     .slice(0, 3);
   const name = getIngredient(line.ingredient).name;
   return question(
