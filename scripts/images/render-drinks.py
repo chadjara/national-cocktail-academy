@@ -1253,7 +1253,8 @@ def add_garnish(sprite, ctx, rng):
             pick(a, b)
             cherry(tuple(np.array(a) * 0.62 + np.array(b) * 0.38))
         else:
-            cherry((0.4, -0.6, level - 0.5))
+            # A thick blended drink holds the cherry up; in a clear one it sits low.
+            cherry((0.4, -0.6, level + (0.35 if glass == "hurricane" else -0.5)))
         return
     if kind == "coffee-beans":
         for i in range(3):

@@ -113,14 +113,14 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - The Highballs cover now uses the Cuba Libre highball photo instead of the Moscow Mule mug.
   - The "Today" label on the Today hero was removed.
 
-- **Curriculum overhaul** (branch `content/curriculum-overhaul`, PR open, not merged):
+- **Curriculum overhaul** (PR 19, shipped in 0.8.0):
   - Every question audited: 228 authored questions (was 98), 141 of them situations, plus 10 branching scenarios. Questions use `ask()` (knowledge) or `situation()` from `curriculum/helpers.ts`.
   - Family drink lessons require `why`, `mistakes`, `finish` and `questions` (`CoreDrink` in `courses/family-course.ts`); `specRecall: true` adds the generated whole-spec question (drill facet `"spec"` in `src/features/learn/services/drill.ts`) for the ten most-poured drinks.
   - New lessons: Prep (Bar Tools); Tasting and fixing balance, Zero-proof drinks (Technique); Ordering lingo, Opening and closing the station, Beer and wine service (Service).
   - New scenarios: the-borrowed-id, buying-for-a-friend, a-double-to-finish.
   - Screenshot captions read their counts from the content (`contentCounts()` in `scripts/store/seed.ts`).
 
-- **0.8.0, the new look** (branch `feature/new-look`, not merged yet):
+- **0.8.0, the new look** (PR 20):
   - Every screen rebuilt: Today leads with the next lesson, Learn is one path, Practice leads with Daily Review, the Library opens on search with Saved (`/saved`) and My Bar on top, exams and drills show one task per screen.
   - Leaving a lesson keeps the student's place (`lessonPlaces`).
   - All 105 drinks rendered (`scripts/images/render-drinks.py`, `src/content/pictures.ts`, `drink-art.ts` with its `LOOKS` map). The 33 older drink photos are retired.
@@ -128,7 +128,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - Motion: launch, opening a drink, right and wrong answers, lesson finished, exam passed, certificate.
 - **Next:** 0.9.0, the focused program (Essentials, 40 Core Cocktails, optional Go Deeper); 1.0.0, final polish.
 
-**Current version:** 0.7.1 (TestFlight build 16).
+**Current version:** 0.8.0 (TestFlight build 17).
 
 ## Commands
 
@@ -137,8 +137,8 @@ pnpm dev                 # dev server
 pnpm build               # production build plus the CSP step
 pnpm preview             # serve the build like the app loads it (port 4173)
 pnpm typecheck && pnpm lint && pnpm format:check
-pnpm test                # Vitest (447 tests after the curriculum overhaul)
-pnpm e2e                 # Playwright, phone and desktop, axe in both themes (165 tests); add --trace off
+pnpm test                # Vitest (468 tests at 0.8.0)
+pnpm e2e                 # Playwright, phone and desktop, axe in both themes (186 tests); add --trace off
 pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
 node scripts/generate-icons.mjs   # app icons, launch screen, website icons, from logo.json
 pnpm store:screenshots   # regenerate App Store screenshots (--skip-build to reuse the build)
