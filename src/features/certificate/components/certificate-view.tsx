@@ -156,7 +156,7 @@ function NameForm({
     >
       <Field
         label="Name on your certificate"
-        hint="As you'd like it printed. It's stored only on this device."
+        hint="As you'd like it printed. It's stored on this device."
         error={error}
       >
         <Input

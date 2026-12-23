@@ -16,7 +16,7 @@ export const meta: Route.MetaFunction = () => [
   { title: `Privacy Policy · ${appConfig.academy.name}` },
   {
     name: "description",
-    content: `Privacy Policy for the ${appConfig.academy.name} iPhone app. No accounts, no in-app analytics, no advertising and no tracking.`,
+    content: `Privacy Policy for the ${appConfig.academy.name} app: what it stores on your device, what others may process, and the limits of our responsibility.`,
   },
 ];
 

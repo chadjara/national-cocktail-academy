@@ -34,6 +34,33 @@ describe("privacy policy content", () => {
     expect(links).toEqual([appConfig.academy.contactUrl]);
   });
 
+  it("makes no promises about security or the future", () => {
+    const words = [
+      ...policySummary,
+      ...storedOnDevice.flatMap((entry) => [entry.item, entry.why]),
+      ...policySections.flatMap((section) => [
+        section.heading,
+        ...section.blocks.flatMap((block) =>
+          block.kind === "paragraph" ? [block.text] : block.kind === "list" ? block.items : [],
+        ),
+      ]),
+    ].join("\n");
+    expect(words).not.toMatch(/\bnever\b|\bis protected\b|\bcannot (access|see)\b|\bonly on\b/i);
+    expect(words).not.toMatch(/\bour best\b/i);
+    expect(words).not.toMatch(/\b(we|NCA) (guarantee|ensure|promise)s?\b/i);
+    // Saying what we attempt is fine, as long as the policy says what it doesn't promise.
+    expect(words).toMatch(/attempt to prevent[^\n]*do not (promise or )?guarantee/i);
+    const headings = policySections.map((section) => section.id);
+    expect(headings).toEqual(expect.arrayContaining(["no-guarantees", "limits"]));
+  });
+
+  it("covers everyone behind the app", () => {
+    const limits = JSON.stringify(policySections.find((section) => section.id === "limits"));
+    for (const who of ["CJaraTech", appConfig.academy.name, "owners", "operators", "creators"]) {
+      expect(limits).toContain(who);
+    }
+  });
+
   it("only links out over https", () => {
     for (const section of policySections) {
       for (const block of section.blocks) {

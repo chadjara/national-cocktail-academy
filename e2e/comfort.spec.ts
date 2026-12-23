@@ -83,6 +83,29 @@ test("a tap during a screen change still counts", async ({ page }, info) => {
   await expect(page).toHaveURL("/practice");
 });
 
+test("a tap before a screen change has started playing causes no error", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("main")).toBeVisible();
+  // Land a finger the instant the change begins, which a slow phone can do.
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (...args) => {
+      const transition = start(...args);
+      document.body.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true, isPrimary: true, button: 0 }),
+      );
+      document.documentElement.dataset["tapped"] = "";
+      return transition;
+    };
+  });
+  const nav = page.getByRole("navigation", { name: "Primary" }).filter({ visible: true });
+  await nav.getByRole("link", { name: "Library" }).click();
+  await expect(page).toHaveURL("/library");
+  await expect(page.locator("html")).toHaveAttribute("data-tapped");
+  // The fixture fails the test on any page error, so give one time to surface.
+  await page.waitForTimeout(300);
+});
+
 test("the clock turns white over a picture, and back once it scrolls away", async ({
   page,
 }, info) => {
