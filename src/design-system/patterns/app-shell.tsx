@@ -61,7 +61,7 @@ export function AppShell({
   const showNav = nav.length > 1 && !focus;
 
   return (
-    <div className={cn("min-h-dvh", !focus && "lg:grid lg:grid-cols-[240px_1fr]")}>
+    <div className={cn("min-h-dvh", !focus && "lg:grid lg:grid-cols-[240px_minmax(0,1fr)]")}>
       <a
         href="#main"
         className="sr-only z-50 rounded-base bg-raised px-2 py-1 text-sm font-medium text-ink focus:not-sr-only focus:fixed focus:top-1 focus:left-1"
@@ -69,11 +69,11 @@ export function AppShell({
         Skip to content
       </a>
 
-      {/* Keeps text from running under the clock as a page scrolls. */}
-      {chrome === "standard" && (
+      {/* Keeps text from running under the clock as a page scrolls. A picture may. */}
+      {!focus && (
         <div
           aria-hidden
-          className="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-canvas/88 backdrop-blur-xl lg:hidden"
+          className="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-canvas/88 backdrop-blur-xl transition-opacity duration-(--duration-base) in-data-over-picture:opacity-0 lg:hidden"
         />
       )}
 
@@ -126,7 +126,7 @@ export function AppShell({
           !focus && "mx-auto w-full max-w-180 px-2 sm:px-4 lg:px-6 lg:pt-6 lg:pb-8",
           chrome === "standard" && "pt-[calc(env(safe-area-inset-top)+20px)]",
           chrome === "bleed" && "sm:pt-3",
-          !focus && (showNav ? "pb-[calc(96px+env(safe-area-inset-bottom))]" : "pb-6"),
+          !focus && (showNav ? "pb-[calc(var(--spacing)*12+env(safe-area-inset-bottom))]" : "pb-6"),
         )}
       >
         {children}
@@ -148,7 +148,7 @@ export function AppShell({
                   {...(onNavSelect ? { onClick: onNavSelect } : {})}
                   className={({ isActive }) =>
                     cn(
-                      "flex h-8 press flex-col items-center justify-center gap-0.5 text-caption font-medium",
+                      "flex h-8 press flex-col items-center justify-center gap-0.5 text-[12px] leading-[1.4] font-medium tracking-[0.06em]",
                       isActive ? "text-accent-text" : "text-ink-subtle hover:text-ink",
                     )
                   }

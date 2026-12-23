@@ -22,8 +22,8 @@ const BASE = `http://localhost:${String(PORT)}`;
 
 /**
  * Each set at App Store Connect's size. `screen` is the device in points;
- * `top` and `bottom` are its status bar and home indicator, drawn around the
- * capture the way the app's safe-area padding places it on a real device.
+ * `top` and `bottom` are its status bar and home indicator: the app is told about
+ * them, as on a real device, and they are drawn over the capture.
  *
  * @typedef {{ id: string, size: [number, number], screen: [number, number], scale: number,
  *   top: number, bottom: number, frame: "island" | "notch" | "ipad" }} Device
@@ -61,6 +61,7 @@ const DEVICES = [
 
 /** @typedef {import("@playwright/test").Page} Page */
 /** @typedef {typeof import("./seed")} Seed */
+/** @typedef {{ png: Buffer, overPicture: boolean }} Shot  A screen, and whether its clock is white. */
 
 /**
  * The storyboard. Every claim in a caption is checked against the app: the
@@ -127,9 +128,7 @@ const PANELS = [
       for (let i = 0; i < 9; i += 1) {
         const radios = page.getByRole("radio");
         await radios.first().waitFor();
-        const labels = await radios.evaluateAll((els) =>
-          els.map((el) => el.parentElement?.textContent.trim() ?? ""),
-        );
+        const labels = await radios.evaluateAll((els) => els.map((el) => el.textContent.trim()));
         const answer = seed.authoredAnswer(labels);
         const index = answer === undefined ? -1 : labels.indexOf(answer);
         if (index >= 0) {
@@ -137,7 +136,7 @@ const PANELS = [
           return;
         }
         await radios.first().click();
-        await page.getByRole("button", { name: "Next question" }).click();
+        await page.getByRole("button", { name: "Next", exact: true }).click();
       }
       throw new Error("No authored question came up in the exam.");
     },
@@ -151,16 +150,14 @@ const PANELS = [
     path: "/capstone",
     act: async (page, seed) => {
       await page.getByRole("button", { name: "Start the shift" }).click();
-      // The ticket card is labelled "<label>: <drink>".
-      const ticket = await page
-        .locator('[aria-label^="Shift"][aria-label*=": "]')
-        .first()
-        .getAttribute("aria-label");
-      const drink = ticket?.split(": ").at(-1) ?? "";
+      // The ticket's heading is the drink's name.
+      const chips = page.getByRole("toolbar", { name: "Ingredients" });
+      await chips.waitFor();
+      const drink = (await page.getByRole("heading", { level: 1 }).innerText()).trim();
       const names = seed.specIngredientNames(drink);
       let tapped = 0;
       for (const name of names) {
-        const chip = page.getByRole("button", { name, exact: true });
+        const chip = chips.getByRole("button", { name, exact: true });
         if ((await chip.count()) > 0) {
           await chip.click();
           tapped += 1;
@@ -173,7 +170,7 @@ const PANELS = [
     id: "08-certificate",
     tone: "#844515",
     headline: "Earn your certificate.",
-    sub: "Pass every exam and the Service Sim, then save it as a PDF.",
+    sub: "Pass seven exams and the Service Sim, then save it as a PDF.",
     data: "graduate",
     path: "/certificate",
   },
@@ -248,17 +245,22 @@ async function settle(page) {
 /**
  * Captures every panel's screen on one device.
  * @param {import("@playwright/test").Browser} browser @param {Device} device @param {Seed} seed
- * @returns {Promise<Map<string, Buffer>>}
+ * @returns {Promise<Map<string, Shot>>}
  */
 async function capture(browser, device, seed) {
   const [width, height] = device.screen;
   const context = await browser.newContext({
-    viewport: { width, height: height - device.top - device.bottom },
+    viewport: { width, height },
     deviceScaleFactor: device.scale,
     reducedMotion: "reduce",
     colorScheme: "light",
   });
   const page = await context.newPage();
+  // The same safe areas as the real device, so pictures run up behind the clock as they do there.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", {
+    insets: { top: device.top, bottom: device.bottom },
+  });
   /** @type {string[]} */
   const errors = [];
   page.on("console", (message) => {
@@ -269,7 +271,7 @@ async function capture(browser, device, seed) {
     student: JSON.stringify(seed.studentBackup(now)),
     graduate: JSON.stringify(seed.graduateBackup(now)),
   };
-  /** @type {Map<string, Buffer>} */
+  /** @type {Map<string, Shot>} */
   const shots = new Map();
   /** @type {string | undefined} */
   let restored;
@@ -284,7 +286,10 @@ async function capture(browser, device, seed) {
       await panel.act(page, seed);
       await settle(page);
     }
-    shots.set(panel.id, await page.screenshot());
+    const overPicture = await page.evaluate(() =>
+      document.documentElement.hasAttribute("data-over-picture"),
+    );
+    shots.set(panel.id, { png: await page.screenshot(), overPicture });
   }
   await context.close();
   if (errors.length > 0) throw new Error(`Console errors on ${device.id}:\n${errors.join("\n")}`);
@@ -299,7 +304,7 @@ const STATUS_ICONS = `
 /**
  * Lays one capture into its captioned panel.
  * @param {import("@playwright/test").Page} page @param {Device} device
- * @param {(typeof PANELS)[number]} panel @param {Buffer} shot @param {{ fraunces: string, inter: string }} fonts
+ * @param {(typeof PANELS)[number]} panel @param {Shot} shot @param {{ fraunces: string, inter: string }} fonts
  * @param {{ courses: number, lessons: number, specs: number }} counts
  */
 async function compose(page, device, panel, shot, fonts, counts) {
@@ -328,18 +333,18 @@ h1 { font-family: Fraunces, serif; font-variation-settings: "opsz" 144; font-wei
 p { margin-top: ${String(ipad ? 34 : 30 * u)}px; font-size: ${String(sub)}px; line-height: 1.3; color: rgb(255 255 255 / 0.86); text-wrap: balance; }
 .device { position: absolute; transform-origin: top left; width: ${String(sw + bezel * 2)}px; height: ${String(sh + bezel * 2)}px; padding: ${String(bezel)}px; border-radius: ${String(radius + bezel)}px; background: #121110; box-shadow: 0 0 0 1.5px #3a3733 inset, 0 30px 80px rgb(0 0 0 / 0.45); }
 .screen { position: relative; width: ${String(sw)}px; height: ${String(sh)}px; border-radius: ${String(radius)}px; overflow: hidden; background: #f5f1e9; display: flex; flex-direction: column; }
-.status { height: ${String(device.top)}px; flex: none; display: flex; align-items: ${ipad ? "center" : "flex-end"}; justify-content: space-between; padding: 0 ${String(ipad ? 22 : 34)}px ${String(ipad ? 0 : device.frame === "island" ? 17 : 13)}px; color: #1d1a17; font: 600 ${String(ipad ? 14 : 17)}px Inter, sans-serif; position: relative; }
+.status { position: absolute; inset: 0 0 auto; z-index: 1; height: ${String(device.top)}px; flex: none; display: flex; align-items: ${ipad ? "center" : "flex-end"}; justify-content: space-between; padding: 0 ${String(ipad ? 22 : 34)}px ${String(ipad ? 0 : device.frame === "island" ? 17 : 13)}px; color: ${shot.overPicture ? "#fff" : "#1d1a17"}; font: 600 ${String(ipad ? 14 : 17)}px Inter, sans-serif; }
 .status .icons { display: flex; gap: 6px; align-items: center; fill: currentColor; }
 .island { position: absolute; left: 50%; top: 11px; width: 126px; height: 37px; margin-left: -63px; border-radius: 20px; background: #000; }
 .notch { position: absolute; left: 50%; top: 0; width: 210px; height: 31px; margin-left: -105px; border-radius: 0 0 20px 20px; background: #000; }
-.shot { display: block; width: ${String(sw)}px; height: ${String(sh - device.top - device.bottom)}px; flex: none; }
-.home { height: ${String(device.bottom)}px; flex: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
+.shot { display: block; width: ${String(sw)}px; height: ${String(sh)}px; flex: none; }
+.home { position: absolute; inset: auto 0 0; height: ${String(device.bottom)}px; flex: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
 .home span { width: ${String(ipad ? 300 : 140)}px; height: 5px; border-radius: 3px; background: #1d1a17; }
 </style></head><body>
 <div class="cap"><h1>${headlineText}</h1><p>${panel.sub}</p></div>
 <div class="device" id="device"><div class="screen">
   <div class="status"><span>9:41</span>${device.frame === "island" ? '<i class="island"></i>' : device.frame === "notch" ? '<i class="notch"></i>' : ""}<span class="icons">${STATUS_ICONS}</span></div>
-  <img class="shot" src="data:image/png;base64,${shot.toString("base64")}">
+  <img class="shot" src="data:image/png;base64,${shot.png.toString("base64")}">
   <div class="home"><span></span></div>
 </div></div>
 <script>
@@ -415,28 +420,37 @@ try {
       "font/woff2",
     ),
   };
+  // Each device on its own, side by side. Nothing on disk changes until all of them worked.
+  const sets = new Map(
+    await Promise.all(
+      DEVICES.map(async (device) => {
+        const shots = await capture(browser, device, seed);
+        const composer = await browser.newPage({
+          viewport: { width: device.size[0], height: device.size[1] },
+          deviceScaleFactor: 1,
+        });
+        /** @type {Map<string, Buffer>} */
+        const panels = new Map();
+        for (const panel of PANELS) {
+          const shot = shots.get(panel.id);
+          if (!shot) throw new Error(`Missing capture ${panel.id}`);
+          panels.set(
+            panel.id,
+            await compose(composer, device, panel, shot, fonts, seed.contentCounts()),
+          );
+        }
+        await composer.close();
+        console.log(`${device.id}: ${String(panels.size)} screenshots`);
+        return /** @type {const} */ ([device.id, panels]);
+      }),
+    ),
+  );
   await rm(`${outDir}/screenshots`, { recursive: true, force: true });
-  /** @type {Map<string, Map<string, Buffer>>} */
-  const sets = new Map();
-  for (const device of DEVICES) {
-    const shots = await capture(browser, device, seed);
-    const composer = await browser.newPage({
-      viewport: { width: device.size[0], height: device.size[1] },
-      deviceScaleFactor: 1,
-    });
-    await mkdir(`${outDir}/screenshots/${device.id}`, { recursive: true });
-    /** @type {Map<string, Buffer>} */
-    const panels = new Map();
-    for (const panel of PANELS) {
-      const shot = shots.get(panel.id);
-      if (!shot) throw new Error(`Missing capture ${panel.id}`);
-      const jpg = await compose(composer, device, panel, shot, fonts, seed.contentCounts());
-      await writeFile(`${outDir}/screenshots/${device.id}/${panel.id}.jpg`, jpg);
-      panels.set(panel.id, jpg);
+  for (const [id, panels] of sets) {
+    await mkdir(`${outDir}/screenshots/${id}`, { recursive: true });
+    for (const [name, jpg] of panels) {
+      await writeFile(`${outDir}/screenshots/${id}/${name}.jpg`, jpg);
     }
-    await composer.close();
-    sets.set(device.id, panels);
-    console.log(`${device.id}: ${String(panels.size)} screenshots`);
   }
   await writeFile(`${outDir}/contact-sheet.jpg`, await contactSheet(sets));
 } finally {

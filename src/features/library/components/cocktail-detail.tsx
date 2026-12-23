@@ -100,6 +100,7 @@ function ReviewButton({ cocktail }: { cocktail: Cocktail }) {
 function RecipePicture({ cocktail }: { cocktail: Cocktail }) {
   return (
     <div
+      data-picture-top
       className="relative isolate -mx-2 h-[46svh] min-h-36 overflow-hidden sm:mx-0 sm:rounded-xl"
       style={{
         backgroundColor: toneVar(familyTones[cocktail.family]),
@@ -141,7 +142,7 @@ export function CocktailDetail({ cocktail: spec }: { cocktail: Cocktail }) {
       <RecipePicture cocktail={cocktail} />
 
       <div className="flex flex-col gap-5 px-0.5">
-        <header className="flex items-end justify-between gap-2">
+        <header className="flex items-end justify-between gap-2 large-text:flex-wrap">
           <div className="flex min-w-0 flex-col gap-0.5">
             <Display size="xl">{cocktail.name}</Display>
             <p className="text-lg text-ink-muted">{methodLabels[cocktail.method]}</p>

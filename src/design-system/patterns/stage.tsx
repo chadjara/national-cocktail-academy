@@ -33,6 +33,7 @@ export function Stage({
 }) {
   return (
     <div
+      data-picture-top
       className={cn(
         "relative isolate -mx-2 flex flex-col justify-between overflow-hidden sm:mx-0 sm:rounded-xl",
         height === "tall" ? "min-h-[58svh] sm:min-h-[60svh]" : "min-h-[48svh]",
@@ -59,7 +60,8 @@ export function Stage({
           )}
         />
       )}
-      {/* Two soft shades: one keeps the status bar readable, one carries the message. */}
+      {/* Two soft shades: one keeps the status bar readable, one carries the message. Large text
+          climbs past the second, so it gets its own. */}
       <div
         aria-hidden
         className="absolute inset-0 -z-10"
@@ -71,7 +73,9 @@ export function Stage({
       <div className="flex items-center justify-between gap-2 px-2.5 pt-[calc(env(safe-area-inset-top)+10px)] sm:px-4 sm:pt-3">
         {top}
       </div>
-      <div className="flex flex-col gap-3 px-2.5 pt-10 pb-3 sm:max-w-70 sm:p-4">{children}</div>
+      <div className="flex flex-col gap-3 px-2.5 pt-10 pb-3 sm:max-w-70 sm:p-4 large-text:bg-[rgb(14_11_9/0.72)] large-text:pt-3">
+        {children}
+      </div>
     </div>
   );
 }

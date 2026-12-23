@@ -17,10 +17,16 @@ export function tapFeedback(): void {
   Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
 }
 
-/** The softest tick: moving between tabs, steps and options. */
+let selectionReady: Promise<void> | undefined;
+
+/**
+ * The softest tick, the one iOS uses in its own pickers: moving between tabs,
+ * steps and options. Started once and kept ready, so it lands with the finger.
+ */
 export function selectFeedback(): void {
   if (!isNativeApp()) return;
-  Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
+  selectionReady ??= Haptics.selectionStart();
+  selectionReady.then(() => Haptics.selectionChanged()).catch(() => undefined);
 }
 
 /** A right answer, or something finished. */
@@ -59,11 +65,22 @@ function prefersDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-/** Matches the status bar text to the current theme. */
+let overPicture = false;
+
+/** Matches the clock and battery to what's behind them: a picture, or the current theme. */
 export function syncStatusBar(): void {
   if (!isNativeApp()) return;
   // Style.Dark = light text, for dark backgrounds.
-  StatusBar.setStyle({ style: prefersDark() ? Style.Dark : Style.Light }).catch(() => undefined);
+  StatusBar.setStyle({ style: overPicture || prefersDark() ? Style.Dark : Style.Light }).catch(
+    () => undefined,
+  );
+}
+
+/** Every picture that reaches the top of the phone is dark there, so the clock turns white. */
+export function setStatusBarOverPicture(over: boolean): void {
+  if (over === overPicture) return;
+  overPicture = over;
+  syncStatusBar();
 }
 
 /** Called once the first screen has rendered, so launch never shows a blank web view. */

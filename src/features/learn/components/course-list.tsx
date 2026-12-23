@@ -37,7 +37,7 @@ function PathStop({ stop, last }: { stop: Stop; last: boolean }) {
         <span
           aria-hidden
           className={cn(
-            "absolute top-6 -bottom-2 left-5 w-px",
+            "absolute top-6 -bottom-2 left-5 w-px large-text:hidden",
             stop.state === "done" ? "bg-success" : "bg-line-strong",
           )}
         />
@@ -49,7 +49,7 @@ function PathStop({ stop, last }: { stop: Stop; last: boolean }) {
       >
         <span
           className={cn(
-            "relative size-10 shrink-0 overflow-hidden rounded-xl",
+            "relative size-10 shrink-0 overflow-hidden rounded-xl large-text:size-6",
             current && "outline-2 outline-offset-2 outline-accent",
           )}
           style={{ backgroundColor: toneVar(stop.tone) }}
@@ -63,7 +63,9 @@ function PathStop({ stop, last }: { stop: Stop; last: boolean }) {
           />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-display-optical text-heading-lg text-ink">{stop.title}</span>
+          <span className="font-display-optical text-heading-lg wrap-break-word hyphens-auto text-ink">
+            {stop.title}
+          </span>
           <span className={cn("text-base", current ? "text-accent-text" : "text-ink-muted")}>
             {stop.detail}
           </span>

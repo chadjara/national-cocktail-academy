@@ -49,7 +49,7 @@ export function ServeFacts({
   facts: readonly { label: string; value: string; icon: ReactNode }[];
 }) {
   return (
-    <dl className="grid grid-cols-3 gap-2">
+    <dl className="grid grid-cols-3 gap-2 large-text:grid-cols-1">
       {facts.map((fact) => (
         <div key={fact.label} className="flex flex-col gap-1">
           <dt>
