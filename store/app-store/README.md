@@ -34,7 +34,7 @@ The first three panels show in search results, so they lead with the strongest p
 | 5   | Daily Review   | Practice until it sticks.             | Daily review brings each spec back right before you'd forget it.          |
 | 6   | Course exam    | Prove it on the exam.                 | Every course ends with an exam. Pass with 80%, retake any time.           |
 | 7   | Service Sim    | Run a real shift.                     | The Service Sim: drinks from memory, guests to handle, a clock running.   |
-| 8   | Certificate    | Earn your certificate.                | Pass every exam and the Service Sim, then save it as a PDF.               |
+| 8   | Certificate    | Earn your certificate.                | Pass seven exams and the Service Sim, then save it as a PDF.              |
 
 Every claim must stay true. The course, lesson and spec counts in captions 2 and 4 are read from the
 content when you regenerate, so they can't go stale. If the pass mark or a feature changes, update

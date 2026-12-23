@@ -82,6 +82,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
 | 0015 | Every drink rendered in 3D from its own recipe                                                                    |
 | 0016 | Screen changes, motion at key moments, one logo source                                                            |
 | 0017 | Focused program, optional depth, one standard per technique, and how old progress carries over                    |
+| 0018 | Text size, focus, quick taps, the clock over pictures, and touch areas                                            |
 
 ## What's built (by milestone)
 
@@ -132,9 +133,16 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - One standard per technique in `src/content/standards.ts`, each with three or more sources; lessons show it with `standard("shake")`.
   - Progress carries over: `curriculum/moves.ts` (released; only add to it) and `lib/db/carry-over.ts`.
   - An independent accuracy review fixed 9 errors and 8 unfair questions, some from before 0.9.0.
-- **Next:** 1.0.0, final polish: motion and haptics from phone feedback, a full accessibility pass, new App Store screenshots.
+- **1.0.0, final polish** (ADR 0018):
+  - The app follows the iPhone's text size (90% to 200%). Use rem or tokens, and `large-text:` where a layout needs room.
+  - Focus lands on each new screen's `h1`; going back returns to the link. Every screen needs an `h1`.
+  - Taps during a screen change count (`use-quick-taps.ts`). Before, they were dropped for almost half a second.
+  - The clock turns white over pictures (`data-picture-top`). It had been black on dark pictures in light mode since 0.8.0.
+  - 44-point touch areas (`hit-area`), Increase Contrast, and the iOS selection tick.
+  - New App Store screenshots, with pictures running up behind the clock as on a real iPhone.
+- **Next:** the owner's phone feedback on animation and vibration (none given before 1.0.0), then M7.
 
-**Current version:** 0.9.0 (TestFlight build 18).
+**Current version:** 1.0.0 (TestFlight build 19).
 
 ## Commands
 
@@ -143,8 +151,8 @@ pnpm dev                 # dev server
 pnpm build               # production build plus the CSP step
 pnpm preview             # serve the build like the app loads it (port 4173)
 pnpm typecheck && pnpm lint && pnpm format:check
-pnpm test                # Vitest (491 tests at 0.9.0)
-pnpm e2e                 # Playwright, phone and desktop, axe in both themes (196 tests); add --trace off
+pnpm test                # Vitest (496 tests at 1.0.0)
+pnpm e2e                 # Playwright, phone and desktop, axe in both themes (258 tests); add --trace off
 pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
 node scripts/generate-icons.mjs   # app icons, launch screen, website icons, from logo.json
 pnpm store:screenshots   # regenerate App Store screenshots (--skip-build to reuse the build)
@@ -227,7 +235,7 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 - **M7:**
   - content review by a head bartender
   - App Store listing copy (subtitle, keywords, description)
-  - accessibility audit
+  - a VoiceOver walk-through on a real iPhone (the 1.0.0 pass was done in a browser and the simulator)
   - age gate
 - **App Store Connect:**
   - App Privacy: "Data Not Collected"

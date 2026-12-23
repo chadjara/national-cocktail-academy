@@ -23,3 +23,4 @@ what it costs us. Add a new record instead of rewriting an accepted one; mark th
 | [0015](0015-drink-renders.md)                | Every drink rendered from its own recipe                  | Accepted                 |
 | [0016](0016-navigation-motion-logo.md)       | Screen changes, key moments and one logo source           | Accepted                 |
 | [0017](0017-focused-program.md)              | A focused program, optional depth, one technique standard | Accepted                 |
+| [0018](0018-comfort.md)                      | Text size, focus, quick taps and the clock                | Accepted                 |
