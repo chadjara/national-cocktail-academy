@@ -1,6 +1,7 @@
-import { PDFDocument, rgb, StandardFonts, type PDFFont } from "pdf-lib";
+import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
 
 import { appConfig } from "~/config/app.config";
+import logo from "~/design-system/logo.json";
 import type { CertificateRecord } from "~/lib/db/records";
 
 import {
@@ -14,6 +15,29 @@ const INK = rgb(0.13, 0.12, 0.11);
 const MUTED = rgb(0.38, 0.35, 0.32);
 const ACCENT = rgb(0.47, 0.11, 0.15);
 const BRASS = rgb(0.6, 0.47, 0.22);
+
+const LOGO_BODY = rgb(0.455, 0.125, 0.18);
+const LOGO_BRASS = rgb(0.65, 0.486, 0.208);
+
+/** Draws the academy's shaker, centered on a point. */
+function drawLogo(page: PDFPage, x: number, y: number, size: number) {
+  const scale = size / logo.viewBox;
+  // SVG turns clockwise and a PDF turns the other way, about the path's own corner.
+  const angle = (-logo.tilt * Math.PI) / 180;
+  const [cx = 0, cy = 0] = logo.center;
+  const corner = {
+    x: x - scale * (Math.cos(angle) * cx + Math.sin(angle) * cy),
+    y: y - scale * (Math.sin(angle) * cx - Math.cos(angle) * cy),
+  };
+  for (const part of logo.parts) {
+    page.drawSvgPath(part.d, {
+      ...corner,
+      scale,
+      rotate: degrees(-logo.tilt),
+      color: part.color === "brass" ? LOGO_BRASS : LOGO_BODY,
+    });
+  }
+}
 
 /**
  * The standard PDF fonts cover Western European letters (é, ñ, ü…) but not
@@ -111,7 +135,8 @@ export async function certificatePdf(certificate: CertificateRecord): Promise<Ui
     lines.forEach((l, i) => centered(l, top - i * size * 1.35, size, font, color));
   };
 
-  centered(appConfig.academy.name.toUpperCase(), height - 110, 13, sansBold, ACCENT);
+  drawLogo(page, width / 2, height - 76, 52);
+  centered(appConfig.academy.name.toUpperCase(), height - 124, 13, sansBold, ACCENT);
   centered("Certificate of Completion", height - 168, 40, serif);
   centered("This certifies that", height - 222, 14, serifItalic, MUTED);
 

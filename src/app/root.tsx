@@ -13,7 +13,16 @@ import {
 } from "react-router";
 
 import { appConfig } from "~/config/app.config";
-import { AppShell, Button, ErrorState, ICON_STROKE, Stage, ToastProvider } from "~/design-system";
+import {
+  AppShell,
+  Button,
+  ErrorState,
+  ICON_STROKE,
+  Logo,
+  Stage,
+  ToastProvider,
+} from "~/design-system";
+import { LaunchMoment } from "~/features/app-shell/launch-moment";
 import { startPageBootScript } from "~/features/app-shell/start-page";
 import { useAppLaunch, useNavDirection } from "~/features/app-shell/use-app-launch";
 import { themeBootScript } from "~/features/theme/theme";
@@ -63,7 +72,7 @@ function RailFooter() {
         to="/settings"
         className="inline-flex min-h-3 items-center self-start underline decoration-1 underline-offset-[3px] hover:text-ink"
       >
-        Your data
+        Settings
       </Link>
       <Link
         to="/privacy"
@@ -88,6 +97,7 @@ function Frame({ children }: { children: ReactNode }) {
       onNavSelect={selectFeedback}
     >
       {children}
+      <LaunchMoment />
     </AppShell>
   );
 }
@@ -107,7 +117,8 @@ export function HydrateFallback() {
           <Stage
             tone="charcoal"
             top={
-              <p className="font-display-optical text-heading-sm text-on-image">
+              <p className="flex items-center gap-1 font-display-optical text-heading-sm text-on-image">
+                <Logo tone="on-image" className="size-3.5" />
                 {appConfig.academy.name}
               </p>
             }

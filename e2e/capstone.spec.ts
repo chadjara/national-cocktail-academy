@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 
 import { listCourses } from "../src/content/curriculum";
 import { expect, test } from "./fixtures";
-import { finishLesson } from "./helpers";
+import { buildTicket, finishLesson } from "./helpers";
 
 const at = "2026-11-25T10:00:00.000Z";
 
@@ -63,47 +63,40 @@ async function restore(page: Page, contents: string) {
 }
 
 test("a full Service Sim shift ends with a result that's saved", async ({ page }) => {
+  // Twelve events, each a short sequence of screens.
+  test.setTimeout(90_000);
   await page.goto("/capstone");
   await page.getByRole("button", { name: "Start the shift" }).click();
 
   for (let step = 0; step < 12; step += 1) {
     const ingredients = page.getByRole("toolbar", { name: "Ingredients" });
-    if (await ingredients.isVisible()) {
-      await ingredients.getByRole("button").first().click();
-      await page.getByRole("button", { name: /Next: glass/ }).click();
-      for (let choice = 0; choice < 4; choice += 1) {
-        await page
-          .getByRole("list", { name: /^Step \d of 5/ })
-          .getByRole("button")
-          .first()
-          .click();
-      }
-    } else {
-      await page.getByRole("list", { name: "What do you do?" }).getByRole("button").first().click();
-    }
-    await page.getByRole("button", { name: step < 11 ? "Next" : "End the shift" }).click();
+    const guest = page.getByText("What do you do?");
+    await expect(ingredients.or(guest)).toBeVisible();
+    if (await ingredients.isVisible()) await buildTicket(page);
+    else await page.getByRole("main").getByRole("listitem").getByRole("button").first().click();
+    await page
+      .getByRole("button", { name: step < 11 ? "Next" : "End the shift", exact: true })
+      .click();
   }
 
-  await expect(page.getByText("Shift over")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /\d+%/ })).toBeVisible();
+  await page.getByRole("button", { name: "Your shift, start to finish" }).click();
   await expect(page.getByRole("list", { name: "Your shift" }).getByRole("listitem")).toHaveCount(
     12,
   );
-  await page
-    .getByRole("navigation", { name: "Primary" })
-    .getByRole("link", { name: "Learn" })
-    .click();
-  await page.getByRole("link", { name: "Service Sim" }).click();
-  await expect(page.getByText(/best \d+% in \d+:\d{2}/)).toBeVisible();
+  await page.getByRole("link", { name: "Back to Learn" }).click();
+  await page.getByRole("link", { name: /^Service Sim/ }).click();
+  await expect(page.getByText(/best is \d+% in \d+:\d{2}/)).toBeVisible();
 });
 
 test("the certificate lists what's left, then issues once everything is passed", async ({
   page,
 }) => {
   await page.goto("/certificate");
-  await expect(page.getByText(`0 of ${String(listCourses().length + 1)} complete`)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "You've earned your certificate" })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole("heading", { name: `0 of ${String(listCourses().length + 1)} done` }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You've earned it" })).toHaveCount(0);
 
   await restore(page, graduateBackup());
   const dialog = page.getByRole("dialog", { name: "Restore this backup?" });
@@ -115,8 +108,7 @@ test("the certificate lists what's left, then issues once everything is passed",
     .getByRole("navigation", { name: "Primary" })
     .getByRole("link", { name: "Today" })
     .click();
-  await expect(page.getByRole("heading", { name: "Your certificate is ready" })).toBeVisible();
-  await page.getByRole("link", { name: "Get your certificate" }).click();
+  await page.getByRole("link", { name: "Add your name" }).click();
 
   await page.getByRole("button", { name: "Issue certificate" }).click();
   await expect(page.getByText("Enter the name to print on your certificate.")).toBeVisible();
@@ -161,5 +153,5 @@ test("erasing all progress asks first, then starts the student over", async ({ p
     .getByRole("navigation", { name: "Primary" })
     .getByRole("link", { name: "Today" })
     .click();
-  await expect(page.getByText("Start here")).toBeVisible();
+  await expect(page.getByText("Bar Tools, lesson 1 of 8")).toBeVisible();
 });

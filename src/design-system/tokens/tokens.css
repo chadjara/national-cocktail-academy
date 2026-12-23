@@ -28,6 +28,8 @@
   --accent-text: #74202e;
   --accent-subtle: #f1e2df;
   --brass: #7d6026;
+  --logo-body: #74202e;
+  --logo-brass: #a67c35;
   --brass-subtle: #f1e8d3;
 
   /* States */
@@ -63,6 +65,8 @@
     --accent-text: #e7949f;
     --accent-subtle: #3a1a1f;
     --brass: #d2ad62;
+    --logo-body: #f5f1e9;
+    --logo-brass: #c79a4b;
     --brass-subtle: #33291a;
     --success: #7cc79a;
     --success-subtle: #18291f;
@@ -93,6 +97,8 @@
   --accent-text: #e7949f;
   --accent-subtle: #3a1a1f;
   --brass: #d2ad62;
+  --logo-body: #f5f1e9;
+  --logo-brass: #c79a4b;
   --brass-subtle: #33291a;
   --success: #7cc79a;
   --success-subtle: #18291f;
@@ -122,6 +128,8 @@
   --tone-mocha: #4a2c1f;
   /* Text and strokes laid over photos and tones, in either theme. */
   --on-image: #ffffff;
+  /* The same color as the iOS launch screen, in either theme. */
+  --launch: #74202e;
   /* A cream button over a photo, the same in either theme. */
   --paper: #f7f2e9;
   --paper-ink: #1b1916;
@@ -146,6 +154,9 @@
   --color-accent-text: var(--accent-text);
   --color-accent-subtle: var(--accent-subtle);
   --color-brass: var(--brass);
+  --color-logo-body: var(--logo-body);
+  --color-logo-brass: var(--logo-brass);
+  --color-launch: var(--launch);
   --color-brass-subtle: var(--brass-subtle);
   --color-success: var(--success);
   --color-success-subtle: var(--success-subtle);
@@ -263,6 +274,12 @@
   --animate-present: present 800ms var(--ease-glide) both;
   --animate-stamp: stamp 460ms cubic-bezier(0.3, 0, 0.2, 1) 760ms both;
 
+  /* The shaker: one quick shake, on launch and when a lesson is finished. */
+  --animate-shake: shake 620ms var(--ease-out) 160ms both;
+  --animate-launch-shake: shake 460ms var(--ease-out) 140ms both;
+  --animate-launch-glint: launch-glint 340ms var(--ease-out) 400ms both;
+  --animate-launch-open: launch-open 260ms var(--ease-out) 700ms both;
+
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -344,6 +361,38 @@
       transform: perspective(1200px) translate3d(0, 72px, 0) rotateX(14deg) scale(0.94);
     }
   }
+  @keyframes shake {
+    0%,
+    100% {
+      transform: none;
+    }
+    16% {
+      transform: translate3d(-3%, 5%, 0) rotate(-9deg);
+    }
+    34% {
+      transform: translate3d(4%, -7%, 0) rotate(8deg);
+    }
+    52% {
+      transform: translate3d(-3%, 4%, 0) rotate(-6deg);
+    }
+    72% {
+      transform: translate3d(2%, -3%, 0) rotate(4deg);
+    }
+  }
+  @keyframes launch-glint {
+    from {
+      transform: translate3d(-260px, 0, 0) skewX(-18deg);
+    }
+    to {
+      transform: translate3d(520px, 0, 0) skewX(-18deg);
+    }
+  }
+  @keyframes launch-open {
+    to {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+  }
   @keyframes stamp {
     from {
       opacity: 0;
@@ -371,9 +420,21 @@
     --animate-draw: fade-in 180ms;
     --animate-nudge: fade-in 180ms;
     --animate-land: fade-in 180ms;
+    --animate-shake: none;
+    --animate-launch-shake: none;
+    --animate-launch-glint: none;
+    --animate-launch-open: launch-fade 180ms 100ms both;
     --animate-glint: none;
     --animate-confetti: none;
     --animate-present: fade-in 180ms;
     --animate-stamp: fade-in 180ms;
+  }
+}
+
+/* Used only with Reduce Motion on. It sits outside the theme because Tailwind
+   drops theme keyframes that no default animation names. */
+@keyframes launch-fade {
+  to {
+    opacity: 0;
   }
 }

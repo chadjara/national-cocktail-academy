@@ -2,10 +2,13 @@ import { expect, test } from "./fixtures";
 
 test("Today renders the academy and works without an account", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeAttached();
   await expect(
-    page.getByRole("heading", { level: 1, name: "National Cocktail Academy" }),
+    page.getByText("National Cocktail Academy", { exact: true }).filter({ visible: true }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Library" }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Spec library" })).toBeVisible();
 });
 
 test("unknown routes show the designed 404 with a way back", async ({ page }) => {
@@ -73,3 +76,23 @@ test("the privacy policy is published, dated and gives a way to get in touch", a
     page.getByRole("table", { name: "Information NCA keeps on your device" }),
   ).toBeVisible();
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`the launch moment gets out of the way (reduced motion: ${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    // Stands in for the iOS app, the only place the launch moment plays.
+    await page.addInitScript(() => {
+      Object.assign(window, { webkit: { messageHandlers: { bridge: { postMessage() {} } } } });
+      new MutationObserver(() => {
+        if (document.querySelector("[data-launch]")) document.documentElement.dataset.launched = "";
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto("/");
+    await expect(page.locator("html[data-launched]")).toBeAttached();
+    // Sooner than its two-second safety net, so the animation itself ended it.
+    await expect(page.locator("[data-launch]")).toHaveCount(0, { timeout: 1900 });
+    await expect(page.getByRole("link", { name: "Start", exact: true })).toBeVisible();
+  });
+}

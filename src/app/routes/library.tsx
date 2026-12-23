@@ -6,7 +6,7 @@ import { LibraryBrowser } from "~/features/library/components/library-browser";
 import type { Route } from "./+types/library";
 
 export const meta: Route.MetaFunction = () => [
-  { title: `Spec library · ${appConfig.academy.name}` },
+  { title: `Library · ${appConfig.academy.name}` },
   {
     name: "description",
     content: `${String(listCocktails().length)} professional cocktail specs: the IBA official list and modern classics, in oz and ml.`,

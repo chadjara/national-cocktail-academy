@@ -12,6 +12,7 @@ import {
   Heading,
   ICON_STROKE,
   Input,
+  Logo,
   ProgressLine,
   Row,
   RowList,
@@ -61,6 +62,14 @@ function CertificatePreview({
           {certificate.displayName}
         </p>
         <p className="max-w-60 text-base text-ink">{CERTIFICATE_STATEMENT}</p>
+        <span
+          className={cn(
+            "inline-flex size-9 items-center justify-center rounded-full border border-brass outline-1 outline-offset-2 outline-brass",
+            arriving && "animate-stamp",
+          )}
+        >
+          <Logo className="size-7" />
+        </span>
         <p className="pt-1 text-sm text-ink">
           Issued {certificateDateFormat.format(new Date(certificate.issuedAt))}
         </p>

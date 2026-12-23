@@ -18,6 +18,7 @@ export { GlassIcon, type GlassShape } from "./components/glass-icon";
 export { ICON_SIZE, ICON_STROKE } from "./components/icon";
 export { IconButton } from "./components/icon-button";
 export { Callout, type CalloutTone, KeyPoints, StepList } from "./components/lesson";
+export { Logo } from "./components/logo";
 export { NavIcon, type NavIconName } from "./components/nav-icon";
 export { Confetti, CountUp, Medal, ResultHeader } from "./components/result";
 export { Row, RowList } from "./components/rows";

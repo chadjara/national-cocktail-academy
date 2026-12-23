@@ -17,7 +17,11 @@ or a known issue without the owner's say-so.
 - **Content must be accurate and checked against several sources.** Never teach one person's opinion as common practice. Example: build order was rewritten to start with ice and the spirit, as most bars do, noting that bars vary (PR 13).
 - **Lessons must match the Library spec.** If a spec looks wrong, flag it for the owner's head-bartender review; don't change it. Never change an IBA spec silently: US practice goes in the drink's `note` ("Behind the bar"). Amounts in ml, multiples of 2.5.
 - **Questions:** every wrong answer must be a mistake a real new bartender makes. No joke options, no trivia, no question with two defensible answers, no repeats within a course, and don't let the correct answer be the obviously longest. Each teaching lesson has 2–4 questions or scenarios; at least a third per course are `situation()` (diagnose-and-fix or what-do-you-do). `curriculum.test.ts` enforces the counts, the voice and the drink-lesson structure.
-- **Photos must match the spec exactly:** glass, color, garnish. A drink with no good open-licensed photo gets an illustration. Never use AI-looking or branded images.
+- **Pictures must match the spec exactly:** glass, color, garnish. Every drink uses the 3D render made from its recipe, in one style ("Yes, use this style for all 105 drinks"). The owner's own photo of a drink replaces its render. Never use AI-looking or branded images.
+- **Look and feel:** clean, professional, not crowded, one task per screen. A refined version of the cream, oxblood and brass look. Taps smooth and premium; rich animation only at key moments.
+- **Quizzes are fair:** only ask what's settled. Where bars vary, teach it but don't quiz it. IBA and US amounts can differ and both be right.
+- **Ounces in ¼ steps.** No ⅛ oz amounts.
+- **No paid services** or anything that adds cost.
 
 ## Product
 
@@ -44,7 +48,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
 - **Tailwind v4:** the tokens are in `src/design-system/tokens/tokens.css`, which resets `--color-*: initial`. So `text-white` doesn't exist; use `text-on-image`. Tone colors are `--tone-*`.
 - **Data:**
   - **Zod 4:** in jitless mode (`src/lib/zod-setup.ts`) because of the CSP.
-  - **Dexie, schema v6:** tables meta, favorites, barItems, lessonProgress, reviewCards, reviewLogs, practiceRuns, examAttempts, capstoneAttempts and certificate. Record schemas are in `src/lib/db/records.ts`, backup and restore in `src/lib/db/backup.ts`.
+  - **Dexie, schema v7:** tables meta, favorites, barItems, lessonProgress, lessonPlaces, reviewCards, reviewLogs, practiceRuns, examAttempts, capstoneAttempts and certificate. Record schemas are in `src/lib/db/records.ts`, backup and restore in `src/lib/db/backup.ts`.
   - **Spaced repetition:** ts-fsrs, wrapped in `src/features/practice/services/scheduler.ts`.
 - **Certificate:** pdf-lib, loaded lazily. Saving and sharing files goes through `src/lib/files.ts` (Capacitor Filesystem and Share).
 - **CSP:** hash-based, added after the build by `scripts/postbuild.mjs` and `scripts/lib/csp.mjs`. Inline scripts are allowed only by their hash. `img-src 'self' data: blob:` means nothing is fetched from elsewhere.
@@ -57,22 +61,24 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
 
 ### Decisions (ADRs, in [docs/adr](docs/adr/README.md))
 
-| ADR  | Decision                                                                                                                             |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 0001 | Local-first, no backend                                                                                                              |
-| 0002 | Vite and React Router 7, not Next.js                                                                                                 |
-| 0003 | IndexedDB through Dexie, with versioned migrations                                                                                   |
-| 0004 | Specs and curriculum as typed files, validated at build time                                                                         |
-| 0005 | FSRS for spaced repetition                                                                                                           |
-| 0006 | Completion certificates, not verifiable credentials                                                                                  |
-| 0007 | Strict CSP from build-time hashes                                                                                                    |
-| 0008 | Pin proven major versions and upgrade deliberately                                                                                   |
-| 0009 | Native iOS through Capacitor, built and signed in CI                                                                                 |
-| 0010 | App-only distribution: no web or PWA build, and GitHub Pages retired                                                                 |
-| 0011 | Courses are written by hand; drills are generated from the Library                                                                   |
-| 0012 | Course exams and Responsible Service scenarios                                                                                       |
-| 0013 | Backup files and the certificate made on the device                                                                                  |
-| 0014 | Imagery: verified photos, illustrations drawn from each spec, everything bundled. Includes the Today hero painted from `index.html`. |
+| ADR  | Decision                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------- |
+| 0001 | Local-first, no backend                                                                                           |
+| 0002 | Vite and React Router 7, not Next.js                                                                              |
+| 0003 | IndexedDB through Dexie, with versioned migrations                                                                |
+| 0004 | Specs and curriculum as typed files, validated at build time                                                      |
+| 0005 | FSRS for spaced repetition                                                                                        |
+| 0006 | Completion certificates, not verifiable credentials                                                               |
+| 0007 | Strict CSP from build-time hashes                                                                                 |
+| 0008 | Pin proven major versions and upgrade deliberately                                                                |
+| 0009 | Native iOS through Capacitor, built and signed in CI                                                              |
+| 0010 | App-only distribution: no web or PWA build, and GitHub Pages retired                                              |
+| 0011 | Courses are written by hand; drills are generated from the Library                                                |
+| 0012 | Course exams and Responsible Service scenarios                                                                    |
+| 0013 | Backup files and the certificate made on the device                                                               |
+| 0014 | Imagery: scene photos, licenses, credits, everything bundled (its drink photos and line art are replaced by 0015) |
+| 0015 | Every drink rendered in 3D from its own recipe                                                                    |
+| 0016 | Screen changes, motion at key moments, one logo source                                                            |
 
 ## What's built (by milestone)
 
@@ -113,6 +119,14 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - New scenarios: the-borrowed-id, buying-for-a-friend, a-double-to-finish.
   - Screenshot captions read their counts from the content (`contentCounts()` in `scripts/store/seed.ts`).
 
+- **0.8.0, the new look** (branch `feature/new-look`, not merged yet):
+  - Every screen rebuilt: Today leads with the next lesson, Learn is one path, Practice leads with Daily Review, the Library opens on search with Saved (`/saved`) and My Bar on top, exams and drills show one task per screen.
+  - Leaving a lesson keeps the student's place (`lessonPlaces`).
+  - All 105 drinks rendered (`scripts/images/render-drinks.py`, `src/content/pictures.ts`, `drink-art.ts` with its `LOOKS` map). The 33 older drink photos are retired.
+  - New shaker logo from `src/design-system/logo.json`. The owner picks between three designs; design B is in place until then.
+  - Motion: launch, opening a drink, right and wrong answers, lesson finished, exam passed, certificate.
+- **Next:** 0.9.0, the focused program (Essentials, 40 Core Cocktails, optional Go Deeper); 1.0.0, final polish.
+
 **Current version:** 0.7.1 (TestFlight build 16).
 
 ## Commands
@@ -125,6 +139,7 @@ pnpm typecheck && pnpm lint && pnpm format:check
 pnpm test                # Vitest (447 tests after the curriculum overhaul)
 pnpm e2e                 # Playwright, phone and desktop, axe in both themes (165 tests); add --trace off
 pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
+node scripts/generate-icons.mjs   # app icons, launch screen, website icons, from logo.json
 pnpm store:screenshots   # regenerate App Store screenshots (--skip-build to reuse the build)
 pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 ```
@@ -146,7 +161,9 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 ## Testing gotchas
 
 - **E2E:** wait for saved state before any reload (the "Completed" badge, or a saved best shown after in-app navigation). Dexie may not have committed yet.
-- **On `/`, `index.html` already shows the Today hero h1 before the app loads.** Wait for the app shell (the `main` role), not just a heading.
+- **On `/`, `index.html` already shows the frame of Today before the app loads.** Wait for the app shell (the `main` role), not just a heading.
+- **Tailwind drops `@theme` keyframes** that only a Reduce Motion override names. Put those outside `@theme`.
+- **Before an axe check,** wait for entrances to finish (`expectAccessible` in `e2e/accessibility.spec.ts`).
 - **Toasts:** match their text exactly (`{ exact: true }`), because the live region repeats it.
 - **Prettier reflows code,** so string-replacement edits made by script can miss. Use the Edit tool or grep afterwards.
 - **Lighthouse:** an image LCP is modeled as waiting on every script loaded before it. A text LCP at first paint is not. Keep the largest image on the first screen in the HTML.
@@ -158,7 +175,7 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 ## Photos and imagery
 
 - **Licenses:** only CC0, public domain or CC BY. Every photo has an entry in `src/content/photos.ts`, and `/credits` lists them all. CC BY photos must stay credited.
-- **Process:** `pnpm images:process` crops drinks to 4:3 (800px plus a 240px thumbnail) and scenes to 3:2 (1200px plus 600px), and strips metadata. `photos.test.ts` checks that files and entries match.
+- **Process:** `pnpm images:process` crops drinks to 4:3 (1200px plus a 480px small version, in `public/images/drink-photos`) and scenes to 3:2 (1200px plus 600px), and strips metadata. `photos.test.ts` checks that files and entries match.
 - **The owner's own photos:** use the license "Owner's photo".
 - **Searching:** the Openverse API works (200 requests a day, 20 a minute, anonymous). Pexels is blocked. Wikimedia returns 429 without a contact User-Agent, which must not be sent. Unsplash needs a key.
 
@@ -186,10 +203,9 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 - **Students who finished a course before the overhaul** see its new lessons as unfinished. Passed exams and certificates are unaffected.
 
 - **Age gate:** configured (`confirm-age`, 21+, US) but no screen is built yet. Planned for M7.
-- **Photos:** only 33 of 105 drinks have one; the other 72 use illustrations.
-- **Highballs cover:** the Cuba Libre photo has a white background, so it looks lighter than the other dark covers. The owner may supply their own.
+- **Renders:** changing a recipe's glass, color, ice or garnish means rendering that drink again (README, Pictures).
 - **Screenshots:** the exam question and the Service Sim drink are random, so they change each time the screenshots are regenerated.
-- **App icon:** not final yet. The owner is making one with Gemini from the palette above. It needs to be 1024×1024, with no transparency and no text. No web favicon is needed, since the app ships only to iOS.
+- **Logo:** waiting for the owner's pick of three shaker designs. Website icons for cjaratech.com are in `store/website-icons`; the owner uploads them.
 
 ## Open items
 
@@ -205,4 +221,4 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 - **For the owner:**
   - Add rows to the privacy table on cjaratech.com for exam results, the certificate name, and backup and certificate files.
   - Unpublish the old GitHub Pages site.
-  - Send the app icon to be put into the iOS project and launch screen.
+  - Upload the website icons (`store/website-icons/README.md`).

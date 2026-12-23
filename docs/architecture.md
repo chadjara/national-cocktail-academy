@@ -80,6 +80,7 @@ e2e/
 | `/library/:cocktail`             | Spec card                                                 | ✓ (×100)    |
 | `/library/techniques/:technique` | Technique reference                                       | ✓           |
 | `/library/spirits/:category`     | Spirit category guide                                     | ✓           |
+| `/saved`                         | Saved drinks                                              | shell       |
 | `/my-bar`                        | Inventory, what I can make, next bottle to buy            | shell       |
 | `/practice`                      | Practice hub                                              | shell       |
 | `/practice/review`               | FSRS recall session                                       | —           |

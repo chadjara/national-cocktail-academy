@@ -1,4 +1,4 @@
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -16,6 +16,7 @@ import {
   GlassIcon,
   ICON_STROKE,
   IconButton,
+  Logo,
   MethodSteps,
   StepFooter,
   StepHeading,
@@ -149,9 +150,7 @@ function Finish({ course, lesson }: { course: Course; lesson: Lesson }) {
   const drink = lesson.blocks.some((block) => block.kind === "cocktail");
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-      <span className="inline-flex size-10 animate-panel-up items-center justify-center rounded-full bg-success text-canvas">
-        <Check aria-hidden size={40} strokeWidth={2} />
-      </span>
+      <Logo className="size-14 animate-shake" />
       <div className="flex flex-col items-center gap-1">
         <StepHeading size="xl">{lesson.title}</StepHeading>
         <p className="max-w-48 text-lg text-ink-muted">

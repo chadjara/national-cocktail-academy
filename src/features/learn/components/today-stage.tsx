@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { appConfig } from "~/config/app.config";
 import { listCourses } from "~/content/curriculum";
 import { scenePhotoSrc } from "~/content/photos";
-import { Button, ICON_STROKE, Stage } from "~/design-system";
+import { Button, ICON_STROKE, Logo, Stage } from "~/design-system";
 import { useCertificate } from "~/features/certificate/hooks/use-certificate";
 import { useCapstoneStatus } from "~/features/practice/hooks/use-capstone";
 
@@ -19,7 +19,8 @@ import { courseProgress, recommendNext } from "../services/progress";
 function TopBar() {
   return (
     <>
-      <p className="font-display-optical text-heading-sm text-on-image lg:invisible">
+      <p className="flex items-center gap-1 font-display-optical text-heading-sm text-on-image lg:invisible">
+        <Logo tone="on-image" className="size-3.5" />
         {appConfig.academy.name}
       </p>
       <Link

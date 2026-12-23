@@ -240,6 +240,8 @@ const LOOKS: Readonly<Record<string, Look>> = {
   "moscow-mule": { color: "#efe6bf", strength: 0.3, cloud: 0.3 },
   "last-word": { color: "#dbe3a6", strength: 0.42, cloud: 0.5 },
   "long-island-iced-tea": { color: "#c46f2a", strength: 0.7, cloud: 0.12 },
+  "black-russian": { color: "#3a1a0c", strength: 2.2, cloud: 0.1 },
+  alexander: { color: "#dcb78f", strength: 0.7, cloud: 0.92 },
   sazerac: { color: "#c96a26", strength: 0.9, cloud: 0 },
   toronto: { color: "#ad5a1c", strength: 1.45, cloud: 0 },
   greenpoint: { color: "#ad5a1c", strength: 1.45, cloud: 0 },

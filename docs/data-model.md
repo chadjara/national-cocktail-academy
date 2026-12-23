@@ -146,3 +146,10 @@ choices[{ text, outcome, feedback }] }`, which are single decisions inside a Ser
 
 **Backup file:** `{ format: "nca-backup", version: 1, exportedAt, appVersion, tables }` holds every
 table. Each row is validated with its record schema on restore (ADR 0013).
+
+## Added in 0.8.0
+
+**User state (Dexie v7):** `lessonPlaces { id: "courseId/lessonId", courseId, lessonId, stepKey, solved[], updatedAt }`, indexed by
+`courseId`. Where the student left a lesson, and the questions already answered. The row is removed
+when the lesson is finished or its course is reset. It's part of backup and erase, and a backup made
+before 0.8.0 restores without it.

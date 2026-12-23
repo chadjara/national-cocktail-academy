@@ -1,83 +1,87 @@
 import { expect, test } from "./fixtures";
+import { finishLesson, solveQuestion } from "./helpers";
 
 test("a new student is pointed at the first lesson, from Today and from Learn", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Your station" })).toBeVisible();
-  await page.getByRole("link", { name: "Start the first lesson" }).click();
+  await page.getByRole("link", { name: "Start", exact: true }).click();
   await expect(page).toHaveURL("/learn/bar-tools/your-station");
   await expect(page.getByRole("heading", { level: 1, name: "Your station" })).toBeVisible();
 
   await page.goto("/learn");
   await expect(page.getByRole("heading", { level: 2, name: "Foundations" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Drink families" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Bar Tools" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sours" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Bar Tools/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Sours/ })).toBeVisible();
 });
 
-test("a wrong answer can be retried; answering everything finishes and saves the lesson", async ({
-  page,
-}) => {
+test("a wrong answer can be retried, and only a right one moves on", async ({ page }) => {
   await page.goto("/learn/bar-tools/strainers");
-  const first = page.getByRole("group", {
-    name: /Which strainer is shaped to sit inside a mixing glass/,
-  });
-  await first.getByRole("button", { name: "Hawthorne strainer" }).click();
-  await expect(first.getByRole("status")).toContainText("Not quite");
-  await first.getByRole("button", { name: /^Julep strainer/ }).click();
-  await expect(first.getByRole("status")).toContainText("Correct.");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  const onward = page.getByRole("button", { name: "Continue", exact: true });
+  while (await onward.isEnabled()) {
+    await onward.click();
+    await page.waitForTimeout(100);
+  }
+  await expect(page.getByRole("heading", { level: 1, name: /shaped to sit/ })).toBeVisible();
+  await page.getByRole("button", { name: "Hawthorne strainer" }).click();
+  await expect(page.getByRole("status")).toContainText("Not quite");
+  await expect(onward).toBeDisabled();
+  await page.getByRole("button", { name: /^Julep strainer/ }).click();
+  await expect(page.getByRole("status")).toContainText("Correct");
+  await expect(onward).toBeEnabled();
+});
 
-  const second = page.getByRole("group", { name: /double strain a Gin Basil Smash/ });
-  await second.getByRole("button", { name: /catch the bits of muddled basil/ }).click();
-
-  await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-  await expect(page.getByText("Completed", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: /Next: Barspoon, mixing glass and muddler/ }).click();
-  await expect(page).toHaveURL("/learn/bar-tools/spoon-glass-muddler");
-
-  await page.goto("/learn/bar-tools");
-  await expect(page.getByRole("link", { name: /Strainers.*\(complete\)/ })).toBeVisible();
-  await expect(page.getByText("1 of 8 lessons complete")).toBeVisible();
+test("finishing a lesson saves it and leads to the next", async ({ page }) => {
+  await finishLesson(page, "/learn/bar-tools/your-station");
+  await expect(page.getByRole("heading", { name: "1 of 8 lessons" })).toBeVisible();
 
   await page.goto("/");
-  await expect(page.getByText("Continue learning")).toBeVisible();
+  await expect(page.getByText("Bar Tools, lesson 2 of 8")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continue", exact: true })).toBeVisible();
 });
 
-test("a drink lesson teaches the live spec and quizzes it in the student's units", async ({
-  page,
-}) => {
+test("leaving a lesson partway keeps the student's place", async ({ page }) => {
+  await page.goto("/learn/bar-tools/strainers");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  const onward = page.getByRole("button", { name: "Continue", exact: true });
+  while (await onward.isEnabled()) {
+    await onward.click();
+    await page.waitForTimeout(100);
+  }
+  await solveQuestion(page);
+  const heading = await page.getByRole("heading", { level: 1 }).innerText();
+
+  await page.getByRole("link", { name: /^Leave the lesson/ }).click();
+  await expect(page).toHaveURL("/learn/bar-tools");
+  await page.getByRole("link", { name: /Strainers/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+  // Already answered, so there's no need to answer it again.
+  await expect(onward).toBeEnabled();
+});
+
+test("a drink lesson teaches the live recipe in the student's units", async ({ page }) => {
   await page.goto("/learn/sours/margarita");
   await expect(page.getByRole("heading", { level: 1, name: "Margarita" })).toBeVisible();
-  await expect(page.getByRole("table", { name: "Margarita spec" })).toContainText("oz");
-  // The drill asks about one line of the spec, chosen by the lesson's seed.
-  const amount = page.getByRole("group", { name: /How much .+ goes in a Margarita/ });
-  await expect(amount).toContainText("oz");
-  await page.getByRole("radio", { name: "ml" }).click();
-  await expect(page.getByRole("table", { name: "Margarita spec" })).toContainText("50 ml");
-  await expect(amount).toContainText(" ml");
-  await expect(amount).not.toContainText(" oz");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  const recipe = page.getByRole("radio", { name: "ml" });
+  while (!(await recipe.isVisible())) {
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.waitForTimeout(100);
+  }
+  await expect(page.getByRole("main")).toContainText("1¾ oz");
+  await recipe.click();
+  await expect(page.getByRole("main")).toContainText("50 ml");
 });
 
 test("resetting a course asks first", async ({ page }) => {
-  await page.goto("/learn/service/taking-orders");
-  await page.getByRole("group").first().getByRole("button", { name: "The French 75" }).click();
-  await page
-    .getByRole("group", { name: /three more sit down/ })
-    .getByRole("button", { name: /Acknowledge each of them now/ })
-    .click();
-  await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-  await expect(page.getByText("Completed", { exact: true })).toBeVisible();
-
-  await page.goto("/learn/service");
+  await finishLesson(page, "/learn/bar-tools/your-station");
   await page.getByRole("button", { name: "Reset progress for this course" }).click();
-  const dialog = page.getByRole("dialog", { name: "Reset Service & Responsibility?" });
+  const dialog = page.getByRole("dialog", { name: "Reset Bar Tools?" });
   await dialog.getByRole("button", { name: "Reset course" }).click();
-  await expect(
-    page
-      .getByRole("button", { name: "Start the course" })
-      .or(page.getByRole("link", { name: "Start the course" })),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start the course" })).toBeVisible();
 });
 
 test("an unknown lesson gets a way back to the program", async ({ page }) => {

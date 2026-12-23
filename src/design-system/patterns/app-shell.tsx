@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 
 import { cn } from "../cn";
+import { Logo } from "../components/logo";
 import { NavIcon, type NavIconName } from "../components/nav-icon";
 
 export type NavItem = {
@@ -26,8 +27,9 @@ function Wordmark({ name }: { name: string }) {
       to="/"
       data-nav="tab"
       viewTransition
-      className="font-display-optical text-heading-md font-medium tracking-[-0.01em] text-ink"
+      className="flex items-center gap-1 font-display-optical text-heading-md leading-tight font-medium tracking-[-0.01em] text-ink"
     >
+      <Logo className="size-5" />
       {name}
     </Link>
   );
