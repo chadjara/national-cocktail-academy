@@ -141,9 +141,10 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - The clock turns white over pictures (`data-picture-top`). It had been black on dark pictures in light mode since 0.8.0.
   - 44-point touch areas (`hit-area`), Increase Contrast, and the iOS selection tick.
   - New App Store screenshots, with pictures running up behind the clock as on a real iPhone.
+- **1.0.1, the privacy policy** (dated 23 December 2026): rewritten to guarantee nothing. Settings and the certificate screen no longer say "only on this device".
 - **Next:** the owner's phone feedback on animation and vibration (none given before 1.0.0), then M7.
 
-**Current version:** 1.0.0 (TestFlight build 19).
+**Current version:** 1.0.1 (TestFlight build 20).
 
 ## Commands
 
