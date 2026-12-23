@@ -74,8 +74,8 @@ const toolById = new Map(tools.map((tool) => [tool.id, tool]));
 
 export const courseGroupLabels: Record<CourseGroup, { label: string; summary: string }> = {
   essentials: {
-    label: "Essentials",
-    summary: "Tools, measuring, technique and safe service. Start here.",
+    label: "Start here",
+    summary: "Tools, measuring, technique and safe service.",
   },
   core: {
     label: "Core Cocktails",

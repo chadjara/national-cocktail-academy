@@ -20,7 +20,7 @@ export const sours: CourseInput = drinkCourse({
         blocks: [
           text(
             "A sour is a spirit balanced with citrus and something sweet. That's it. The Daiquiri is rum, lime and sugar. The Whiskey Sour is whiskey, lemon and sugar. Learn the balance once and you can make a sour from any spirit on the back bar.",
-            "A reliable starting point is 2 oz of spirit, ¾ oz of citrus and ¾ oz of simple syrup. Taste, then adjust. The classic specs in this course move away from that template on purpose, and each lesson shows you how.",
+            "A reliable starting point is 2 oz of spirit, ¾ oz of citrus and ¾ oz of simple syrup. Taste, then adjust. Most specs in this course move away from that template on purpose, and each lesson shows you how. The Gimlet is the template exactly.",
           ),
           points(
             [

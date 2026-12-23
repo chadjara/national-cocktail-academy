@@ -133,7 +133,7 @@ export const longDrinks: CourseInput = drinkCourse({
           id: "moscow-mule",
           focus:
             "Vodka, ginger beer and lime in a copper mug. The ginger beer should be spicy, not sweet.",
-          why: "Vodka lengthened with ginger beer and a little lime: 45 ml vodka, 120 ml ginger beer, 10 ml lime. Vodka is neutral, so the ginger leads. The copper mug is tradition, and it feels ice-cold in the hand.",
+          why: "Vodka lengthened with ginger beer and a little lime: 45 ml vodka, 120 ml ginger beer, 10 ml lime. Vodka is neutral, so the ginger leads. The copper mug is tradition, and it feels ice-cold in the hand. Use one lined with steel or nickel; lime shouldn't sit against bare copper.",
           mistakes: [
             "Using ginger ale, which is mild and sweet, instead of ginger beer.",
             "Forgetting the lime, which leaves it flat and sugary.",
@@ -237,6 +237,7 @@ export const longDrinks: CourseInput = drinkCourse({
           mistakes: [
             "Shaking it, which makes it pink, foamy and thin.",
             "Seasoning it to your own taste instead of asking how spicy the guest wants it.",
+            "Forgetting that most Worcestershire sauce contains anchovies. Tell a guest who is vegetarian or allergic to fish.",
           ],
           finish:
             "Deep red and opaque over fresh ice in a highball glass, with a celery stalk and a lemon wedge if you use one. Savory and bright, seasoned the way the guest asked, smooth rather than frothy.",
@@ -340,7 +341,7 @@ export const longDrinks: CourseInput = drinkCourse({
         summary: "The real difference between a fizz and a Collins: the ice and the soda.",
         blocks: [
           text(
-            "Take a gin sour, add soda water and you have a fizz or a Collins. The two are cousins, and the difference isn't the glass. It's whether there's ice in the glass, and how much soda goes in.",
+            "Take a gin sour, add soda water and you have a fizz or a Collins. The two are cousins, and the difference that matters is whether there's ice in the glass, and how much soda goes in. A fizz glass is often smaller too, but that varies.",
           ),
           points(
             [
@@ -355,11 +356,11 @@ export const longDrinks: CourseInput = drinkCourse({
             "What's the real difference between a fizz and a Collins?",
             "A fizz has no ice and a short top of soda; a Collins is over ice with more soda",
             [
-              "A fizz goes in a smaller glass; a Collins goes in a tall one",
+              "A fizz is made with vodka and no sugar; a Collins is made with gin and sugar",
               "A fizz uses lime; a Collins uses lemon",
               "A fizz is built; a Collins is shaken",
             ],
-            "Ice and soda make the difference. The glass can be the same: the Ramos Fizz goes in a Collins glass, with no ice.",
+            "Ice and soda make the difference. Both start as a sour with a spirit, lemon and sugar.",
           ),
           situation(
             "To save time, you add the soda to the shaker with the gin, lemon and syrup. What happens?",

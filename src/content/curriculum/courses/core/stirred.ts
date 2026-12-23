@@ -295,7 +295,7 @@ export const stirred: CourseInput = drinkCourse({
               "A guest's Sazerac tastes overwhelmingly of licorice. What went wrong?",
               "The excess absinthe wasn't poured out",
               [
-                "Too many dashes of Peychaud's",
+                "The sugar wasn't fully dissolved",
                 "The lemon zest was dropped in",
                 "It was stirred too long",
               ],
@@ -307,7 +307,7 @@ export const stirred: CourseInput = drinkCourse({
               [
                 "Tell them the Sazerac is only made with Cognac",
                 "Make it with rye and serve it over ice",
-                "Make it with rye over ice",
+                "Make it with rye and leave out the absinthe",
               ],
               "Rye Sazeracs are common, especially in the US. Change only the base spirit.",
             ),

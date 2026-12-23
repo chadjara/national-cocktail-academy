@@ -20,17 +20,14 @@ through a structured program and keeps working bartenders sharp. It has four pil
    - A Service Sim capstone.
    - A completion certificate PDF.
 
-**The program has 8 courses:**
+**The program** ([ADR 0017](adr/0017-focused-program.md)):
 
-1. Foundations: station, tools, glassware, ice, hygiene
-2. Spirits & Products
-3. Technique: measure, shake, stir, build, muddle, layer, strain, dilution
-4. The Classics by Family: sour, highball, old fashioned, martini/manhattan, fizz/collins,
-   julep/smash, tiki, flip, spritz
-5. Service & Speed: tickets, build order, rounds, well setup, guest craft
-6. Bar Math & Business
-7. Responsible Service (required)
-8. Capstone
+1. Essentials: station, tools, measuring, bottles, glassware, ice, technique, garnishes, ordering,
+   cleanliness and allergens, checking ID, cutting someone off
+2. Core Cocktails: forty drinks in six courses
+3. The Service Sim, then the certificate
+
+Everything else is optional, under Go Deeper: the full courses on the craft, Tiki, and More Classics.
 
 **Configurable settings** live in `src/config/app.config.ts`, validated with Zod:
 

@@ -39,11 +39,11 @@ export const essentials: CourseInput = {
           "Mid-rush, you finish scooping ice for a round. Where does the scoop go?",
           "Back in its holder, outside the ice",
           [
-            "In the ice, handle up, ready for the next round",
+            "Buried in the ice, ready for the next round",
             "In a pint glass on the bar mat",
             "On the bar top, next to the tins",
           ],
-          "A scoop left in the ice puts a handle your hands have touched into ice that goes into drinks. It has a holder for that reason.",
+          "A scoop left in the ice puts a handle your hands have touched into ice that goes into drinks. Some health codes allow a scoop to stand in the ice with its handle up, but a holder is the safer habit.",
         ),
         ask(
           "Which two tools do you reach for to make a stirred drink?",
@@ -151,7 +151,7 @@ export const essentials: CourseInput = {
       summary: "The six glasses you'll use most, and how to handle them.",
       blocks: [
         text(
-          "The pattern is simple. Drinks served up, with no ice, go in stemmed glasses. Short drinks on ice go in a rocks glass. Long drinks go in a tall one.",
+          "The pattern is simple. Most drinks served up, with no ice, go in stemmed glasses. Short drinks on ice go in a rocks glass. Long drinks go in a tall one.",
         ),
         {
           kind: "glasses",
@@ -179,7 +179,7 @@ export const essentials: CourseInput = {
           "Handling glasses",
         ),
         ask(
-          "Why do drinks served without ice go in stemmed glasses?",
+          "Why do most drinks served without ice go in stemmed glasses?",
           "So the guest's hand doesn't warm the drink",
           [
             "So the drink looks larger",
@@ -248,9 +248,9 @@ export const essentials: CourseInput = {
           "Why fill a highball glass to the top with ice?",
           "The drink stays colder and waters down more slowly",
           [
-            "It saves on mixer in every drink you pour",
-            "It makes the drink taste stronger",
-            "It keeps the garnish from sinking",
+            "So the mixer doesn't need to be cold",
+            "So the drink never needs mixing",
+            "So you can pour less spirit",
           ],
           "A full glass of ice keeps itself cold. A few cubes in a warm glass melt quickly.",
         ),
@@ -262,7 +262,7 @@ export const essentials: CourseInput = {
       summary: "Three methods, and how to know which one a drink needs.",
       blocks: [
         text(
-          "Look at what's in it. Citrus, juice, cream or egg: shake it. All spirits, liqueurs, vermouth and bitters: stir it. A spirit and a fizzy mixer: build it in the glass.",
+          "Look at what's in it. Citrus, juice, cream or egg: shake it. All spirits, liqueurs, vermouth and bitters: stir it. A spirit and a fizzy mixer: build it in the glass. A few drinks break the rule, like the Bloody Mary, and each lesson says so.",
           "Shaking mixes hard and adds air. Stirring keeps a drink clear and silky. Building keeps the bubbles.",
         ),
         standard("shake"),
@@ -270,7 +270,7 @@ export const essentials: CourseInput = {
         standard("build"),
         warning(
           "Never shake anything fizzy",
-          "Soda, tonic and sparkling wine lose their bubbles in a shaker, and the pressure can push the tins apart. They always go in the glass.",
+          "Soda, tonic and sparkling wine lose their bubbles in a shaker, and the pressure can push the tins apart. Add them after shaking, never in the shaker.",
         ),
         ask(
           "A recipe calls for vodka, triple sec, lime juice and cranberry juice. How do you mix it?",
@@ -359,7 +359,7 @@ export const essentials: CourseInput = {
             "Wedge: for the guest to squeeze. Gin & Tonic, Cuba Libre.",
             "Wheel or slice: a thin round or half-moon on the rim or in the glass. Gimlet, Negroni.",
             "Cherry or olive: on a pick or in the glass. Manhattan, Martini.",
-            "Herb sprig: slap it lightly to wake up the aroma. Mojito, Mint Julep.",
+            "Herb sprig: a light slap wakes up the aroma. Mojito, Mint Julep.",
           ],
           "Which garnish does what",
         ),
@@ -484,9 +484,14 @@ export const essentials: CourseInput = {
             "Nuts: orgeat is almond syrup, and it's in every Mai Tai. Amaretto and other nut liqueurs count too.",
             "Egg: the foam on many sours, including the Pisco Sour.",
             "Dairy: anything made with cream, like an Alexander or a White Russian.",
+            "Fish: most Worcestershire sauce contains anchovies, so a Bloody Mary isn't safe for a fish allergy, or vegetarian.",
             "Gluten: most beer.",
           ],
           "Where allergens hide",
+        ),
+        tip(
+          "Raw egg",
+          "Raw egg can carry illness. Use pasteurized egg white where you can, and follow your bar's menu warning.",
         ),
         warning(
           "Never guess with an allergy",

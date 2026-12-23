@@ -108,14 +108,14 @@ export const sparkling: CourseInput = drinkCourse({
                 "Pour the Champagne into the flute first, then strain the rest over it",
                 "Strain it over ice in a wine glass and top with soda",
               ],
-              "The sparkling wine always goes in last, gently, so it keeps its bubbles.",
+              "In a French 75 the Champagne goes in last, gently, so it keeps its bubbles.",
             ),
             ask(
               "Why is the gin sour in a French 75 built so small?",
               "The Champagne lengthens it and adds acidity",
               [
                 "Gin and Champagne together are too strong",
-                "A flute won't hold a full-size sour",
+                "Lemon juice makes gin taste stronger",
                 "Sugar makes Champagne go flat",
               ],
               "30 ml gin with 15 ml each of lemon and syrup, topped with 60 ml of Champagne, makes a balanced drink. A full-size sour would bury the wine.",

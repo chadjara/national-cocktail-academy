@@ -70,9 +70,9 @@ export const standards: Record<StandardId, Standard> = {
     id: "ice",
     title: "Ice",
     steps: [
-      "Use fresh, dry ice. Wet, half-melted ice waters a drink down.",
+      "Use fresh ice that isn't wet. Half-melted ice waters a drink down.",
       "Fill the glass to the top. A full glass stays cold, so its ice melts slowly.",
-      "Strain a shaken drink over fresh ice, never the ice from the shaker.",
+      "Strain a shaken drink over fresh ice, not the ice from the shaker, unless the recipe says to pour it all in.",
       "Scoop with an ice scoop, never a glass, and keep the scoop out of the ice.",
     ],
     varies:
@@ -127,7 +127,7 @@ export const standards: Record<StandardId, Standard> = {
     id: "stir",
     title: "Stirring a drink",
     steps: [
-      "Fill a mixing glass about two-thirds with fresh, dry ice, then add the ingredients.",
+      "Fill a mixing glass about two-thirds with fresh ice, then add the ingredients.",
       "Stir smoothly for 20 to 30 seconds. Listen: a good stir is nearly silent.",
       "Taste with a straw: it should be cold and smooth, not hot with alcohol, and not watery.",
       "Strain into a chilled glass, or over fresh ice if it's served on the rocks.",
@@ -234,7 +234,7 @@ export const standards: Record<StandardId, Standard> = {
       "Cut a strip of peel that's mostly zest, with as little white pith as possible.",
       "Hold it skin side down a few inches above the drink and pinch it, so the oils spray over the surface.",
       "Drop it in, or discard it if the recipe says so.",
-      "Pick up every garnish with tongs or a pick, never bare fingers.",
+      "Pick up garnishes with tongs or a pick, not bare fingers. To pinch a twist, wear a glove unless your health department allows clean hands.",
     ],
     varies:
       "Some bars run the peel around the rim, and some trim it to a neat shape first. Follow your house style.",

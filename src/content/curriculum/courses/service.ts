@@ -144,6 +144,7 @@ export const service: CourseInput = {
           [
             "Tree nuts: orgeat is almond syrup, many falernums contain almond, and amaretto and other nut liqueurs carry nut flavors.",
             "Dairy and egg: cream drinks, egg-white sours and flips.",
+            "Fish: most Worcestershire sauce contains anchovies, so a Bloody Mary isn't safe for a fish allergy, or vegetarian.",
             "Gluten: beer is made from barley or wheat unless it's labeled gluten-free. Most distilled spirits are generally considered gluten-free, but flavored spirits and liqueurs vary.",
             "Rinse shakers, spoons and strainers between drinks, so an egg white or cream drink doesn't carry into the next.",
             "When a guest mentions an allergy, tell them what's in the drink, check the label when you're not sure, and never guess.",
@@ -323,7 +324,7 @@ export const service: CourseInput = {
       summary: "Checking ID, recognizing intoxication, and refusing service with care.",
       blocks: [
         text(
-          "In the US, it's illegal to serve alcohol to anyone under 21, with narrow exceptions in a few states, or to anyone who is visibly intoxicated. Bartenders and their employers can be held responsible for what happens after a guest leaves. Laws vary by state, and many states require a certified responsible-service course. This lesson is an introduction, not a certification.",
+          "In the US, it's illegal to serve alcohol to anyone under 21, with narrow exceptions in a few states. In most states it's also illegal to serve anyone who is visibly intoxicated. Bartenders and their employers can be held responsible for what happens after a guest leaves. Laws vary by state, and many states require a certified responsible-service course. This lesson is an introduction, not a certification.",
         ),
         steps("Checking ID", [
           "Check ID for anyone who looks under your bar's policy age, often 30 or 40.",
@@ -362,7 +363,7 @@ export const service: CourseInput = {
             "Serve one more and then cut them off",
             "Slow down and serve them in twenty minutes",
           ],
-          "Serving a visibly intoxicated guest is illegal. Refuse kindly and help them get home safely.",
+          "In most states it's illegal to serve a visibly intoxicated guest, and it's never safe. Refuse kindly and help them get home.",
         ),
         situation(
           "A guest hands you an out-of-state license you've never seen before. What do you do?",

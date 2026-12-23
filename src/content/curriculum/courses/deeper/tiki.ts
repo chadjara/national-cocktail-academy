@@ -70,7 +70,7 @@ export const tiki: CourseInput = drinkCourse({
         {
           id: "jungle-bird",
           focus:
-            "A 1970s Kuala Lumpur classic: blackstrap rum, Campari, pineapple, lime and demerara syrup. Bitter meets tropical.",
+            "A 1970s Kuala Lumpur classic: rum, Campari, pineapple, lime and demerara syrup. Bitter meets tropical. The blackstrap rum is a modern New York change, now the usual one.",
           why: "Blackstrap rum and Campari make a dark, bitter backbone; pineapple and lime bring it back to the tropics; rich demerara syrup ties them together. It's shaken hard, which makes the pineapple froth, and strained over fresh ice.",
           mistakes: [
             "Using a light rum, which lets the Campari take over.",
@@ -110,14 +110,14 @@ export const tiki: CourseInput = drinkCourse({
             "Deep amber in a Collins glass with crushed ice and a mint sprig. Spiced and fruity: grapefruit, cinnamon and lime over dark rum. Strong, and it tastes it.",
           questions: [
             situation(
-              "A guest finishes a Zombie and orders another. What do you do?",
-              "Explain it's a one-per-guest drink and offer something lighter",
+              "Your bar's limit is one Zombie per guest. A guest finishes theirs and orders another. What do you do?",
+              "Explain the limit and offer something lighter",
               [
                 "Make another; the limit is only for busy nights",
                 "Make a smaller one with half the rum",
                 "Make another, but slowly",
               ],
-              "A Zombie holds 120 ml of rum. Donn Beach limited guests to two; our Library note says one. It's a house limit worth keeping, so offer a lighter drink.",
+              "A Zombie holds 120 ml of rum. Donn Beach limited guests to two, and many bars now stop at one. Hold the line kindly and offer a lighter drink.",
             ),
             situation(
               "You're out of Donn's mix and a Zombie order comes in. What do you do?",

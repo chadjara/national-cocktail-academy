@@ -123,13 +123,13 @@ export const afterDinner: CourseInput = drinkCourse({
           questions: [
             situation(
               "A guest orders a gin Alexander. What do you make?",
-              "An Alexander with gin in place of the Cognac",
+              "Gin, crème de cacao and cream, shaken",
               [
                 "Tell them an Alexander is only made with Cognac",
                 "A Grasshopper, since it's the gin version",
-                "An Alexander with gin added to the Cognac",
+                "Gin, Cognac, crème de cacao and cream, shaken",
               ],
-              "The earliest Alexanders were made with gin. Swap the base spirit and keep the rest.",
+              "The earliest Alexanders were made with gin. It usually gets white crème de cacao, which keeps it pale.",
             ),
             situation(
               "An Alexander comes out heavy and barely cold. What did you skip?",
@@ -155,7 +155,7 @@ export const afterDinner: CourseInput = drinkCourse({
               "The cream on your Irish Coffee sinks into the coffee. What's the likely cause?",
               "Under-whipped cream, or no sugar in the coffee",
               [
-                "The coffee was too hot for the cream",
+                "The glass was too tall",
                 "The glass was warmed beforehand",
                 "The whiskey went in after the coffee",
               ],

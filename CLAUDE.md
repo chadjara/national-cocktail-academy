@@ -33,8 +33,9 @@ or a known issue without the owner's say-so.
 - **No accounts, tracking or server.** All progress stays on the device in IndexedDB. Backups are files the student saves themselves.
 - **Privacy policy:** hosted at cjaratech.com (`privacyPolicyUrl`) and mirrored word for word in `src/features/legal/privacy-policy.ts`. Change both together.
 - **Disclaimer:** "an independent training app, not an accredited school or a government body". It is shown wherever the name could be mistaken for an official school.
-- **Exams:** each course's exam unlocks after all its lessons. 10 questions, 80% to pass, retakes right away (`retakeCooldownHours: 0`).
-- **Certificate of Completion:** requires every course exam plus the Service Sim. The Sim shows the clock, but you pass on accuracy. It's made on the device as a PDF, and it's a completion certificate, not a verifiable credential (ADR 0006).
+- **Exams:** each course's exam unlocks after all its lessons. Essentials always asks about ID, cutting off and allergens; drink exams always mix recipe, method and "what went wrong?". 10 questions, 80% to pass, retakes right away (`retakeCooldownHours: 0`).
+- **Program:** Essentials (12 lessons), then Core Cocktails (forty drinks, six courses): 66 lessons and 7 exams. Go Deeper is optional and never required (ADR 0017).
+- **Certificate of Completion:** requires the 7 program exams plus the Service Sim, which only orders the forty core drinks. The Sim shows the clock, but you pass on accuracy. It's made on the device as a PDF, and it's a completion certificate, not a verifiable credential (ADR 0006).
 - **Units:** oz by default, or ml (30 ml = 1 oz).
 
 Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadmap:
@@ -49,7 +50,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
 - **Tailwind v4:** the tokens are in `src/design-system/tokens/tokens.css`, which resets `--color-*: initial`. So `text-white` doesn't exist; use `text-on-image`. Tone colors are `--tone-*`.
 - **Data:**
   - **Zod 4:** in jitless mode (`src/lib/zod-setup.ts`) because of the CSP.
-  - **Dexie, schema v7:** tables meta, favorites, barItems, lessonProgress, lessonPlaces, reviewCards, reviewLogs, practiceRuns, examAttempts, capstoneAttempts and certificate. Record schemas are in `src/lib/db/records.ts`, backup and restore in `src/lib/db/backup.ts`.
+  - **Dexie, schema v8:** tables meta, favorites, barItems, lessonProgress, lessonPlaces, reviewCards, reviewLogs, practiceRuns, examAttempts, capstoneAttempts and certificate. Record schemas are in `src/lib/db/records.ts`, backup and restore in `src/lib/db/backup.ts`.
   - **Spaced repetition:** ts-fsrs, wrapped in `src/features/practice/services/scheduler.ts`.
 - **Certificate:** pdf-lib, loaded lazily. Saving and sharing files goes through `src/lib/files.ts` (Capacitor Filesystem and Share).
 - **CSP:** hash-based, added after the build by `scripts/postbuild.mjs` and `scripts/lib/csp.mjs`. Inline scripts are allowed only by their hash. `img-src 'self' data: blob:` means nothing is fetched from elsewhere.
@@ -80,6 +81,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
 | 0014 | Imagery: scene photos, licenses, credits, everything bundled (its drink photos and line art are replaced by 0015) |
 | 0015 | Every drink rendered in 3D from its own recipe                                                                    |
 | 0016 | Screen changes, motion at key moments, one logo source                                                            |
+| 0017 | Focused program, optional depth, one standard per technique, and how old progress carries over                    |
 
 ## What's built (by milestone)
 
@@ -88,9 +90,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - Search, filters, oz/ml, favorites.
   - My Bar: tick your bottles, see what you can make, and which bottle to buy next.
 - **iOS:** Capacitor shell, CI simulator check (`ios.yml`), TestFlight upload (`testflight.yml`), privacy page.
-- **M3 (Learn):** 15 courses, in `src/content/curriculum/courses` (one file per Foundations course; family courses in `courses/families/`). 117 lessons since the curriculum overhaul.
-  - **Foundations:** Bar Tools, Glassware & Ice, Technique, Spirits & Products, Garnishes, Service & Responsibility.
-  - **Drink families:** Sours, Martinis & Manhattans, Old Fashioneds, Highballs, Fizzes & Collinses, Juleps & Smashes, Tiki & Tropical, Sparkling & Wine, After-Dinner Drinks.
+- **M3 (Learn):** courses in `src/content/curriculum/courses`: `essentials.ts`, `core/`, `deeper/`, and one file per full course on the craft. 131 lessons (see 0.9.0).
 - **M4 (Practice):**
   - Daily Review (FSRS cards per drink facet)
   - Speed Round (build tickets against the clock)
@@ -115,7 +115,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
 
 - **Curriculum overhaul** (PR 19, shipped in 0.8.0):
   - Every question audited: 228 authored questions (was 98), 141 of them situations, plus 10 branching scenarios. Questions use `ask()` (knowledge) or `situation()` from `curriculum/helpers.ts`.
-  - Family drink lessons require `why`, `mistakes`, `finish` and `questions` (`CoreDrink` in `courses/family-course.ts`); `specRecall: true` adds the generated whole-spec question (drill facet `"spec"` in `src/features/learn/services/drill.ts`) for the ten most-poured drinks.
+  - Drink lessons require `why`, `mistakes`, `finish` and `questions` (`CoreDrink` in `courses/drink-course.ts`); `specRecall: true` adds the generated whole-spec question (drill facet `"spec"` in `src/features/learn/services/drill.ts`) for the ten most-poured drinks.
   - New lessons: Prep (Bar Tools); Tasting and fixing balance, Zero-proof drinks (Technique); Ordering lingo, Opening and closing the station, Beer and wine service (Service).
   - New scenarios: the-borrowed-id, buying-for-a-friend, a-double-to-finish.
   - Screenshot captions read their counts from the content (`contentCounts()` in `scripts/store/seed.ts`).
@@ -126,9 +126,15 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - All 105 drinks rendered (`scripts/images/render-drinks.py`, `src/content/pictures.ts`, `drink-art.ts` with its `LOOKS` map). The 33 older drink photos are retired.
   - New shaker logo from `src/design-system/logo.json`. A slender polished-gold cobbler shaker on oxblood; oxblood metal on light pages.
   - Motion: launch, opening a drink, right and wrong answers, lesson finished, exam passed, certificate.
-- **Next:** 0.9.0, the focused program (Essentials, 40 Core Cocktails, optional Go Deeper); 1.0.0, final polish.
+- **0.9.0, the focused program** (ADR 0017):
+  - Essentials, six Core Cocktails courses (Sours, Stirred Classics, Highballs & Long Drinks, Mint, Herbs & Tropical, Sparkling, After Dinner), and optional Go Deeper (the six full courses, Tiki, More Classics). `listProgramCourses()` is what the certificate needs.
+  - New: 12 Essentials lessons, Lemon Drop, Long Island, and More Classics' introduction.
+  - One standard per technique in `src/content/standards.ts`, each with three or more sources; lessons show it with `standard("shake")`.
+  - Progress carries over: `curriculum/moves.ts` (released; only add to it) and `lib/db/carry-over.ts`.
+  - An independent accuracy review fixed 9 errors and 8 unfair questions, some from before 0.9.0.
+- **Next:** 1.0.0, final polish: motion and haptics from phone feedback, a full accessibility pass, new App Store screenshots.
 
-**Current version:** 0.8.0 (TestFlight build 17).
+**Current version:** 0.9.0 (TestFlight build 18).
 
 ## Commands
 
@@ -137,8 +143,8 @@ pnpm dev                 # dev server
 pnpm build               # production build plus the CSP step
 pnpm preview             # serve the build like the app loads it (port 4173)
 pnpm typecheck && pnpm lint && pnpm format:check
-pnpm test                # Vitest (468 tests at 0.8.0)
-pnpm e2e                 # Playwright, phone and desktop, axe in both themes (186 tests); add --trace off
+pnpm test                # Vitest (491 tests at 0.9.0)
+pnpm e2e                 # Playwright, phone and desktop, axe in both themes (196 tests); add --trace off
 pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
 node scripts/generate-icons.mjs   # app icons, launch screen, website icons, from logo.json
 pnpm store:screenshots   # regenerate App Store screenshots (--skip-build to reuse the build)
@@ -201,6 +207,14 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 ## Known issues and limits
 
 - **Curriculum flags for head-bartender review** (from the overhaul PR): the Caipirinha spec's "muddle gently" step vs the lessons' firmer press; the shaker direction (small tin toward you); prep shelf lives, house pours and cash/tab procedures left to house rules; the a-double-to-finish grading.
+- **More for the head bartender** (from the 0.9.0 review; recipes were left alone):
+  - Long Island: ours has 30 ml lemon and 20 ml syrup; the IBA page has 25 and 30.
+  - Lemon Drop: ours uses citron vodka; the IBA page says plain vodka.
+  - Gin Basil Smash: now an IBA drink (cocktail glass, no garnish, no muddling); ours is on the rocks with a sprig.
+  - Mai Tai, Vieux Carré and Pisco Sour garnish, bitters or glass differ from the IBA pages without a note.
+  - Buck's Fizz: many sources give it more Champagne than a Mimosa; our note calls it the same drink.
+  - Recipe steps say "strain" where the standard says to double strain drinks served up.
+  - Build order for shaken drinks: sources split between spirit first and cheapest ingredient first. The standard says so.
 - **Students who finished a course before the overhaul** see its new lessons as unfinished. Passed exams and certificates are unaffected.
 
 - **Age gate:** configured (`confirm-age`, 21+, US) but no screen is built yet. Planned for M7.

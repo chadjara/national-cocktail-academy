@@ -192,21 +192,21 @@ export const mintAndTropical: CourseInput = drinkCourse({
             "A modern classic from Hamburg: gin, lemon, sugar and a big handful of basil, muddled, shaken and double strained.",
           why: "It's the 2 : ¾ : ¾ sour with ten basil leaves. The basil is pressed lightly in the shaker, then shaken hard with the gin, lemon and syrup, which turns the drink bright green. A double strain over fresh ice keeps out the leaf.",
           mistakes: [
-            "Pulping the basil, which makes it bitter and dull.",
+            "Shaking it gently. A hard shake is what turns it bright green.",
             "Skipping the double strain, which leaves flecks of leaf in the drink.",
           ],
           finish:
             "Bright green and cloudy over fresh ice in a rocks glass, with a basil sprig. Fresh, herbal and tart, with no bitterness and no flecks of leaf.",
           questions: [
             situation(
-              "Your Gin Basil Smash comes out a dull, dark green and tastes bitter. What happened?",
-              "The basil was pulped instead of pressed lightly",
+              "A guest finds flecks of basil all through their Gin Basil Smash. What did you skip?",
+              "The fine strainer under the Hawthorne",
               [
-                "There wasn't enough basil",
-                "It was shaken too hard",
-                "The lemon was squeezed too early",
+                "The fresh ice in the glass",
+                "Taking the stems off the basil",
+                "A longer shake to break it up",
               ],
-              "Basil bruises easily. Press it lightly; a hard shake then pulls out the bright color and flavor.",
+              "A Hawthorne lets small pieces of leaf through. Double straining keeps the drink bright green and clean.",
             ),
             ask(
               "Which template is the Gin Basil Smash built on?",
@@ -223,8 +223,8 @@ export const mintAndTropical: CourseInput = drinkCourse({
         {
           id: "mai-tai",
           focus:
-            "Trader Vic's masterpiece: two rums, orange curaçao, orgeat and lime over crushed ice, garnished with mint and the spent lime shell. Orgeat is almond syrup, so it isn't safe for a guest with a nut allergy.",
-          why: "Two rums for depth, a full 30 ml of lime, and orange curaçao, orgeat and a little syrup for sweetness. The orgeat's almond is what makes it a Mai Tai. It's shaken and poured over crushed ice, and the spent lime shell goes in as the garnish.",
+            "Trader Vic's most famous drink: rum, orange curaçao, orgeat and lime over crushed ice, garnished with mint and the spent lime shell. Orgeat is almond syrup, so it isn't safe for a guest with a nut allergy.",
+          why: "Vic's 1944 original used a single aged Jamaican rum; today's spec blends two for depth. A full 30 ml of lime makes it a sour, with orange curaçao, orgeat and a little syrup to sweeten it. The orgeat's almond is what makes it a Mai Tai. It's shaken and poured over crushed ice, and the spent lime shell goes in as the garnish.",
           mistakes: [
             "Making a resort-style punch with white rum and pineapple juice. That isn't the Mai Tai spec.",
             "Leaving out the orgeat, or using an almond-flavored liqueur in its place.",
@@ -257,11 +257,12 @@ export const mintAndTropical: CourseInput = drinkCourse({
         {
           id: "pina-colada",
           focus:
-            "Rum, coconut cream and pineapple, blended with ice until smooth. Puerto Rico's national drink.",
-          why: "50 ml white rum, 30 ml coconut cream and 50 ml pineapple juice, blended with ice until smooth. The coconut cream gives it body and sweetness, and the pineapple its brightness. The ice makes it cold and thick, so measure it rather than filling the blender.",
+            "Rum, sweetened coconut cream and pineapple, blended with ice until smooth. Puerto Rico's national drink.",
+          why: "50 ml white rum, 30 ml coconut cream and 50 ml pineapple juice, blended with ice until smooth. In the US, reach for the can labeled cream of coconut: it's the sweetened one, and it gives the drink its body. The pineapple brings brightness. The ice makes it cold and thick, so measure it rather than filling the blender.",
           mistakes: [
             "The wrong amount of ice: too much makes it chunky and icy, too little leaves it thin.",
             "Blending so long that the friction warms it and it separates.",
+            "Using plain, unsweetened coconut cream, which makes it thin and dry.",
           ],
           finish:
             "Thick, smooth and pale yellow in a hurricane glass, with a pineapple wedge and a cherry. Creamy coconut and sweet pineapple, with the rum underneath.",
@@ -278,9 +279,9 @@ export const mintAndTropical: CourseInput = drinkCourse({
             ),
             ask(
               "What gives a Piña Colada its body?",
-              "The coconut cream",
+              "The sweetened coconut cream",
               ["The pineapple juice", "The white rum", "Extra ice"],
-              "Coconut cream is rich and sweet. It turns the drink thick and smooth, where juice alone would be thin.",
+              "Sweetened coconut cream, sold in the US as cream of coconut, is rich and thick. Juice alone would leave the drink thin.",
             ),
           ],
         },

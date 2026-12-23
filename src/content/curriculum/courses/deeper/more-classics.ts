@@ -313,9 +313,9 @@ export const moreClassics: CourseInput = drinkCourse({
               "A guest says their Rusty Nail is too sweet. Your measures were right. What can you offer?",
               "A drier one with a little less Drambuie",
               [
-                "Add a splash of soda",
-                "Add a squeeze of lemon juice",
-                "Shake it to dilute it more",
+                "Add more ice and serve it again",
+                "Swap the lemon twist for a cherry",
+                "Shake it hard so it turns frothy",
               ],
               "The balance is all in the ratio. Less Drambuie makes it drier and lets the Scotch lead.",
             ),

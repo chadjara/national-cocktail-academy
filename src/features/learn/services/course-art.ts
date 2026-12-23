@@ -22,7 +22,7 @@ const COVERS: Record<string, { tone: Tone; scene: string } | { tone: Tone; drink
   tiki: { tone: "teal", scene: "tiki" },
   sparkling: { tone: "champagne", drink: "spritz" },
   "after-dinner": { tone: "mocha", drink: "espresso-martini" },
-  "more-classics": { tone: "amber", drink: "vieux-carre" },
+  "more-classics": { tone: "slate", drink: "ramos-fizz" },
 };
 
 export function courseArt(course: Course, size: PictureSize = "full"): CourseArt {

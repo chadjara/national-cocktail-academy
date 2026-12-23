@@ -13,9 +13,7 @@ test("a new student is pointed at the first lesson, from Today and from Learn", 
   ).toBeVisible();
 
   await page.goto("/learn");
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Essentials", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Start here" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Core Cocktails" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Go Deeper" })).toBeVisible();
   await expect(page.getByText("Your certificate doesn't need them")).toBeVisible();

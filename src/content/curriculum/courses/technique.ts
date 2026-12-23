@@ -124,19 +124,19 @@ export const technique: CourseInput = {
           "How should you mix a Gin & Tonic once the tonic is in?",
           "One gentle lift with a barspoon",
           [
-            "Stir it a few times so the gin is mixed in",
+            "Stir it fast until the bubbles settle",
             "Stir hard for 20 seconds to chill it",
             "Don't mix it at all",
           ],
-          "Gentle mixing keeps the carbonation. Hard stirring knocks out the bubbles, and an unmixed G&T leaves the gin sitting at the bottom.",
+          "Gentle mixing keeps the carbonation. Hard stirring knocks out the bubbles, and an unmixed G&T can taste strong in one sip and weak in the next.",
         ),
         ask(
           "Why fill a highball glass to the top with ice?",
           "More ice keeps the drink colder and melts more slowly",
           [
-            "So you can use less mixer",
+            "So the mixer doesn't need to be cold",
             "So the drink looks bigger",
-            "Less ice would make the drink stronger",
+            "So the drink never needs mixing",
           ],
           "A full glass of ice chills itself and melts slowly. A half-full glass dilutes faster.",
         ),
@@ -190,7 +190,7 @@ export const technique: CourseInput = {
       summary: "Double straining, floats, layers, toppers and rinses.",
       blocks: [
         text(
-          "The last few seconds of a drink are often what guests remember. These finishing techniques show up throughout the family courses.",
+          "The last few seconds of a drink are often what guests remember. These finishing techniques show up throughout the drink courses.",
         ),
         points(
           [
