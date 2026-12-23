@@ -12,7 +12,7 @@ export const meta: Route.MetaFunction = () => [
 export default function CreditsRoute() {
   return (
     <>
-      <PageHeader eyebrow="Credits" title="Photo credits" />
+      <PageHeader title="Photo credits" back={{ to: "/settings", label: "Back to Settings" }} />
       <CreditsList />
     </>
   );

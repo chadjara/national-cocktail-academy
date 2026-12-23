@@ -1,15 +1,15 @@
-import { DatabaseBackup, FileUp, Trash2 } from "lucide-react";
+import { DatabaseBackup, FileUp } from "lucide-react";
 import { useRef, useState } from "react";
-import { Link } from "react-router";
 
+import { appConfig } from "~/config/app.config";
 import {
   Button,
-  Card,
   Dialog,
   Heading,
   ICON_STROKE,
+  Row,
+  RowList,
   SegmentedControl,
-  Text,
   useToast,
 } from "~/design-system";
 import { useUnits } from "~/features/library/hooks/use-units";
@@ -56,12 +56,11 @@ export function YourData() {
   }
 
   return (
-    <div className="flex max-w-80 flex-col gap-4">
-      <section aria-labelledby="units-heading" className="flex flex-col gap-1">
+    <div className="flex max-w-80 flex-col gap-5">
+      <section aria-labelledby="units-heading" className="flex flex-col gap-1.5">
         <Heading as="h2" size="lg" id="units-heading">
           Units
         </Heading>
-        <Text tone="muted">How amounts are shown in specs, lessons and drills.</Text>
         <SegmentedControl<UnitSystem>
           label="Units"
           value={units}
@@ -75,87 +74,67 @@ export function YourData() {
 
       <section aria-labelledby="backup-heading" className="flex flex-col gap-1.5">
         <Heading as="h2" size="lg" id="backup-heading">
-          Backup
+          Your progress
         </Heading>
-        <Text tone="muted">
-          Your progress lives only on this phone. Save a backup file to keep a copy or move to a new
-          phone. You choose where it goes; NCA never uploads it.
-        </Text>
-        <div className="flex flex-wrap gap-1">
-          <Button
-            disabled={busy}
-            onClick={() => void onBackup()}
-            leadingIcon={<DatabaseBackup aria-hidden size={18} strokeWidth={ICON_STROKE} />}
-          >
-            Save a backup
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => fileInput.current?.click()}
-            leadingIcon={<FileUp aria-hidden size={18} strokeWidth={ICON_STROKE} />}
-          >
-            Restore from a backup
-          </Button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept=".json,application/json"
-            className="sr-only"
-            tabIndex={-1}
-            aria-label="Backup file"
-            onChange={(event) => void onFile(event.target.files?.[0])}
-          />
-        </div>
-        <p role="alert" className="min-h-0 text-sm font-medium text-danger">
+        <p className="text-lg text-ink-muted">
+          It's kept only on this device. Save a backup to keep a copy, or to move to a new phone.
+        </p>
+        <Button
+          size="xl"
+          disabled={busy}
+          onClick={() => void onBackup()}
+          leadingIcon={<DatabaseBackup aria-hidden size={20} strokeWidth={ICON_STROKE} />}
+        >
+          Save a backup
+        </Button>
+        <Button
+          size="xl"
+          variant="secondary"
+          onClick={() => fileInput.current?.click()}
+          leadingIcon={<FileUp aria-hidden size={20} strokeWidth={ICON_STROKE} />}
+        >
+          Restore from a backup
+        </Button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".json,application/json"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Backup file"
+          onChange={(event) => void onFile(event.target.files?.[0])}
+        />
+        <p role="alert" className="min-h-0 text-base font-medium text-danger empty:hidden">
           {restoreError}
         </p>
       </section>
 
-      <section aria-labelledby="about-heading" className="flex flex-col gap-1">
+      <section aria-labelledby="about-heading" className="flex flex-col gap-0.5">
         <Heading as="h2" size="lg" id="about-heading">
           About
         </Heading>
-        <ul className="flex flex-col gap-0.5 text-base">
-          <li>
-            <Link
-              to="/credits"
-              className="inline-flex min-h-3 items-center text-accent-text underline decoration-1 underline-offset-[3px] hover:decoration-2"
-            >
-              Photo credits
-            </Link>
-          </li>
-          <li>
-            <Link
-              to="/privacy"
-              className="inline-flex min-h-3 items-center text-accent-text underline decoration-1 underline-offset-[3px] hover:decoration-2"
-            >
-              Privacy policy
-            </Link>
-          </li>
-        </ul>
+        <RowList labelledBy="about-heading">
+          <Row to="/credits" title="Photo credits" />
+          <Row to="/privacy" title="Privacy policy" />
+        </RowList>
+        <p className="pt-1.5 text-base text-ink-muted">
+          {appConfig.academy.name} is an independent training app, not an accredited school or a
+          government body.
+        </p>
       </section>
 
-      <Card
-        as="section"
-        aria-labelledby="erase-heading"
-        className="flex flex-col gap-1.5 border-danger"
-      >
-        <Heading as="h2" size="md" id="erase-heading">
-          Erase all progress
+      <section aria-labelledby="erase-heading" className="flex flex-col gap-1.5">
+        <Heading as="h2" size="lg" id="erase-heading">
+          Start over
         </Heading>
-        <Text size="sm" tone="muted">
-          Clears finished lessons, review cards, practice scores, exams, the Service Sim and your
-          certificate. Saved specs and My Bar are cleared too. Your units stay.
-        </Text>
-        <Button
-          variant="danger"
-          className="self-start"
-          onClick={() => setConfirmErase(true)}
-          leadingIcon={<Trash2 aria-hidden size={18} strokeWidth={ICON_STROKE} />}
-        >
+        <p className="text-lg text-ink-muted">
+          Clears lessons, review cards, scores, exams, your certificate, saved drinks and My Bar.
+          Your units stay.
+        </p>
+        <Button size="xl" variant="danger" onClick={() => setConfirmErase(true)}>
           Erase all progress
         </Button>
-      </Card>
+      </section>
 
       <Dialog
         open={pending !== null}

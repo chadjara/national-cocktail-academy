@@ -24,18 +24,16 @@ export function SpecCard({
   return (
     <Link
       to={to}
-      className={cn(
-        "group flex min-h-8 items-center gap-2 rounded-base px-1.5 py-1.5",
-        "transition-colors duration-(--duration-fast) ease-(--ease-out) hover:bg-surface",
-      )}
+      viewTransition
+      className={cn("group flex min-h-9 press-soft items-center gap-2 rounded-lg px-1.5 py-1")}
     >
       {/* A picture of the drink fills the tile; an icon sits centered on a framed tile. */}
-      <span className="inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-base border border-line bg-surface text-ink-muted">
+      <span className="inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface text-ink-muted">
         {leading}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-display-optical text-heading-md text-ink">{title}</span>
-        <span className="truncate text-sm text-ink-subtle">{meta}</span>
+        <span className="truncate text-lg font-medium text-ink">{title}</span>
+        <span className="truncate text-base text-ink-muted">{meta}</span>
       </span>
       {trailing}
       <ChevronRight

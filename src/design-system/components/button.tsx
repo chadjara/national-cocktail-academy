@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../cn";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "on-image";
-export type ButtonSize = "md" | "lg" | "xl";
+export type ButtonSize = "md" | "lg" | "xl" | "stack";
 
 const base =
   "press inline-flex select-none items-center justify-center gap-1 font-medium whitespace-nowrap " +
@@ -21,9 +21,11 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  md: "h-5.5 rounded-base px-2 text-sm",
+  md: "h-5.5 rounded-lg px-2 text-base",
   lg: "h-6.5 rounded-lg px-3 text-base",
   xl: "h-7 rounded-lg px-3 text-lg font-semibold",
+  // Two short lines, for a row of equal choices.
+  stack: "h-9 flex-col gap-0.5! rounded-lg px-0.5 text-lg leading-tight font-semibold",
 };
 
 export function buttonClasses({

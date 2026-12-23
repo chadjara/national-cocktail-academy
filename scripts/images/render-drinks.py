@@ -101,6 +101,9 @@ def fix_normals(obj):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # A deep bowl can fool the recalculation, and inside-out glass renders as chrome.
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.to_mesh(obj.data)
     bm.free()
 
@@ -316,6 +319,9 @@ def foam_material(color):
     bump = n.add("ShaderNodeBump", Strength=0.16, Distance=0.04)
     n.link(fine.outputs[0], bump.inputs["Height"])
     n.link(bump.outputs[0], bsdf.inputs["Normal"])
+    # Foam scatters light between its bubbles, so it never falls to grey.
+    n.link(tint.outputs[2], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 0.14
     return n.mat
 
 
@@ -938,6 +944,234 @@ def rim_point(radius, z, degrees, outset=0.0):
     return Vector((math.cos(a) * (radius + outset), math.sin(a) * (radius + outset), z))
 
 
+def radius_at_level(ctx):
+    return ctx["level_r"]
+
+
+def olive(at, along):
+    n, skin = principled("olive", srgb("#76842a"), Roughness=0.22)
+    skin.inputs["Subsurface Weight"].default_value = 0.3
+    skin.inputs["Subsurface Radius"].default_value = (0.4, 0.5, 0.1)
+    skin.inputs["Coat Weight"].default_value = 0.6
+    turn = Vector(along).to_track_quat("Z", "Y").to_euler()
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=32, radius=0.84, location=tuple(at), rotation=turn)
+    body = bpy.context.object
+    body.scale.z = 1.22
+    bpy.ops.object.shade_smooth()
+    body.data.materials.append(n.mat)
+    p, _ = principled("pimento", srgb("#b3210f"), Roughness=0.3)
+    tip = Vector(at) + Vector(along).normalized() * 0.97
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.25, location=tip)
+    bpy.ops.object.shade_smooth()
+    bpy.context.object.data.materials.append(p.mat)
+
+
+def berry(kind, at, rng):
+    """Drupelets packed over a core, the way both berries grow."""
+    color = "#b3122f" if kind == "raspberry" else "#1c0a22"
+    n, skin = principled(kind, srgb(color), Roughness=0.24 if kind == "raspberry" else 0.12)
+    skin.inputs["Subsurface Weight"].default_value = 0.35 if kind == "raspberry" else 0.1
+    skin.inputs["Subsurface Radius"].default_value = (0.5, 0.1, 0.1)
+    count, size = 56, 0.95 if kind == "raspberry" else 1.1
+    root = bpy.data.objects.new("berry", None)
+    bpy.context.scene.collection.objects.link(root)
+    for i in range(count):
+        t = (i + 0.5) / count
+        lat, lon = math.acos(1 - 1.9 * t), i * 2.39996
+        x, y, z = math.sin(lat) * math.cos(lon), math.sin(lat) * math.sin(lon), math.cos(lat) * 1.18
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.215 * size, location=(x * size * 0.82, y * size * 0.82, z * size * 0.82))
+        bpy.ops.object.shade_smooth()
+        bpy.context.object.data.materials.append(n.mat)
+        bpy.context.object.parent = root
+    root.location = at
+    root.rotation_euler = (rng.uniform(0.2, 0.6), rng.uniform(-0.4, 0.4), 0)
+
+
+def dust(z, spread, rng):
+    """Nutmeg as it falls off a grater: fine flecks, heavier in the middle."""
+    n, _ = principled("nutmeg", srgb("#6b3f1d"), Roughness=0.9)
+    verts, faces = [], []
+    for _ in range(900):
+        r, a = abs(rng.gauss(0, 0.48)) * spread, rng.uniform(0, TAU)
+        if r > spread * 1.25:
+            continue
+        s, turn = rng.uniform(0.012, 0.05), rng.uniform(0, TAU)
+        base = len(verts)
+        for k in range(4):
+            b = turn + k * TAU / 4
+            verts.append((r * math.cos(a) + s * math.cos(b), r * math.sin(a) + s * 0.6 * math.sin(b), z + 0.012 + rng.uniform(0, 0.01)))
+        faces.append((base, base + 1, base + 2, base + 3))
+    mesh_object("nutmeg", verts, faces, n.mat, smooth=False)
+
+
+def pineapple(at):
+    """A wedge of pineapple on the rim, rind out, with two leaves behind it."""
+    n, flesh = principled("pineapple", srgb("#f4c534"), Roughness=0.3)
+    flesh.inputs["Subsurface Weight"].default_value = 0.5
+    flesh.inputs["Subsurface Radius"].default_value = (0.8, 0.5, 0.1)
+    fiber = n.add("ShaderNodeTexWave", Scale=1.1, Distortion=2.5, Detail=3.0)
+    bump = n.add("ShaderNodeBump", Strength=0.35, Distance=0.08)
+    n.link(fiber.outputs[1], bump.inputs["Height"])
+    n.link(bump.outputs[0], flesh.inputs["Normal"])
+    r, rind = principled("rind", srgb("#8a6a1f"), Roughness=0.6)
+    eyes = r.add("ShaderNodeTexVoronoi", Scale=1.5)
+    coord = r.add("ShaderNodeTexCoord")
+    r.link(coord.outputs["Object"], eyes.inputs["Vector"])
+    rough = r.add("ShaderNodeBump", Strength=0.9, Distance=0.25)
+    r.link(eyes.outputs[0], rough.inputs["Height"])
+    r.link(rough.outputs[0], rind.inputs["Normal"])
+    radius, span, thick, steps = 5.0, math.radians(52), 1.3, 24
+    verts, faces, mats = [], [], []
+    for side in (-0.5, 0.5):
+        for f in (0.22, 0.5, 0.9, 1.0):
+            for k in range(steps + 1):
+                a = math.pi / 2 + (k / steps - 0.5) * span
+                verts.append((radius * f * math.cos(a), radius * f * math.sin(a) - 1.2, side * thick))
+    row, half = steps + 1, 4 * (steps + 1)
+    for s in (0, 1):
+        for i in range(3):
+            for k in range(steps):
+                b = s * half + i * row + k
+                faces.append((b, b + 1, b + row + 1, b + row))
+                mats.append(1 if i == 2 else 0)
+    for k in range(steps):
+        for i, m in ((0, 0), (3, 1)):
+            b = i * row + k
+            faces.append((b, b + 1, half + b + 1, half + b))
+            mats.append(m)
+    for k in (0, steps):
+        for i in range(3):
+            b = i * row + k
+            faces.append((b, b + row, half + b + row, half + b))
+            mats.append(1 if i == 2 else 0)
+    wedge = mesh_object("pineapple", verts, faces, smooth=False)
+    wedge.data.materials.append(n.mat)
+    wedge.data.materials.append(r.mat)
+    wedge.data.polygons.foreach_set("material_index", mats)
+    fix_normals(wedge)
+    bevel = wedge.modifiers.new("bevel", "BEVEL")
+    bevel.width = 0.07
+    bevel.segments = 3
+    wedge.rotation_euler = Euler((math.radians(84), math.radians(-12), math.radians(26)))
+    wedge.location = at + Vector((0, 0, 0.2))
+    green, _ = principled("frond", srgb("#3f7a2c"), Roughness=0.45)
+    for i, lean in enumerate((-0.42, -0.08, 0.28)):
+        verts, faces = [], []
+        for j in range(25):
+            t = j / 24
+            w = 0.48 * (1 - t) ** 0.7
+            verts += [(-w, 0, t * 5.4), (0, 0.16 * (1 - t), t * 5.4), (w, 0, t * 5.4)]
+            if j:
+                b = (j - 1) * 3
+                faces += [(b, b + 1, b + 4, b + 3), (b + 1, b + 2, b + 5, b + 4)]
+        frond = mesh_object("frond", verts, faces, green.mat)
+        frond.rotation_euler = Euler((-0.12 - 0.06 * i, lean, 0.4 * i))
+        frond.location = at + Vector((0.2 + 0.25 * i, 0.9, 0.4))
+
+
+def celery(at, top):
+    """A stalk of celery, ribbed and cupped, with its leaves."""
+    n, skin = principled("celery", srgb("#9cc65a"), Roughness=0.35)
+    skin.inputs["Subsurface Weight"].default_value = 0.4
+    skin.inputs["Subsurface Radius"].default_value = (0.4, 0.6, 0.1)
+    rows, cols = 30, 48
+    verts, faces = [], []
+    for i in range(rows + 1):
+        t = i / rows
+        w = 0.95 - 0.35 * t
+        for j in range(cols):
+            a = TAU * j / cols
+            rib = 1 + 0.05 * math.cos(a * 14) * (math.sin(a) < 0)
+            x, y = math.cos(a) * w * rib, math.sin(a) * w * 0.55 * rib
+            if math.sin(a) > 0:
+                y *= 0.15
+            verts.append((x + 0.35 * t * t, y + 0.25 * (x / w) ** 2, t * (top - at[2])))
+    for i in range(rows):
+        for j in range(cols):
+            k = (j + 1) % cols
+            faces.append((i * cols + j, i * cols + k, (i + 1) * cols + k, (i + 1) * cols + j))
+    faces.append(tuple(range(rows * cols, (rows + 1) * cols)))
+    stalk = mesh_object("celery", verts, faces, n.mat)
+    fix_normals(stalk)
+    stalk.location = at
+    stalk.rotation_euler = (0.05, -0.1, 0.3)
+    rng = random.Random(5)
+    material = leaf_material("mint")
+    crown = Vector(at) + stalk.rotation_euler.to_matrix() @ Vector((0.35, 0, top - at[2]))
+    for i in range(9):
+        one = leaf("mint", rng.uniform(1.7, 2.6), material, rng)
+        one.location = crown + Vector((rng.uniform(-0.3, 0.3), rng.uniform(-0.2, 0.2), rng.uniform(-0.5, 0.2)))
+        one.rotation_euler = Euler((rng.uniform(-0.4, 0.4), rng.uniform(-1.35, -0.6), i * TAU / 9))
+
+
+def chili(at):
+    n, skin = principled("chili", srgb("#b5120c"), Roughness=0.12)
+    skin.inputs["Coat Weight"].default_value = 1.0
+    path = [(at.x - 2.6 + 4.6 * t, at.y - 0.25, at.z + 0.75 + 1.1 * math.sin(t * 2.4) - 0.9 * t) for t in np.linspace(0, 1, 40)]
+    tube("chili", path, lambda t: 0.06 + 0.42 * math.sin(math.pi * min(1, 0.18 + t * 0.82)) ** 0.7 if t < 0.97 else 0.3, n.mat, 28)
+    g, _ = principled("cap", srgb("#4d7a2a"), Roughness=0.4)
+    end = path[-1]
+    tube("cap", [(end[0] - 0.1, end[1], end[2]), (end[0] + 0.5, end[1], end[2] + 0.1), (end[0] + 1.2, end[1], end[2] + 0.55)], lambda t: 0.36 * (1 - t) ** 2 + 0.09, g.mat, 16)
+
+
+def candied_ginger(at, rng):
+    n, flesh = principled("ginger", srgb("#d99a35"), Roughness=0.4)
+    flesh.inputs["Subsurface Weight"].default_value = 0.7
+    flesh.inputs["Subsurface Radius"].default_value = (0.8, 0.5, 0.15)
+    piece = ice_block(1.15, rng, n.mat)
+    piece.location = at
+    piece.rotation_euler = [rng.uniform(-0.4, 0.4) for _ in range(3)]
+    sugar, grain = principled("sugar", (1, 0.97, 0.92, 1), Roughness=0.3)
+    grain.inputs["Emission Color"].default_value = (1, 0.93, 0.84, 1)
+    grain.inputs["Emission Strength"].default_value = 0.1
+    verts, faces = [], []
+    for _ in range(420):
+        d = Vector([rng.gauss(0, 1) for _ in range(3)]).normalized()
+        reach = 0.6 / max(abs(c) for c in d)
+        p = Vector(at) + piece.rotation_euler.to_matrix() @ (d * min(reach, 0.78))
+        base, s = len(verts), rng.uniform(0.02, 0.045)
+        verts += [p + Vector(v) * s for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+        faces += [(base, base + 1, base + 2), (base, base + 3, base + 1), (base, base + 2, base + 3), (base + 1, base + 3, base + 2)]
+    mesh_object("sugar", verts, faces, sugar.mat, smooth=False)
+
+
+def lime_shell(at):
+    """Half a squeezed lime, cut side down, as it lands on a Mai Tai."""
+    _, peel, _ = citrus_materials("lime")
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=40, radius=1.9, location=at)
+    shell = bpy.context.object
+    bpy.ops.object.shade_smooth()
+    shell.scale = (1, 1, 0.92)
+    for v in shell.data.vertices:
+        if v.co.z < -0.25:
+            v.co.z = -0.25
+    shell.rotation_euler = (0.3, 0.25, 0)
+    shell.data.materials.append(peel)
+
+
+def bubbles(inside, level, rng):
+    """Fizz: beads clinging to the glass and rising through the drink."""
+    n = Nodes("bubble")
+    air = n.add("ShaderNodeBsdfGlass", IOR=0.76, Roughness=0.0)
+    n.surface(air.outputs[0])
+    floor = min(p[1] for p in inside) + 0.3
+    verts, faces = [], []
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1)
+    ball = bpy.context.object
+    shape = [v.co.copy() for v in ball.data.vertices]
+    sides = [tuple(p.vertices) for p in ball.data.polygons]
+    bpy.data.objects.remove(ball)
+    for _ in range(170):
+        z = level - (level - floor) * rng.random() ** 1.5
+        a = rng.uniform(math.pi * 0.95, math.pi * 2.05)
+        size = rng.uniform(0.028, 0.075)
+        r = max(0.0, radius_at(inside, z) - size - rng.choice((0.02, 0.02, 0.4, 0.9)))
+        base = len(verts)
+        verts += [(v.x * size + math.cos(a) * r, v.y * size + math.sin(a) * r, v.z * size + z) for v in shape]
+        faces += [tuple(base + i for i in f) for f in sides]
+    mesh_object("bubbles", verts, faces, n.mat)
+
+
 def clear_ice(ctx, at, reach):
     """Takes away blocks a garnish would otherwise sit inside."""
     for block in list(ctx["blocks"]):
@@ -956,8 +1190,10 @@ def add_garnish(sprite, ctx, rng):
         whole = kind == "wheel"
         piece = citrus_slice(fruit) if whole else citrus_slice(fruit, -math.pi / 2, math.pi / 2)
         # Perched on the rim, face to the camera, with the glass through its slit.
-        at = rim_point(rim_r, rim_z, -38 if whole else -30, 0.1)
-        piece.rotation_euler = Euler((math.radians(90), 0, math.radians(34)))
+        # On a mug it sits at the front left, clear of the handle.
+        side = -122 if glass == "copper-mug" else -38 if whole else -30
+        at = rim_point(rim_r, rim_z, side, 0.1)
+        piece.rotation_euler = Euler((math.radians(90), 0, math.radians(-24 if glass == "copper-mug" else 34)))
         piece.location = at + Vector((0.1, 0, r * (0.42 if whole else 0.1)))
         return
     if kind == "wedge":
@@ -987,7 +1223,12 @@ def add_garnish(sprite, ctx, rng):
         path = []
         for t in np.linspace(0, 1, 90):
             a = t * TAU * 3.2
-            path.append((math.cos(a) * (rim_r - 0.75), math.sin(a) * (rim_r - 0.75), rim_z + 0.6 - t * (rim_z - 3.2) * 0.72))
+            # Down through the bowl, and never into a stem.
+            foot = max(3.2, min(p[1] for p in ctx["inside"]) + 2.4)
+            z = rim_z + 0.6 - t * (rim_z - foot) * 0.78
+            # Lying against the inside of the glass, all the way down.
+            r = radius_at(ctx["inside"], min(z, rim_z)) - 0.55
+            path.append((math.cos(a) * r, math.sin(a) * r, z))
         peel_strip(sprite["fruit"], path, 1.0, 0.0)
         return
     if kind == "rim":
@@ -1019,7 +1260,56 @@ def add_garnish(sprite, ctx, rng):
             a = math.radians(90 + 120 * i)
             coffee_bean((math.cos(a) * 0.98, -0.3 + math.sin(a) * 1.05, ctx["surface"] + 0.1), a)
         return
-    print("  (no model yet for", kind + ")")
+    if kind == "olive":
+        a = (-2.6, 0.4, level - 1.3) if not icy else (-1.5, -1.6, rim_z - 0.6)
+        b = (rim_r + 1.3, -1.0, rim_z + 1.0)
+        pick(a, b)
+        for t in (0.3, 0.52):
+            olive(np.array(a) * (1 - t) + np.array(b) * t, np.array(b) - np.array(a))
+        return
+    if kind == "pineapple":
+        pineapple(rim_point(rim_r, rim_z, -34, 0.1))
+        return
+    if kind == "celery":
+        celery((-rim_r * 0.45, -rim_r * 0.2, 2.0), rim_z + 5.2)
+        return
+    if kind == "berries":
+        if sprite["berry"] == "raspberry":
+            at = (-1.9, 0.5, level - 0.5), (rim_r + 1.1, -0.9, rim_z + 0.9)
+            pick(*at)
+            for t in (0.34, 0.56):
+                berry("raspberry", tuple(np.array(at[0]) * (1 - t) + np.array(at[1]) * t), rng)
+        else:
+            at = (-rim_r * 0.3, -rim_r * 0.42, max(level + 0.8, rim_z + 0.7))
+            clear_ice(ctx, at, 1.7)
+            berry("blackberry", at, rng)
+        return
+    if kind == "dust":
+        dust(ctx["surface"], radius_at_level(ctx) * 0.62, rng)
+        return
+    if kind == "bitters-drops":
+        ink, _ = principled("bitters", srgb("#7a1a0c"), Roughness=0.25)
+        for i in range(3):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.36, location=(-1.25 + 1.25 * i, -0.5 + 0.25 * (i % 2), ctx["surface"] + 0.0))
+            bpy.context.object.scale = (1, 1, 0.12)
+            bpy.ops.object.shade_smooth()
+            bpy.context.object.data.materials.append(ink.mat)
+        return
+    if kind == "chili":
+        chili(rim_point(rim_r, rim_z, -36, 0.0))
+        return
+    if kind == "ginger":
+        a, b = (-0.4, -1.9, rim_z - 0.5), (rim_r + 1.4, -1.8, rim_z + 1.3)
+        pick(a, b)
+        for t in (0.3, 0.55):
+            candied_ginger(tuple(np.array(a) * (1 - t) + np.array(b) * t), rng)
+        return
+    if kind == "shell":
+        at = (rim_r * 0.4, -rim_r * 0.35, rim_z + 0.35)
+        clear_ice(ctx, at, 1.4)
+        lime_shell(at)
+        return
+    raise SystemExit(f"No model for garnish: {kind}")
 
 
 # ---------------------------------------------------------------- the set
@@ -1061,15 +1351,15 @@ def studio(width, samples):
     n, wood = principled("walnut", (0.05, 0.02, 0.01, 1), Roughness=0.28)
     coord = n.add("ShaderNodeTexCoord")
     stretch = n.add("ShaderNodeMapping")
-    stretch.inputs["Scale"].default_value = (0.05, 0.6, 0.6)
+    stretch.inputs["Scale"].default_value = (0.05, 0.95, 0.95)
     n.link(coord.outputs["Object"], stretch.inputs[0])
-    grain = n.add("ShaderNodeTexNoise", Scale=1.6, Detail=9.0, Roughness=0.62, Distortion=0.7)
+    grain = n.add("ShaderNodeTexNoise", Scale=1.9, Detail=11.0, Roughness=0.66, Distortion=1.1)
     n.link(stretch.outputs[0], grain.inputs["Vector"])
     ramp = n.add("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.32
     ramp.color_ramp.elements[0].color = (0.012, 0.005, 0.003, 1)
     ramp.color_ramp.elements[1].position = 0.72
-    ramp.color_ramp.elements[1].color = (0.07, 0.024, 0.01, 1)
+    ramp.color_ramp.elements[1].color = (0.13, 0.046, 0.018, 1)
     n.link(grain.outputs[0], ramp.inputs[0])
     n.link(ramp.outputs[0], wood.inputs["Base Color"])
     bump = n.add("ShaderNodeBump", Strength=0.08, Distance=0.05)
@@ -1186,7 +1476,7 @@ def frame_camera(scene, height):
     data.sensor_width = 36
     cam = bpy.data.objects.new("camera", data)
     scene.collection.objects.link(cam)
-    reach = max(height, 11.0)
+    reach = max(height, 12.0)
     distance = reach * 4.0 + 5
     target = Vector((0, 0, height * 0.49))
     pitch = math.radians(16)
@@ -1208,6 +1498,9 @@ def render(drink, out_dir, width, samples):
     art = drink["art"]
     kind = art["glass"]
     outer, inner, fill = vessels()[kind]
+    # Small drinks without ice sit low in a big glass.
+    if art["ice"] == "none":
+        fill = {"rocks": 5.6, "wine": 11.6}.get(kind, fill)
     metal = {"copper-mug": "copper", "julep-cup": "silver"}.get(kind)
     shell = metal_material(metal) if metal else glass_material()
     profile = smooth_profile(close_rim(outer, inner))
@@ -1243,7 +1536,21 @@ def render(drink, out_dir, width, samples):
         top = rim_z + (1.4 if art["ice"] == "crushed" else 0.4)
         blocks = drop_ice(art["ice"], inside, level, rng, ice_material(art["ice"] == "crushed"), top)
 
-    if art.get("muddled"):
+    if art.get("bubbles") and not metal:
+        bubbles(inside, level, rng)
+
+    if art.get("muddled") == "lime":
+        for i in range(6):
+            a = TAU * i / 6 + 0.4
+            piece = citrus_wedge("lime")
+            piece.scale = (0.72, 0.72, 0.72)
+            z = min(p[1] for p in inside) + 1.4 + (i % 3) * 1.7
+            r = radius_at(inside, z) - 1.75
+            piece.location = (math.cos(a) * r, math.sin(a) * r, z)
+            piece.rotation_euler = Euler((rng.uniform(0, 3), rng.uniform(0, 3), a))
+            clear_ice({"blocks": blocks}, piece.location, 1.0)
+
+    if art.get("muddled") == "mint":
         leaves = leaf_material(art["muddled"])
         for i in range(11):
             a = TAU * i / 11 + rng.uniform(-0.2, 0.2)
@@ -1253,11 +1560,13 @@ def render(drink, out_dir, width, samples):
             one.location = (math.cos(a) * r, math.sin(a) * r, z)
             one.rotation_euler = Euler((math.radians(90) + rng.uniform(-0.3, 0.3), rng.uniform(-1.2, 1.2), a + math.pi / 2))
 
-    ctx = {"glass": kind, "rim_r": rim_r, "rim_z": rim_z, "level": level, "surface": fill + 0.09 if foam else level, "icy": icy, "blocks": blocks}
+    ctx = {"glass": kind, "rim_r": rim_r, "rim_z": rim_z, "level": level, "surface": fill + 0.09 if foam else level, "icy": icy, "blocks": blocks, "inside": inside, "level_r": radius_at(inside, fill)}
     for sprite in art["garnishes"]:
         add_garnish(sprite, ctx, rng)
 
-    frame_camera(scene, rim_z + (2.2 if art["garnishes"] else 0.4))
+    # Room above the glass for the tallest thing on it.
+    above = {"celery": 7.0, "pineapple": 6.0, "herb": 3.6 if icy else 2.2, "wheel": 3.2, "half-slice": 3.0}
+    frame_camera(scene, rim_z + max([0.4, *(above.get(s["kind"], 2.2) for s in art["garnishes"])]))
     scene.render.filepath = os.path.join(out_dir, f"{drink['id']}.png")
     bpy.ops.render.render(write_still=True)
 
@@ -1270,6 +1579,9 @@ def main():
     os.makedirs(args[1], exist_ok=True)
     for drink in drinks:
         if only and drink["id"] not in only:
+            continue
+        # Finished drinks are kept, so an interrupted run picks up where it stopped.
+        if not only and os.path.exists(os.path.join(args[1], f"{drink['id']}.png")):
             continue
         render(drink, args[1], int(flags.get("width", 1440)), int(flags.get("samples", 160)))
         print("rendered", drink["id"], flush=True)

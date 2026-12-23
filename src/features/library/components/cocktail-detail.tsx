@@ -2,13 +2,14 @@ import { ArrowLeft, Bookmark, Check, Plus, Share as ShareIcon } from "lucide-rea
 import { Link } from "react-router";
 
 import type { Cocktail } from "~/content";
-import { drinkPhotoSrc, getDrinkPhoto } from "~/content/photos";
+import { getDrinkPhoto } from "~/content/photos";
+import { drinkPicture } from "~/content/pictures";
 import { familyLabels, familyTones, ibaLabels, methodLabels } from "~/content/taxonomy";
 import {
+  BackLink,
   Button,
   Disclosure,
   Display,
-  DrinkIllustration,
   ICON_STROKE,
   IconButton,
   MethodSteps,
@@ -22,7 +23,6 @@ import { useHydrated } from "~/lib/use-hydrated";
 
 import { useFavorites } from "../hooks/use-favorites";
 import { useUnits } from "../hooks/use-units";
-import { drinkArt } from "../services/drink-art";
 import { inUnits } from "../services/units";
 import { buildShareText } from "../services/share-text";
 import { drinkAlt } from "./drink-image";
@@ -98,45 +98,30 @@ function ReviewButton({ cocktail }: { cocktail: Cocktail }) {
 
 /** The drink, edge to edge, with the way back and the save button floating over it. */
 function RecipePicture({ cocktail }: { cocktail: Cocktail }) {
-  const photo = getDrinkPhoto(cocktail.id);
   return (
     <div
       className="relative isolate -mx-2 h-[46svh] min-h-36 overflow-hidden sm:mx-0 sm:rounded-xl"
-      style={{ backgroundColor: toneVar(familyTones[cocktail.family]) }}
+      style={{
+        backgroundColor: toneVar(familyTones[cocktail.family]),
+        viewTransitionName: "drink-picture",
+      }}
     >
-      {photo ? (
-        <img
-          src={drinkPhotoSrc(cocktail.id)}
-          alt={drinkAlt(cocktail)}
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 -z-10 size-full animate-settle object-cover"
-        />
-      ) : (
-        <div
-          className="absolute inset-0 -z-10 flex items-center justify-center pt-[env(safe-area-inset-top)]"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 50% 42%, rgb(255 255 255 / 0.18), transparent 62%)",
-          }}
-        >
-          <DrinkIllustration
-            art={drinkArt(cocktail)}
-            label={drinkAlt(cocktail)}
-            className="h-[74%] text-on-image"
-          />
-        </div>
-      )}
+      <img
+        src={drinkPicture(cocktail.id)}
+        alt={drinkAlt(cocktail)}
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 -z-10 size-full drift object-cover"
+      />
       <div className="flex items-center justify-between px-2 pt-[calc(env(safe-area-inset-top)+8px)] sm:p-2">
-        <Link
+        <BackLink
           to="/library"
-          data-nav="back"
-          viewTransition
+          motion="close"
           aria-label="Back to the Library"
           className="inline-flex size-5.5 press items-center justify-center rounded-full bg-canvas/85 text-ink backdrop-blur-xl"
         >
           <ArrowLeft aria-hidden size={20} strokeWidth={ICON_STROKE} />
-        </Link>
+        </BackLink>
         <div className="flex gap-1">
           <ShareButton cocktail={cocktail} />
           <SaveButton cocktail={cocktail} />
@@ -229,7 +214,7 @@ export function CocktailDetail({ cocktail: spec }: { cocktail: Cocktail }) {
                   </Link>
                 </p>
               ) : (
-                <p>Illustration drawn from the recipe.</p>
+                <p>Illustration made from this recipe.</p>
               )}
             </div>
           </Disclosure>

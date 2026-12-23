@@ -1,12 +1,10 @@
-import { Plus, Wine } from "lucide-react";
+import { Wine } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { getIngredient, isBottle, listBottles, listCocktails, type Ingredient } from "~/content";
 import { ingredientCategoryLabels } from "~/content/taxonomy";
 import {
-  Badge,
   Button,
-  Card,
   Checkbox,
   Dialog,
   EmptyState,
@@ -47,32 +45,26 @@ function NextBottles({
   if (nextBottles.length === 0) {
     return (
       <Text tone="muted">
-        No single bottle unlocks a new spec right now. Add a base spirit to get started.
+        No single bottle opens up a new drink right now. Add a base spirit to get started.
       </Text>
     );
   }
   return (
-    <ul className="grid gap-1.5 sm:grid-cols-3">
+    <ul aria-label="Next bottles" className="flex flex-col divide-y divide-line">
       {nextBottles.map((next) => {
         const bottle = getIngredient(next.ingredientId);
         return (
-          <li key={next.ingredientId}>
-            <Card padding="sm" className="flex h-full flex-col gap-1">
-              <div className="flex items-start justify-between gap-1">
-                <span className="font-medium text-ink">{bottle.name}</span>
-                <Badge tone="success">+{next.unlocks.length}</Badge>
-              </div>
-              <Text size="sm" tone="muted" className="flex-1">
+          <li key={next.ingredientId} className="flex items-center gap-2 py-2">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-lg font-medium text-ink">{bottle.name}</span>
+              <span className="text-base text-ink-muted">
+                {count(next.unlocks.length, "more drink", "more drinks")}:{" "}
                 {next.unlocks.map((c) => c.name).join(", ")}
-              </Text>
-              <Button
-                variant="secondary"
-                onClick={() => onAdd(next.ingredientId)}
-                leadingIcon={<Plus aria-hidden size={18} strokeWidth={ICON_STROKE} />}
-              >
-                Add <span className="sr-only">{bottle.name}</span>
-              </Button>
-            </Card>
+              </span>
+            </div>
+            <Button variant="secondary" onClick={() => onAdd(next.ingredientId)}>
+              Add <span className="sr-only">{bottle.name}</span>
+            </Button>
           </li>
         );
       })}
@@ -136,7 +128,7 @@ export function MyBarView() {
                   description="Tick the bottles you have under Bottles. Citrus, syrups, mixers and garnishes are assumed on hand, as they are on any working bar."
                 />
               ) : (
-                <CocktailList label="Specs you can make" cocktails={canMake} />
+                <CocktailList label="Drinks you can make" cocktails={canMake} />
               ),
           },
           {
@@ -150,9 +142,9 @@ export function MyBarView() {
             content: (
               <div className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-2">
-                  <Text size="sm" tone="subtle" aria-live="polite">
+                  <Text tone="muted" aria-live="polite">
                     {count(stockedCount, "bottle", "bottles")} stocked ·{" "}
-                    {count(canMake.length, "spec", "specs")}
+                    {count(canMake.length, "drink", "drinks")}
                   </Text>
                   {stockedCount > 0 && (
                     <Button variant="ghost" onClick={() => setConfirmClear(true)}>
@@ -163,7 +155,7 @@ export function MyBarView() {
                 <div className="grid gap-x-4 sm:grid-cols-2">
                   {bottleGroups.map(([category, bottles]) => (
                     <fieldset key={category} className="flex flex-col border-b border-line py-1.5">
-                      <legend className="pt-1.5 eyebrow text-ink-subtle">
+                      <legend className="pt-1.5 text-lg font-semibold text-ink">
                         {ingredientCategoryLabels[category]}
                       </legend>
                       {bottles.map((bottle) => (
@@ -206,7 +198,7 @@ export function MyBarView() {
         }
       >
         <Text size="sm" tone="muted">
-          Saved specs are not affected.
+          Your saved drinks stay.
         </Text>
       </Dialog>
     </>

@@ -11,15 +11,15 @@ import { toneVar, type Tone } from "../components/tone";
 export function Stage({
   image,
   tone,
-  illustration,
+  height = "tall",
   top,
   children,
   className,
 }: {
   image?: string | undefined;
   tone: Tone;
-  /** Shown on the tone when there's no photo. */
-  illustration?: ReactNode;
+  /** "short" leaves room for what follows, e.g. a course's lessons. */
+  height?: "tall" | "short";
   /** Laid over the top edge: the name of the app, a button. */
   top?: ReactNode;
   children?: ReactNode;
@@ -28,12 +28,13 @@ export function Stage({
   return (
     <div
       className={cn(
-        "relative isolate -mx-2 flex min-h-[58svh] flex-col justify-between overflow-hidden sm:mx-0 sm:min-h-[60svh] sm:rounded-xl",
+        "relative isolate -mx-2 flex flex-col justify-between overflow-hidden sm:mx-0 sm:rounded-xl",
+        height === "tall" ? "min-h-[58svh] sm:min-h-[60svh]" : "min-h-[48svh]",
         className,
       )}
       style={{ backgroundColor: toneVar(tone) }}
     >
-      {image !== undefined ? (
+      {image !== undefined && (
         <img
           src={image}
           alt=""
@@ -41,15 +42,6 @@ export function Stage({
           decoding="async"
           className="absolute inset-0 -z-20 size-full animate-settle object-cover"
         />
-      ) : (
-        illustration !== undefined && (
-          <div
-            aria-hidden
-            className="absolute inset-x-0 top-[12%] -z-20 flex h-[46%] justify-center text-on-image"
-          >
-            {illustration}
-          </div>
-        )
       )}
       {/* Two soft shades: one keeps the status bar readable, one carries the message. */}
       <div

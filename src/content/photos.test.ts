@@ -20,22 +20,16 @@ describe("photos", () => {
   });
 
   it("every entry has its files, and every file has an entry", () => {
-    for (const photo of drinkPhotos) {
-      for (const file of [`${photo.id}.webp`, `${photo.id}-thumb.webp`]) {
-        expect(existsSync(join(publicDir, "images/drinks", file)), file).toBe(true);
-      }
-    }
+    // The owner's own photos, once there are any.
+    const photoDir = join(publicDir, "images/drink-photos");
+    const photoFiles = existsSync(photoDir) ? readdirSync(photoDir) : [];
+    expect(photoFiles.sort()).toEqual(
+      drinkPhotos.flatMap(({ id }) => [`${id}.webp`, `${id}-small.webp`]).sort(),
+    );
     for (const photo of scenePhotos) {
       for (const file of [`${photo.id}.webp`, `${photo.id}-small.webp`]) {
         expect(existsSync(join(publicDir, "images/scenes", file)), file).toBe(true);
       }
-    }
-    const drinkIds = new Set(drinkPhotos.map((p) => p.id));
-    for (const file of readdirSync(join(publicDir, "images/drinks"))) {
-      expect(
-        drinkIds.has(file.replace(/(-thumb)?\.webp$/, "")),
-        `${file} has no credit entry`,
-      ).toBe(true);
     }
     const sceneIds = new Set(scenePhotos.map((p) => p.id));
     for (const file of readdirSync(join(publicDir, "images/scenes"))) {

@@ -12,7 +12,7 @@ import { useState, type ReactNode } from "react";
 
 import { getCocktail } from "~/content";
 import { listTools } from "~/content/curriculum";
-import { drinkArt } from "~/features/library/services/drink-art";
+import { DrinkGrid } from "~/features/library/components/drink-grid";
 import { glassLabels } from "~/content/taxonomy";
 import {
   Badge,
@@ -20,10 +20,7 @@ import {
   Callout,
   Card,
   Checkbox,
-  CoverImage,
-  DrinkIllustration,
   ChipGroup,
-  ChoiceQuestion,
   Dialog,
   EmptyState,
   ErrorState,
@@ -480,13 +477,6 @@ function LessonComponents() {
           </div>
           <div className="flex flex-col gap-3">
             <TicketCard label="Ticket 2 of 5" meta="0:42" title="Negroni (example)" />
-            <ChoiceQuestion
-              number="Question 1 of 1"
-              prompt="Which strainer goes with a mixing glass? (example)"
-              options={["Hawthorne strainer", "Julep strainer", "No strainer"]}
-              answer={1}
-              explanation="The julep strainer is shaped to sit inside a mixing glass."
-            />
           </div>
         </div>
       </div>
@@ -523,7 +513,7 @@ function ImageryComponents() {
   return (
     <Specimen
       title="Imagery"
-      note="Family tones give each drink family its color. Drinks without a photo are drawn from their spec, so the glass, color, ice and garnish are always right."
+      note="Family tones give each drink family its color. Every drink is rendered from its own recipe, so the glass, color, ice and garnish are always right."
     >
       <div className="flex flex-col gap-3">
         <ul className="grid grid-cols-4 gap-1 sm:grid-cols-6">
@@ -537,35 +527,7 @@ function ImageryComponents() {
             </li>
           ))}
         </ul>
-        <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-          {specimens.map((cocktail) => (
-            <li key={cocktail.id} className="flex flex-col items-center gap-0.5">
-              <DrinkIllustration art={drinkArt(cocktail)} className="h-15 text-ink" />
-              <span className="text-caption text-ink-muted">{cocktail.name}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="grid gap-1.5 sm:grid-cols-2">
-          <CoverImage
-            src="/images/scenes/garnishes-small.webp"
-            tone="emerald"
-            shade
-            className="flex flex-col justify-end"
-          >
-            <p className="p-2 font-display-optical text-heading-lg text-on-image">
-              Cover with shade
-            </p>
-          </CoverImage>
-          <CoverImage
-            tone="teal"
-            fallback={(() => {
-              const zombie = getCocktail("zombie");
-              return zombie ? (
-                <DrinkIllustration art={drinkArt(zombie)} className="h-[86%] text-on-image" />
-              ) : null;
-            })()}
-          />
-        </div>
+        <DrinkGrid label="Drinks" cocktails={specimens} />
       </div>
     </Specimen>
   );

@@ -53,7 +53,9 @@
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
+      /* Moving animations are swapped for fades in tokens.css. */
+      animation-duration: 180ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
@@ -186,6 +188,48 @@
 @keyframes tab-bar-in {
   from {
     transform: translate3d(0, 100%, 0);
+  }
+}
+
+/*
+ * Opening a drink: its picture glides from the list to the top of the recipe,
+ * and back again, while the screens fade around it.
+ */
+:root[data-nav="open"]::view-transition-old(root),
+:root[data-nav="close"]::view-transition-old(root) {
+  animation: vt-fade-out 160ms var(--ease-out) both;
+}
+:root[data-nav="open"]::view-transition-new(root),
+:root[data-nav="close"]::view-transition-new(root) {
+  animation: vt-fade-in 320ms var(--ease-out) both;
+}
+::view-transition-group(drink-picture) {
+  overflow: clip;
+  border-radius: 14px;
+  z-index: 5;
+}
+::view-transition-old(drink-picture),
+::view-transition-new(drink-picture) {
+  /* Both crops fill the moving frame, so the drink never squashes. */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 240ms;
+}
+
+/* The recipe's picture drifts a little slower than the page, where supported. */
+@utility drift {
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: drift linear both;
+      animation-timeline: scroll();
+      animation-range: 0 60vh;
+    }
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate3d(0, 9%, 0) scale(1.04);
   }
 }
 

@@ -1,15 +1,11 @@
 import type { Cocktail } from "~/content";
-import { baseSpiritLabels, glassLabels, methodLabels } from "~/content/taxonomy";
+import { baseSpiritLabels, methodLabels } from "~/content/taxonomy";
 import { SpecCard } from "~/design-system";
 
 import { DrinkThumb } from "./drink-image";
 
 export function cocktailMeta(cocktail: Cocktail): string {
-  return [
-    baseSpiritLabels[cocktail.base],
-    methodLabels[cocktail.method],
-    glassLabels[cocktail.glass],
-  ].join(" · ");
+  return `${baseSpiritLabels[cocktail.base]}, ${methodLabels[cocktail.method].toLowerCase()}`;
 }
 
 export function CocktailRow({ cocktail }: { cocktail: Cocktail }) {

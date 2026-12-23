@@ -1,140 +1,123 @@
-import {
-  ArrowRight,
-  Award,
-  Calculator,
-  Droplets,
-  Layers,
-  Timer,
-  Trophy,
-  type LucideIcon,
-} from "lucide-react";
+import { Calculator, Droplets, Timer, Wine, type LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 
 import { listCourses } from "~/content/curriculum";
-import { Button, Card, Eyebrow, Heading, ICON_STROKE, Skeleton, Text } from "~/design-system";
+import { Button, Disclosure, Heading, ICON_STROKE, Row, RowList, Skeleton } from "~/design-system";
 import { useExamStatuses } from "~/features/learn/hooks/use-exams";
 import { useProgress } from "~/features/learn/hooks/use-progress";
 import { passedExamIds } from "~/features/learn/services/exam-status";
 import { courseProgress } from "~/features/learn/services/progress";
-import type { PracticeKind } from "~/lib/db/records";
 
 import { useCapstoneStatus } from "../hooks/use-capstone";
 import { useReviewSummary } from "../hooks/use-review";
-import { useRuns, type RunStats } from "../hooks/use-runs";
-import { formatDuration } from "../services/speed-round";
+import { useRuns } from "../hooks/use-runs";
 
-function ReviewCard() {
+/** The day's review, first and largest: how many cards, and one button. */
+function ReviewLead() {
   const summary = useReviewSummary();
-  if (summary.status === "loading") return <Skeleton className="h-22" />;
+  if (summary.status === "loading") return <Skeleton className="h-26" />;
   if (summary.status === "error") return null;
   const { dueCount, newCount, drinks, reviewedToday } = summary.data;
   const waiting = dueCount + newCount;
 
   return (
-    <Card
-      as="section"
+    <section
       aria-labelledby="review-heading"
-      className="flex flex-col gap-2 border-accent"
+      className="flex flex-col gap-2.5 rounded-xl bg-surface p-3"
     >
-      <div className="flex items-start gap-2">
-        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-base border border-line bg-raised text-accent-text">
-          <Layers aria-hidden size={24} strokeWidth={ICON_STROKE} />
-        </span>
-        <div className="flex flex-col gap-0.5">
-          <Eyebrow tone="accent">Daily Review</Eyebrow>
-          <Heading as="h2" size="md" id="review-heading">
+      <div className="flex flex-col gap-0.5">
+        <Heading as="h2" size="lg" id="review-heading">
+          Daily Review
+        </Heading>
+        {waiting > 0 ? (
+          <p className="flex items-baseline gap-1 text-lg text-ink-muted">
+            <span className="font-display-optical text-display-xl text-ink tabular">{waiting}</span>
+            {waiting === 1 ? "card to review" : "cards to review"}
+          </p>
+        ) : (
+          <p className="text-lg text-ink-muted">
             {drinks === 0
-              ? "Learn a drink to start reviewing"
-              : waiting === 0
-                ? "You're up to date"
-                : `${String(waiting)} ${waiting === 1 ? "card" : "cards"} to review`}
-          </Heading>
-          <Text size="sm" tone="muted">
-            {drinks === 0
-              ? "Every drink lesson you finish adds its spec, its glass and garnish, and its method as flashcards, timed to come back just before you'd forget them."
-              : `${String(drinks)} ${drinks === 1 ? "drink" : "drinks"} in review${reviewedToday > 0 ? ` · ${String(reviewedToday)} reviewed today` : ""}${newCount > 0 ? ` · ${String(newCount)} new` : ""}.`}
-          </Text>
-        </div>
+              ? "Finish a drink lesson and its recipe comes back here, just before you'd forget it."
+              : reviewedToday > 0
+                ? `All done for today. ${String(reviewedToday)} reviewed.`
+                : "Nothing due today."}
+          </p>
+        )}
       </div>
-      {drinks === 0 ? (
-        <Button asChild variant="secondary" className="self-start">
-          <Link to="/learn/sours">Start the Sours course</Link>
+      {waiting > 0 ? (
+        <Button size="xl" asChild>
+          <Link to="/practice/review" viewTransition>
+            Start review
+          </Link>
         </Button>
       ) : (
-        waiting > 0 && (
-          <Button asChild className="self-start">
-            <Link to="/practice/review">
-              Start review
-              <ArrowRight aria-hidden size={18} strokeWidth={ICON_STROKE} />
+        drinks === 0 && (
+          <Button size="xl" variant="secondary" asChild>
+            <Link to="/learn/sours" viewTransition>
+              Start with Sours
             </Link>
           </Button>
         )
       )}
-    </Card>
+    </section>
   );
 }
 
-function ToolCard({
-  to,
-  icon: Icon,
-  title,
-  body,
-  kind,
-  describe,
-}: {
-  to: string;
-  icon: LucideIcon;
-  title: string;
-  body: string;
-  kind: PracticeKind;
-  describe: (stats: RunStats) => string | undefined;
-}) {
-  const stats = useRuns(kind);
-  const detail =
-    stats.status === "ready" && stats.data.count > 0 ? describe(stats.data) : undefined;
+function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <Card as="li" interactive className="flex h-full flex-col gap-1.5">
-      <Icon aria-hidden size={24} strokeWidth={ICON_STROKE} className="text-accent-text" />
-      <Heading as="h3" size="md">
-        <Link to={to} className="after:absolute after:inset-0">
-          {title}
-        </Link>
-      </Heading>
-      <Text size="sm" tone="muted" className="flex-1">
-        {body}
-      </Text>
-      {detail !== undefined && (
-        <Text size="sm" className="flex items-center gap-0.5 text-ink">
-          <Trophy aria-hidden size={16} strokeWidth={ICON_STROKE} className="text-brass" />
-          {detail}
-        </Text>
-      )}
-    </Card>
+    <span className="inline-flex size-5.5 shrink-0 items-center justify-center rounded-lg bg-accent-subtle text-accent-text">
+      <Icon aria-hidden size={22} strokeWidth={ICON_STROKE} />
+    </span>
   );
 }
 
-function SimCard() {
-  const status = useCapstoneStatus();
-  const best = status.status === "ready" ? status.data.best : undefined;
+function Drills() {
+  const speed = useRuns("speed-round");
+  const pour = useRuns("pour-timing");
+  const math = useRuns("bar-math");
+  const sim = useCapstoneStatus();
+  const best = (stats: typeof speed) => {
+    const run = stats.status === "ready" ? stats.data.best : undefined;
+    return run && `Best ${String(run.score)} of ${String(run.total)}`;
+  };
+  const simBest = sim.status === "ready" ? sim.data.best : undefined;
+
   return (
-    <Card as="li" interactive className="flex h-full flex-col gap-1.5">
-      <Award aria-hidden size={24} strokeWidth={ICON_STROKE} className="text-accent-text" />
-      <Heading as="h3" size="md">
-        <Link to="/capstone" className="after:absolute after:inset-0">
-          Service Sim
-        </Link>
+    <section aria-labelledby="drills-heading" className="flex flex-col gap-0.5">
+      <Heading as="h2" size="lg" id="drills-heading">
+        Drills
       </Heading>
-      <Text size="sm" tone="muted" className="flex-1">
-        The capstone: a full shift of tickets with guest situations between them. Pass it to earn
-        your certificate.
-      </Text>
-      {best && (
-        <Text size="sm" className="flex items-center gap-0.5 text-ink">
-          <Trophy aria-hidden size={16} strokeWidth={ICON_STROKE} className="text-brass" />
-          Best {Math.round((best.score / best.total) * 100)}% in {formatDuration(best.durationMs)}
-        </Text>
-      )}
-    </Card>
+      <RowList labelledBy="drills-heading">
+        <Row
+          to="/practice/speed-round"
+          leading={<RowIcon icon={Timer} />}
+          title="Speed Round"
+          detail={best(speed) ?? "Five drinks from memory"}
+        />
+        <Row
+          to="/capstone"
+          leading={<RowIcon icon={Wine} />}
+          title="Service Sim"
+          detail={
+            simBest
+              ? `Best ${String(Math.round((simBest.score / simBest.total) * 100))}%`
+              : "A full shift, with guests"
+          }
+        />
+        <Row
+          to="/practice/pour"
+          leading={<RowIcon icon={Droplets} />}
+          title="Pour Trainer"
+          detail={best(pour) ?? "Find a steady count"}
+        />
+        <Row
+          to="/practice/math"
+          leading={<RowIcon icon={Calculator} />}
+          title="Bar Math"
+          detail={best(math) ?? "Pour cost, pricing and batches"}
+        />
+      </RowList>
+    </section>
   );
 }
 
@@ -168,68 +151,26 @@ function ProgressSummary() {
     },
   ];
   return (
-    <section aria-labelledby="progress-heading" className="flex flex-col gap-1.5">
-      <Heading as="h2" size="lg" id="progress-heading">
-        Your progress
-      </Heading>
-      <dl className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-        {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="flex flex-col gap-0.5 rounded-base border border-line p-1.5"
-          >
-            <dt className="text-caption text-ink-subtle">{stat.label}</dt>
-            <dd className="text-heading-md font-semibold text-ink tabular">{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <div className="border-t border-line">
+      <Disclosure title="Your progress">
+        <dl className="flex flex-col gap-1">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex justify-between gap-2">
+              <dt>{stat.label}</dt>
+              <dd className="font-medium text-ink tabular">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Disclosure>
+    </div>
   );
 }
 
 export function PracticeHome() {
   return (
     <div className="flex flex-col gap-4">
-      <ReviewCard />
-      <section aria-labelledby="drills-heading" className="flex flex-col gap-1.5">
-        <Heading as="h2" size="lg" id="drills-heading">
-          Drills
-        </Heading>
-        <ul aria-labelledby="drills-heading" className="grid gap-1.5 sm:grid-cols-2">
-          <ToolCard
-            to="/practice/speed-round"
-            icon={Timer}
-            title="Speed Round"
-            body="Five tickets against the clock. Build each drink from memory: ingredients, glass, ice, method, garnish."
-            kind="speed-round"
-            describe={(stats) =>
-              stats.best &&
-              `Best ${String(stats.best.score)}/${String(stats.best.total)} in ${formatDuration(stats.best.durationMs)}`
-            }
-          />
-          <ToolCard
-            to="/practice/pour"
-            icon={Droplets}
-            title="Pour Trainer"
-            body="Learn a steady free-pour count, then check it with water and a jigger at home."
-            kind="pour-timing"
-            describe={(stats) =>
-              stats.best && `Best round ${String(stats.best.score)}/${String(stats.best.total)}`
-            }
-          />
-          <ToolCard
-            to="/practice/math"
-            icon={Calculator}
-            title="Bar Math"
-            body="Pour cost, menu pricing, batching, dilution and par levels, with worked solutions."
-            kind="bar-math"
-            describe={(stats) =>
-              stats.best && `Best set ${String(stats.best.score)}/${String(stats.best.total)}`
-            }
-          />
-          <SimCard />
-        </ul>
-      </section>
+      <ReviewLead />
+      <Drills />
       <ProgressSummary />
     </div>
   );

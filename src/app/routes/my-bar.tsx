@@ -15,11 +15,7 @@ export const meta: Route.MetaFunction = () => [
 export default function MyBarRoute() {
   return (
     <>
-      <PageHeader
-        eyebrow="My Bar"
-        title="Your back bar"
-        lede="Tick what's on the shelf. You'll see every spec you can make tonight, and the one bottle that opens up the most."
-      />
+      <PageHeader title="My Bar" back={{ to: "/library", label: "Back to the Library" }} />
       <MyBarView />
     </>
   );

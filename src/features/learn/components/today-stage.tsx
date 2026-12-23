@@ -5,9 +5,8 @@ import { Link } from "react-router";
 import { appConfig } from "~/config/app.config";
 import { listCourses } from "~/content/curriculum";
 import { scenePhotoSrc } from "~/content/photos";
-import { Button, DrinkIllustration, ICON_STROKE, Stage } from "~/design-system";
+import { Button, ICON_STROKE, Stage } from "~/design-system";
 import { useCertificate } from "~/features/certificate/hooks/use-certificate";
-import { drinkArt } from "~/features/library/services/drink-art";
 import { useCapstoneStatus } from "~/features/practice/hooks/use-capstone";
 
 import { useExamStatuses } from "../hooks/use-exams";
@@ -81,17 +80,12 @@ export function TodayStage() {
   }
 
   const next = recommendNext(listCourses(), progress.data, passedExamIds(exams));
-  let picture: { image?: string | undefined; tone: Parameters<typeof Stage>[0]["tone"] };
-  let illustration: ReactNode;
+  let picture: { image: string; tone: Parameters<typeof Stage>[0]["tone"] };
   let message: ReactNode;
 
   if (next?.kind === "lesson") {
-    const art = lessonArt(next.course, next.lesson);
     const { done, total } = courseProgress(next.course, progress.data);
-    picture = art;
-    if (art.cocktail && art.image === undefined) {
-      illustration = <DrinkIllustration art={drinkArt(art.cocktail)} className="h-full" />;
-    }
+    picture = lessonArt(next.course, next.lesson);
     message = (
       <Message
         context={`${next.course.title}, lesson ${String(done + 1)} of ${String(total)}`}
@@ -101,8 +95,7 @@ export function TodayStage() {
       />
     );
   } else if (next?.kind === "exam") {
-    const art = courseArt(next.course);
-    picture = { tone: art.tone, image: art.photo?.src };
+    picture = courseArt(next.course);
     message = (
       <Message
         context="Every lesson finished"
@@ -131,7 +124,7 @@ export function TodayStage() {
   }
 
   return (
-    <Stage {...picture} illustration={illustration} top={<TopBar />}>
+    <Stage {...picture} top={<TopBar />}>
       {message}
     </Stage>
   );

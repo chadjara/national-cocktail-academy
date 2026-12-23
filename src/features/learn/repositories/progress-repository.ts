@@ -1,5 +1,10 @@
 import { getDatabase } from "~/lib/db/database";
-import { lessonProgressRecordSchema, type LessonProgressRecord } from "~/lib/db/records";
+import {
+  lessonPlaceRecordSchema,
+  lessonProgressRecordSchema,
+  type LessonPlaceRecord,
+  type LessonProgressRecord,
+} from "~/lib/db/records";
 
 export const progressRepository = {
   /** Finished lessons, most recent first. Invalid rows are skipped. */
@@ -24,6 +29,39 @@ export const progressRepository = {
   },
 
   async resetCourse(courseId: string): Promise<void> {
-    await getDatabase().lessonProgress.where("courseId").equals(courseId).delete();
+    const db = getDatabase();
+    await db.transaction("rw", db.lessonProgress, db.lessonPlaces, async () => {
+      await db.lessonProgress.where("courseId").equals(courseId).delete();
+      await db.lessonPlaces.where("courseId").equals(courseId).delete();
+    });
+  },
+
+  /** Where the student left a lesson partway, if they did. */
+  async place(courseId: string, lessonId: string): Promise<LessonPlaceRecord | undefined> {
+    const row = await getDatabase().lessonPlaces.get(`${courseId}/${lessonId}`);
+    const parsed = lessonPlaceRecordSchema.safeParse(row);
+    return parsed.success ? parsed.data : undefined;
+  },
+
+  async savePlace(
+    courseId: string,
+    lessonId: string,
+    stepKey: string,
+    solved: readonly string[],
+    at: Date = new Date(),
+  ): Promise<void> {
+    await getDatabase().lessonPlaces.put(
+      lessonPlaceRecordSchema.parse({
+        id: `${courseId}/${lessonId}`,
+        courseId,
+        stepKey,
+        solved,
+        updatedAt: at.toISOString(),
+      }),
+    );
+  },
+
+  async clearPlace(courseId: string, lessonId: string): Promise<void> {
+    await getDatabase().lessonPlaces.delete(`${courseId}/${lessonId}`);
   },
 };

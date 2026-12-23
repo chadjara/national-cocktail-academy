@@ -39,4 +39,21 @@ describe("progressRepository", () => {
     await progressRepository.resetCourse("bar-tools");
     expect((await progressRepository.list()).map((row) => row.id)).toEqual(["sours/daiquiri"]);
   });
+
+  it("keeps a lesson's place until it's finished or the course is reset", async () => {
+    await progressRepository.savePlace("sours", "daiquiri", "recipe", []);
+    await progressRepository.savePlace("sours", "daiquiri", "q2", ["q1"]);
+    expect(await progressRepository.place("sours", "daiquiri")).toMatchObject({
+      stepKey: "q2",
+      solved: ["q1"],
+    });
+    expect(await progressRepository.place("sours", "margarita")).toBeUndefined();
+
+    await progressRepository.clearPlace("sours", "daiquiri");
+    expect(await progressRepository.place("sours", "daiquiri")).toBeUndefined();
+
+    await progressRepository.savePlace("sours", "daiquiri", "q1", []);
+    await progressRepository.resetCourse("sours");
+    expect(await progressRepository.place("sours", "daiquiri")).toBeUndefined();
+  });
 });

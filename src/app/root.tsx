@@ -14,7 +14,7 @@ import {
 
 import { appConfig } from "~/config/app.config";
 import { AppShell, Button, ErrorState, ICON_STROKE, Stage, ToastProvider } from "~/design-system";
-import { startPageBootScript } from "~/features/app-shell/today-hero";
+import { startPageBootScript } from "~/features/app-shell/start-page";
 import { useAppLaunch, useNavDirection } from "~/features/app-shell/use-app-launch";
 import { themeBootScript } from "~/features/theme/theme";
 import { selectFeedback } from "~/lib/native";

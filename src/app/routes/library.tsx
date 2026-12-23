@@ -16,11 +16,7 @@ export const meta: Route.MetaFunction = () => [
 export default function LibraryRoute() {
   return (
     <>
-      <PageHeader
-        eyebrow="Library"
-        title="Specs"
-        lede="The IBA official list plus the modern classics a working bar is expected to know. Every spec cites its source."
-      />
+      <PageHeader title="Library" />
       <LibraryBrowser />
     </>
   );

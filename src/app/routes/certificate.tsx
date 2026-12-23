@@ -12,11 +12,7 @@ export const meta: Route.MetaFunction = () => [
 export default function CertificateRoute() {
   return (
     <>
-      <PageHeader
-        eyebrow="Certificate"
-        title="Certificate of Completion"
-        lede="Pass every course exam and the Service Sim to earn it. It's made on this device, with your name, the date and a certificate ID."
-      />
+      <PageHeader title="Certificate" back={{ to: "/learn", label: "Back to Learn" }} />
       <CertificateView />
     </>
   );

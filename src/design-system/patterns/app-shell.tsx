@@ -14,7 +14,7 @@ export type NavItem = {
 
 /**
  * How much of the frame a screen shows:
- * - "standard": the name bar on phones, plus the tabs.
+ * - "standard": a page that opens with its own large title, plus the tabs.
  * - "bleed": the tabs only, so a picture can run to the top of the phone.
  * - "focus": neither, for a lesson that holds the whole screen.
  */
@@ -67,10 +67,12 @@ export function AppShell({
         Skip to content
       </a>
 
+      {/* Keeps text from running under the clock as a page scrolls. */}
       {chrome === "standard" && (
-        <header className="sticky top-0 z-30 box-content flex h-7 items-center border-b border-line bg-canvas px-2 pt-[env(safe-area-inset-top)] lg:hidden">
-          <Wordmark name={academyName} />
-        </header>
+        <div
+          aria-hidden
+          className="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-canvas/88 backdrop-blur-xl lg:hidden"
+        />
       )}
 
       {!focus && (
@@ -120,7 +122,7 @@ export function AppShell({
         className={cn(
           "outline-none",
           !focus && "mx-auto w-full max-w-180 px-2 sm:px-4 lg:px-6 lg:pt-6 lg:pb-8",
-          chrome === "standard" && "pt-3",
+          chrome === "standard" && "pt-[calc(env(safe-area-inset-top)+20px)]",
           chrome === "bleed" && "sm:pt-3",
           !focus && (showNav ? "pb-[calc(96px+env(safe-area-inset-bottom))]" : "pb-6"),
         )}

@@ -1,13 +1,23 @@
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getIngredient } from "~/content";
-import { Button, ChipGroup, Heading, ICON_STROKE, cn } from "~/design-system";
-import { tapFeedback } from "~/lib/native";
+import {
+  AnswerMark,
+  Button,
+  ChipGroup,
+  ICON_STROKE,
+  IconButton,
+  StepFooter,
+  StepHeading,
+  cn,
+} from "~/design-system";
+import { selectFeedback } from "~/lib/native";
 
 import {
   CHOICE_FIELDS,
   formatDuration,
+  POINTS_PER_TICKET,
   type ChoiceField,
   type Ticket,
   type TicketAnswer,
@@ -21,6 +31,13 @@ export const fieldLabels: Record<ChoiceField, string> = {
   garnish: "Garnish",
 };
 
+const fieldQuestions: Record<ChoiceField, string> = {
+  glass: "Which glass?",
+  ice: "Which ice?",
+  method: "Which method?",
+  garnish: "Which garnish?",
+};
+
 export function Clock({ startedAt, banked }: { startedAt: number; banked: number }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -30,6 +47,7 @@ export function Clock({ startedAt, banked }: { startedAt: number; banked: number
   return <>{formatDuration(banked + now - startedAt)}</>;
 }
 
+/** One ticket, marked: what was right, and the fix for anything that wasn't. */
 export function TicketResult({
   ticket,
   answer,
@@ -58,38 +76,36 @@ export function TicketResult({
       right: score.fields[field],
       detail: score.fields[field]
         ? ticket.choices[field].answer
-        : `${ticket.choices[field].answer} (you chose ${answer[field]})`,
+        : `${ticket.choices[field].answer}, not ${answer[field]}`,
     })),
   ];
   return (
-    <ul aria-label={`${ticket.name} results`} className="flex flex-col divide-y divide-line">
-      {rows.map((row) => (
-        <li key={row.label} className="flex items-start gap-1.5 py-1">
-          {row.right ? (
-            <Check
-              aria-hidden
-              size={20}
-              strokeWidth={ICON_STROKE}
-              className="mt-0.5 shrink-0 text-success"
-            />
-          ) : (
-            <X
-              aria-hidden
-              size={20}
-              strokeWidth={ICON_STROKE}
-              className="mt-0.5 shrink-0 text-danger"
-            />
-          )}
-          <span className="flex flex-col">
-            <span className="text-sm font-semibold text-ink">
-              {row.label}
-              <span className="sr-only">{row.right ? ": right" : ": wrong"}</span>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <StepHeading>{ticket.name}</StepHeading>
+        <p className="text-lg text-ink-muted">
+          {score.points === POINTS_PER_TICKET
+            ? "Perfect build"
+            : `${String(score.points)} of ${String(POINTS_PER_TICKET)} points`}
+        </p>
+      </div>
+      <ul aria-label={`${ticket.name} results`} className="flex flex-col divide-y divide-line">
+        {rows.map((row) => (
+          <li key={row.label} className="flex items-start gap-2 py-1.5">
+            <span className="pt-0.5">
+              <AnswerMark kind={row.right ? "right" : "wrong"} size={22} />
             </span>
-            <span className="text-sm text-ink-muted">{row.detail}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+            <span className="flex flex-col">
+              <span className="text-base text-ink-muted">
+                {row.label}
+                <span className="sr-only">{row.right ? ": right" : ": wrong"}</span>
+              </span>
+              <span className="text-lg leading-snug text-ink">{row.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -108,15 +124,21 @@ export function TicketBuilder({
   onSubmit: (answer: TicketAnswer) => void;
 }) {
   const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState<"forward" | "back">();
   const [draft, setDraft] = useState<Draft>({ ingredients: [] });
   const field = CHOICE_FIELDS[step - 1];
 
+  function go(to: number) {
+    selectFeedback();
+    setDirection(to > step ? "forward" : "back");
+    setStep(to);
+  }
+
   function choose(choice: ChoiceField, value: string) {
-    tapFeedback();
     const next = { ...draft, [choice]: value };
     setDraft(next);
     if (step < CHOICE_FIELDS.length) {
-      setStep(step + 1);
+      go(step + 1);
       return;
     }
     onSubmit({
@@ -128,60 +150,71 @@ export function TicketBuilder({
     });
   }
 
-  if (step === 0) {
-    return (
-      <div className="flex flex-col gap-2">
-        <Heading as="h2" size="md" id="ingredients-step">
-          Step 1 of 5: tap every ingredient in the spec
-        </Heading>
-        <ChipGroup
-          label="Ingredients"
-          layout="wrap"
-          value={draft.ingredients}
-          onValueChange={(ingredients) => setDraft({ ...draft, ingredients })}
-          options={ticket.ingredients.options.map((option) => ({
-            value: option.id,
-            label: option.name,
-          }))}
-        />
-        <Button
-          className="self-start"
-          disabled={draft.ingredients.length === 0}
-          onClick={() => setStep(1)}
-        >
-          Next: glass
-          <ArrowRight aria-hidden size={18} strokeWidth={ICON_STROKE} />
-        </Button>
-      </div>
-    );
-  }
-  if (!field) return null;
   return (
-    <div className="flex flex-col gap-2">
-      <Heading as="h2" size="md" id="choice-step">
-        Step {step + 1} of 5: {fieldLabels[field].toLowerCase()}
-      </Heading>
-      <ul aria-labelledby="choice-step" className="flex flex-col gap-1">
-        {ticket.choices[field].options.map((option) => (
-          <li key={option}>
-            <button
-              type="button"
-              onClick={() => choose(field, option)}
-              className={cn(
-                "flex min-h-5.5 w-full items-center rounded-base border border-line-strong bg-raised px-1.5 py-1 text-left text-base text-ink",
-                "transition-colors duration-(--duration-fast) ease-(--ease-out) hover:border-accent hover:bg-accent-subtle",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-              )}
-            >
-              {option}
-            </button>
-          </li>
-        ))}
-      </ul>
-      <Button variant="ghost" className="self-start" onClick={() => setStep(step - 1)}>
-        <ArrowLeft aria-hidden size={18} strokeWidth={ICON_STROKE} />
-        Back
-      </Button>
+    <div className="flex flex-1 flex-col gap-3">
+      <div className="flex flex-col gap-0.5">
+        <StepHeading>{ticket.name}</StepHeading>
+        <p id="ticket-question" aria-live="polite" className="text-lg text-ink-muted">
+          {field ? fieldQuestions[field] : "Tap everything that goes in it."}
+        </p>
+      </div>
+      <div
+        key={step}
+        className={cn(
+          direction === "forward" && "animate-step-forward",
+          direction === "back" && "animate-step-back",
+        )}
+      >
+        {field ? (
+          <ul aria-labelledby="ticket-question" className="flex flex-col gap-1.5">
+            {ticket.choices[field].options.map((option) => (
+              <li key={option}>
+                <button
+                  type="button"
+                  onClick={() => choose(field, option)}
+                  className="flex min-h-8 w-full press-soft items-center rounded-lg border border-line bg-raised px-2.5 py-1.5 text-left text-lg leading-snug text-ink hover:border-line-strong active:border-accent active:bg-accent-subtle"
+                >
+                  {option}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ChipGroup
+            label="Ingredients"
+            layout="wrap"
+            size="lg"
+            value={draft.ingredients}
+            onValueChange={(ingredients) => {
+              selectFeedback();
+              setDraft({ ...draft, ingredients });
+            }}
+            options={ticket.ingredients.options.map((option) => ({
+              value: option.id,
+              label: option.name,
+            }))}
+          />
+        )}
+      </div>
+      <StepFooter>
+        {field ? (
+          <IconButton
+            label="Previous step"
+            onClick={() => go(step - 1)}
+            icon={<ArrowLeft aria-hidden size={22} strokeWidth={ICON_STROKE} />}
+            className="size-7 rounded-lg"
+          />
+        ) : (
+          <Button
+            size="xl"
+            fullWidth
+            disabled={draft.ingredients.length === 0}
+            onClick={() => go(1)}
+          >
+            That's all of them
+          </Button>
+        )}
+      </StepFooter>
     </div>
   );
 }

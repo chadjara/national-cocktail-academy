@@ -1,18 +1,6 @@
-import { Snowflake, Sparkles } from "lucide-react";
-
 import { getCocktail } from "~/content";
-import { glassLabels, iceLabels, methodLabels, techniqueLabels } from "~/content/taxonomy";
-import {
-  Badge,
-  Card,
-  Eyebrow,
-  GlassIcon,
-  Heading,
-  ICON_STROKE,
-  SpecFact,
-  SpecSheet,
-  StepList,
-} from "~/design-system";
+import { glassLabels, iceLabels, methodLabels } from "~/content/taxonomy";
+import { MethodSteps, SpecSheet, StepHeading } from "~/design-system";
 import { specRows } from "~/features/library/services/spec-rows";
 import { inUnits, type UnitSystem } from "~/features/library/services/units";
 import type { ReviewFacet } from "~/lib/db/records";
@@ -36,34 +24,24 @@ function Answer({
       return <SpecSheet caption={`${cocktail.name} spec`} rows={specRows(cocktail, units)} />;
     case "service":
       return (
-        <div className="grid gap-2 py-1 sm:grid-cols-3">
-          <SpecFact
-            label="Glass"
-            value={glassLabels[cocktail.glass]}
-            icon={<GlassIcon glass={cocktail.glass} size={20} />}
-          />
-          <SpecFact
-            label="Ice"
-            value={iceLabels[cocktail.ice]}
-            icon={<Snowflake aria-hidden size={20} strokeWidth={ICON_STROKE} />}
-          />
-          <SpecFact
-            label="Garnish"
-            value={cocktail.garnish ?? "None"}
-            icon={<Sparkles aria-hidden size={20} strokeWidth={ICON_STROKE} />}
-          />
-        </div>
+        <dl className="flex flex-col divide-y divide-line">
+          {[
+            { label: "Glass", value: glassLabels[cocktail.glass] },
+            { label: "Ice", value: iceLabels[cocktail.ice] },
+            { label: "Garnish", value: cocktail.garnish ?? "None" },
+          ].map((fact) => (
+            <div key={fact.label} className="flex justify-between gap-3 py-1.5 text-lg">
+              <dt className="text-ink-muted">{fact.label}</dt>
+              <dd className="text-right font-medium text-ink">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       );
     case "method":
       return (
-        <div className="flex flex-col gap-1.5 py-1">
-          <div className="flex flex-wrap gap-1">
-            <Badge tone="accent">{methodLabels[cocktail.method]}</Badge>
-            {cocktail.techniques.map((technique) => (
-              <Badge key={technique}>{techniqueLabels[technique]}</Badge>
-            ))}
-          </div>
-          <StepList title="Steps" items={inUnits(cocktail.steps, units)} />
+        <div className="flex flex-col gap-2">
+          <p className="text-lg font-medium text-ink">{methodLabels[cocktail.method]}</p>
+          <MethodSteps steps={inUnits(cocktail.steps, units)} />
         </div>
       );
   }
@@ -84,22 +62,17 @@ export function ReviewCard({
   const cocktail = getCocktail(cocktailId);
   if (!cocktail) return null;
   return (
-    <Card as="section" aria-labelledby="review-prompt" padding="lg" className="flex flex-col gap-2">
-      <Eyebrow tone="accent">{facetLabels[facet].label}</Eyebrow>
-      <Heading as="h2" size="lg" id="review-prompt">
-        {facetLabels[facet].prompt(cocktail.name)}
-      </Heading>
+    <div className="flex flex-col gap-3">
+      <StepHeading id="review-prompt">{facetLabels[facet].prompt(cocktail.name)}</StepHeading>
       <div aria-live="polite">
         {revealed ? (
-          <div className="border-t border-line pt-1.5">
+          <div className="animate-step-forward">
             <Answer cocktailId={cocktailId} facet={facet} units={units} />
           </div>
         ) : (
-          <p className="text-base text-ink-muted">
-            Say it, or write it down, before you reveal the answer.
-          </p>
+          <p className="text-lg text-ink-muted">Say it out loud, then check yourself.</p>
         )}
       </div>
-    </Card>
+    </div>
   );
 }

@@ -1,21 +1,17 @@
-import { ArrowLeft, ArrowRight, Timer, Trophy } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
 import {
-  Badge,
   Button,
-  Card,
-  Display,
-  Eyebrow,
-  Heading,
-  ICON_STROKE,
-  ProgressBar,
-  Text,
-  TicketCard,
+  CountUp,
+  ResultHeader,
+  Row,
+  RowList,
+  StepFooter,
+  StepScreen,
 } from "~/design-system";
 import { useLiveQuery } from "~/lib/db/use-live-query";
-import { tapFeedback } from "~/lib/native";
+import { selectFeedback, successFeedback, tapFeedback } from "~/lib/native";
 
 import { useRecordRun, useRuns } from "../hooks/use-runs";
 import { reviewRepository } from "../repositories/review-repository";
@@ -28,6 +24,7 @@ import {
   type TicketAnswer,
   type TicketScore,
 } from "../services/speed-round";
+import { DrillIntro } from "./drill-intro";
 import { Clock, TicketBuilder, TicketResult } from "./ticket-builder";
 
 type Phase =
@@ -35,6 +32,8 @@ type Phase =
   | { kind: "building"; startedAt: number }
   | { kind: "checked" }
   | { kind: "finished"; newBest: boolean };
+
+const close = { to: "/practice", label: "Back to Practice" };
 
 /**
  * Speed Round: five tickets, built from memory against the clock. Each ticket
@@ -74,8 +73,11 @@ export function SpeedRound() {
 
   function check(answer: TicketAnswer) {
     if (!ticket || phase.kind !== "building") return;
+    const score = scoreTicket(ticket, answer);
+    if (score.points === POINTS_PER_TICKET) successFeedback();
+    else selectFeedback();
     setBanked((ms) => ms + Date.now() - phase.startedAt);
-    setResults((list) => [...list, { answer, score: scoreTicket(ticket, answer) }]);
+    setResults((list) => [...list, { answer, score }]);
     setPhase({ kind: "checked" });
   }
 
@@ -90,145 +92,101 @@ export function SpeedRound() {
     setPhase({ kind: "finished", newBest: isBetterRun(run, best) });
   }
 
-  const back = (
-    <Button variant="ghost" asChild>
-      <Link to="/practice" className="-ml-1 self-start">
-        <ArrowLeft aria-hidden size={18} strokeWidth={ICON_STROKE} />
-        Practice
-      </Link>
-    </Button>
-  );
-
   if (phase.kind === "ready") {
     return (
-      <div className="flex flex-col gap-3">
-        {back}
-        <header className="flex max-w-80 flex-col gap-1">
-          <Eyebrow tone="accent">Speed Round</Eyebrow>
-          <Display size="lg">Five tickets. Build them from memory.</Display>
-          <Text size="lg" tone="muted">
-            For each drink, pick every ingredient in the spec, then the glass, ice, method and
-            garnish. You score up to {POINTS_PER_TICKET} points a ticket, and the clock runs while
-            you build.
-          </Text>
-        </header>
-        <Text tone="subtle" size="sm">
-          {learned.status === "ready" && learned.data.length >= 5
-            ? "Tickets come from the drinks you're learning."
-            : "Tickets come from the drinks taught in the courses. Once you've learned five, they'll come from yours."}
-        </Text>
-        {best && (
-          <Card padding="sm" className="flex items-center gap-1.5 self-start">
-            <Trophy aria-hidden size={20} strokeWidth={ICON_STROKE} className="text-brass" />
-            <Text size="sm">
-              Personal best: {best.score}/{best.total} in {formatDuration(best.durationMs)}
-            </Text>
-          </Card>
-        )}
-        <Button
-          size="lg"
-          className="self-start"
-          onClick={start}
-          disabled={learned.status === "loading"}
+      <StepScreen close={close} stepKey="intro">
+        <DrillIntro
+          title="Speed Round"
+          best={
+            best &&
+            `Your best is ${String(best.score)} of ${String(best.total)} in ${formatDuration(best.durationMs)}.`
+          }
         >
-          <Timer aria-hidden size={18} strokeWidth={ICON_STROKE} />
-          Start the round
-        </Button>
-      </div>
+          Five drinks, built from memory while the clock runs.
+        </DrillIntro>
+        <StepFooter>
+          <Button size="xl" fullWidth onClick={start} disabled={learned.status === "loading"}>
+            Start the clock
+          </Button>
+        </StepFooter>
+      </StepScreen>
     );
   }
 
   if (phase.kind === "finished") {
     return (
-      <div className="flex flex-col gap-3">
-        {back}
-        <header className="flex flex-col gap-1">
-          <Eyebrow tone="accent">Round complete</Eyebrow>
-          <Display size="lg">
-            {totalPoints} of {maxPoints}
-          </Display>
-          <Text size="lg" tone="muted">
-            {Math.round((totalPoints / maxPoints) * 100)}% accurate in {formatDuration(banked)}.
-          </Text>
-          {phase.newBest && (
-            <div>
-              <Badge tone="brass" icon={<Trophy aria-hidden size={14} strokeWidth={ICON_STROKE} />}>
-                New personal best
-              </Badge>
-            </div>
-          )}
-        </header>
-        <ul
-          aria-label="Tickets"
-          className="flex flex-col divide-y divide-line border-y border-line"
+      <StepScreen close={close} stepKey="finished" direction="forward">
+        <ResultHeader
+          score={
+            <>
+              <CountUp value={totalPoints} />
+              <span className="text-display-sm text-ink-muted"> of {maxPoints}</span>
+            </>
+          }
+          title={phase.newBest ? "New personal best" : "Round complete"}
         >
+          In {formatDuration(banked)}.
+        </ResultHeader>
+        <RowList label="Tickets" className="pt-2">
           {tickets.map((t, i) => (
-            <li key={t.cocktailId} className="flex items-center justify-between gap-2 py-1">
-              <Link
-                to={`/library/${t.cocktailId}`}
-                className="text-base text-ink underline-offset-[3px] hover:underline"
-              >
-                {t.name}
-              </Link>
-              <span className="text-sm text-ink-muted tabular">
-                {results[i]?.score.points ?? 0}/{POINTS_PER_TICKET}
-              </span>
-            </li>
+            <Row
+              key={t.cocktailId}
+              to={`/library/${t.cocktailId}`}
+              title={t.name}
+              value={`${String(results[i]?.score.points ?? 0)} of ${String(POINTS_PER_TICKET)}`}
+            />
           ))}
-        </ul>
-        <div className="flex flex-wrap gap-1">
-          <Button onClick={start}>Play again</Button>
-          <Button variant="secondary" asChild>
-            <Link to="/practice">Back to Practice</Link>
-          </Button>
-        </div>
-      </div>
+        </RowList>
+        <StepFooter>
+          <div className="flex flex-col gap-1">
+            <Button size="xl" fullWidth onClick={start}>
+              Play again
+            </Button>
+            <Button size="lg" variant="ghost" fullWidth asChild>
+              <Link to="/practice" data-nav="back" viewTransition>
+                Back to Practice
+              </Link>
+            </Button>
+          </div>
+        </StepFooter>
+      </StepScreen>
     );
   }
 
   if (!ticket) return null;
   const result = results[index];
+  const checked = phase.kind === "checked";
 
   return (
-    <div className="flex flex-col gap-3">
-      {back}
-      <ProgressBar
-        label={`Ticket ${String(index + 1)} of ${String(tickets.length)}`}
-        value={index}
-        max={tickets.length}
-      />
-      <TicketCard
-        label={`Ticket ${String(index + 1)} of ${String(tickets.length)}`}
-        meta={
-          phase.kind === "building" ? (
-            <Clock startedAt={phase.startedAt} banked={banked} />
-          ) : (
-            formatDuration(banked)
-          )
-        }
-        title={ticket.name}
-      />
-
-      {phase.kind === "checked" && result ? (
-        <div className="flex flex-col gap-2">
-          <Heading as="h2" size="md">
-            {result.score.points === POINTS_PER_TICKET
-              ? "Perfect build"
-              : `${String(result.score.points)} of ${String(POINTS_PER_TICKET)} points`}
-          </Heading>
+    <StepScreen
+      close={close}
+      progress={{
+        label: `Ticket ${String(index + 1)} of ${String(tickets.length)}`,
+        value: index + (checked ? 1 : 0),
+        max: tickets.length,
+      }}
+      meta={
+        phase.kind === "building" ? (
+          <Clock startedAt={phase.startedAt} banked={banked} />
+        ) : (
+          formatDuration(banked)
+        )
+      }
+      stepKey={`${String(index)}-${phase.kind}`}
+      direction="forward"
+    >
+      {checked && result ? (
+        <>
           <TicketResult ticket={ticket} answer={result.answer} score={result.score} />
-          <Button className="self-start" onClick={nextTicket}>
-            {index + 1 < tickets.length ? "Next ticket" : "See your score"}
-            <ArrowRight aria-hidden size={18} strokeWidth={ICON_STROKE} />
-          </Button>
-        </div>
+          <StepFooter>
+            <Button size="xl" fullWidth onClick={nextTicket}>
+              {index + 1 < tickets.length ? "Next ticket" : "See your score"}
+            </Button>
+          </StepFooter>
+        </>
       ) : (
-        <TicketBuilder
-          key={`${ticket.cocktailId}-${String(index)}`}
-          ticket={ticket}
-          onSubmit={check}
-        />
+        <TicketBuilder ticket={ticket} onSubmit={check} />
       )}
-    </div>
+    </StepScreen>
   );
 }

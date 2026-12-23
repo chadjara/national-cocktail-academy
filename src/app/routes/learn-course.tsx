@@ -1,9 +1,12 @@
+import type { RouteHandle } from "~/app/chrome";
 import { appConfig } from "~/config/app.config";
 import { getCourse } from "~/content/curriculum";
 import { CourseNotFound } from "~/features/learn/components/course-not-found";
 import { CourseView } from "~/features/learn/components/course-view";
 
 import type { Route } from "./+types/learn-course";
+
+export const handle: RouteHandle = { chrome: "bleed" };
 
 export const meta: Route.MetaFunction = ({ params }) => {
   const course = getCourse(params.courseId);

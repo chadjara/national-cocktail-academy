@@ -11,7 +11,7 @@ export function useAppLaunch(): void {
 
 /**
  * Tells the stylesheet which way a screen change moves, from the link that was
- * tapped (`data-nav="tab" | "back"`; anything else goes forward) or from the
+ * tapped (`data-nav`: "tab", "back", "open" or "close"; anything else goes forward) or from the
  * browser's back gesture. Mount once.
  */
 export function useNavDirection(): void {
@@ -22,7 +22,8 @@ export function useNavDirection(): void {
       if (link) root.dataset.nav = link.dataset.nav ?? "forward";
     };
     const onPop = () => {
-      root.dataset.nav = "back";
+      // A back button that goes back in history has already said how it moves.
+      if (root.dataset.nav !== "close") root.dataset.nav = "back";
     };
     // iOS only shows :active on touch once the page listens for touches.
     const onTouch = () => undefined;

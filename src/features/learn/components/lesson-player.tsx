@@ -1,5 +1,5 @@
 import { ArrowLeft, Check } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
 import {
@@ -13,11 +13,12 @@ import { glassLabels } from "~/content/taxonomy";
 import {
   AnswerList,
   Button,
-  DrinkIllustration,
   GlassIcon,
   ICON_STROKE,
   IconButton,
   MethodSteps,
+  StepFooter,
+  StepHeading,
   StepScreen,
   ToolIcon,
   cn,
@@ -25,42 +26,14 @@ import {
 } from "~/design-system";
 import { RecipeView, UnitsToggle } from "~/features/library/components/recipe-view";
 import { useUnits } from "~/features/library/hooks/use-units";
-import { drinkArt } from "~/features/library/services/drink-art";
 import { errorFeedback, selectFeedback, successFeedback } from "~/lib/native";
 
-import { useLessonActions } from "../hooks/use-progress";
+import { useLessonActions, useLessonPlace, type LessonPlace } from "../hooks/use-progress";
 import { lessonArt } from "../services/lesson-art";
 import { isTask, lessonSteps, type LessonStep } from "../services/lesson-steps";
 import { ScenarioPlayer } from "./scenario-player";
 
 const NO_PICKS: ReadonlySet<number> = new Set();
-
-/** A step's heading. Takes focus when the step arrives, so VoiceOver starts there. */
-function StepHeading({
-  id,
-  size = "md",
-  children,
-}: {
-  id?: string;
-  size?: "xl" | "md" | "sm";
-  children: ReactNode;
-}) {
-  return (
-    <h1
-      id={id}
-      data-step-heading
-      tabIndex={-1}
-      className={cn(
-        "font-display-optical font-normal tracking-[-0.02em] text-ink outline-none",
-        size === "xl" && "text-display-lg",
-        size === "md" && "text-display-sm sm:text-display-md",
-        size === "sm" && "text-heading-lg sm:text-display-sm",
-      )}
-    >
-      {children}
-    </h1>
-  );
-}
 
 function PlainList({
   items,
@@ -155,21 +128,13 @@ function LessonPicture({ course, lesson }: { course: Course; lesson: Lesson }) {
       className="relative isolate h-[50svh] min-h-34 shrink-0 overflow-hidden"
       style={{ backgroundColor: toneVar(art.tone) }}
     >
-      {art.image !== undefined ? (
-        <img
-          src={art.image}
-          alt=""
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 -z-10 size-full animate-settle object-cover"
-        />
-      ) : (
-        art.cocktail && (
-          <div className="absolute inset-0 -z-10 flex items-center justify-center pt-5">
-            <DrinkIllustration art={drinkArt(art.cocktail)} className="h-[72%] text-on-image" />
-          </div>
-        )
-      )}
+      <img
+        src={art.image}
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 -z-10 size-full animate-settle object-cover"
+      />
       <div
         aria-hidden
         className="absolute inset-x-0 top-0 h-16"
@@ -228,59 +193,72 @@ function FinishActions({ course, lesson }: { course: Course; lesson: Lesson }) {
 /**
  * Plays a lesson one step at a time: an idea, the recipe, then each question
  * on its own. A question must be answered correctly to move on, with as many
- * tries as it takes. The lesson is saved on the device once they all are.
+ * tries as it takes. The lesson is saved on the device once they all are, and
+ * leaving partway keeps the student's place.
  */
 export function LessonPlayer({ course, lesson }: { course: Course; lesson: Lesson }) {
+  const place = useLessonPlace(course.id, lesson.id);
+  // Read once, in a few milliseconds; the background is already the page's.
+  if (place === "loading") return <div className="min-h-dvh" />;
+  return <Player course={course} lesson={lesson} place={place} />;
+}
+
+function Player({
+  course,
+  lesson,
+  place,
+}: {
+  course: Course;
+  lesson: Lesson;
+  place: LessonPlace | undefined;
+}) {
   const { units } = useUnits();
-  const { complete } = useLessonActions();
+  const { complete, savePlace, clearPlace } = useLessonActions();
   const steps = useMemo(() => lessonSteps(course, lesson, units), [course, lesson, units]);
-  const [position, setPosition] = useState(0);
+  const [position, setPosition] = useState(() =>
+    Math.max(
+      0,
+      steps.findIndex((s) => s.key === place?.stepKey),
+    ),
+  );
   const [direction, setDirection] = useState<"forward" | "back">();
-  const [solved, setSolved] = useState<ReadonlySet<string>>(new Set());
+  const [solved, setSolved] = useState<ReadonlySet<string>>(() => new Set(place?.solved));
   const [wrong, setWrong] = useState<ReadonlyMap<string, ReadonlySet<number>>>(new Map());
-  const container = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
 
   const index = Math.min(position, steps.length - 1);
   const step = steps[index];
-  const tasks = steps.filter(isTask);
-  const finished = tasks.every((task) => solved.has(task.key));
+  const stepKey = step?.key;
+  const finished = steps.filter(isTask).every((task) => solved.has(task.key));
 
   useEffect(() => {
     if (finished) complete(course.id, lesson.id);
   }, [finished, complete, course.id, lesson.id]);
 
-  // Each step starts at its top, with focus on its heading.
   useEffect(() => {
-    if (!moved.current) return;
-    window.scrollTo(0, 0);
-    container.current
-      ?.querySelector<HTMLElement>("[data-step-heading]")
-      ?.focus({ preventScroll: true });
-  }, [index]);
-
-  const go = (by: 1 | -1) => {
-    selectFeedback();
-    moved.current = true;
-    setDirection(by === 1 ? "forward" : "back");
-    setPosition(Math.max(0, Math.min(steps.length - 1, index + by)));
-  };
+    if (stepKey === undefined || index === 0) return;
+    if (finished) clearPlace(course.id, lesson.id);
+    else savePlace(course.id, lesson.id, stepKey, [...solved]);
+  }, [index, stepKey, solved, finished, savePlace, clearPlace, course.id, lesson.id]);
 
   const solve = useCallback((key: string) => {
+    successFeedback();
     setSolved((current) => new Set([...current, key]));
   }, []);
 
   if (!step) return null;
 
+  const go = (by: 1 | -1) => {
+    selectFeedback();
+    setDirection(by === 1 ? "forward" : "back");
+    setPosition(Math.max(0, Math.min(steps.length - 1, index + by)));
+  };
+
   const picks = wrong.get(step.key) ?? NO_PICKS;
   const isSolved = solved.has(step.key);
-  const waiting = isTask(step) && !isSolved;
-  const answered = step.kind === "question" && isSolved;
 
   function pick(option: number) {
     if (step?.kind !== "question") return;
     if (option === step.question.answer) {
-      successFeedback();
       solve(step.key);
     } else {
       errorFeedback();
@@ -288,75 +266,80 @@ export function LessonPlayer({ course, lesson }: { course: Course; lesson: Lesso
     }
   }
 
+  const previous = index > 0 && (
+    <IconButton
+      label="Previous step"
+      onClick={() => go(-1)}
+      icon={<ArrowLeft aria-hidden size={22} strokeWidth={ICON_STROKE} />}
+      className="size-7 rounded-lg"
+    />
+  );
+
   return (
-    <div ref={container}>
-      <StepScreen
-        closeTo={`/learn/${course.id}`}
-        closeLabel={`Leave the lesson and go back to ${course.title}`}
-        progressLabel="Lesson progress"
-        value={index}
-        max={steps.length - 1}
-        stepKey={step.key}
-        direction={direction}
-        {...(step.kind === "intro"
-          ? { picture: <LessonPicture course={course} lesson={lesson} /> }
-          : {})}
-        footer={
-          <div
-            className={cn(
-              answered ? "bg-success-subtle" : "bg-canvas",
-              "transition-colors duration-(--duration-slow)",
-            )}
-          >
-            <div className="mx-auto flex max-w-80 flex-col gap-2 px-2.5 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+16px)]">
-              <div role="status" aria-live="polite" className="empty:hidden">
-                {answered && (
-                  <div className="flex animate-panel-up flex-col gap-0.5 pt-1">
-                    <p className="text-lg font-semibold text-success">Correct</p>
-                    <p className="text-base text-ink">{step.question.explanation}</p>
-                  </div>
-                )}
-                {step.kind === "question" && !isSolved && picks.size > 0 && (
-                  <p key={picks.size} className="animate-panel-up text-lg font-medium text-danger">
-                    Not quite. Try another answer.
-                  </p>
-                )}
-              </div>
-              {step.kind === "finish" ? (
-                <FinishActions course={course} lesson={lesson} />
-              ) : (
-                <div className="flex gap-1">
-                  {index > 0 && (
-                    <IconButton
-                      label="Previous step"
-                      onClick={() => go(-1)}
-                      icon={<ArrowLeft aria-hidden size={22} strokeWidth={ICON_STROKE} />}
-                      className="size-7 rounded-lg"
-                    />
-                  )}
-                  <Button size="xl" className="flex-1" disabled={waiting} onClick={() => go(1)}>
-                    {index === 0 ? "Start" : "Continue"}
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-        }
-      >
-        <StepBody
-          step={step}
-          course={course}
-          lesson={lesson}
-          picks={picks}
+    <StepScreen
+      close={{
+        to: `/learn/${course.id}`,
+        label: `Leave the lesson and go back to ${course.title}`,
+      }}
+      progress={{ label: "Lesson progress", value: index, max: steps.length - 1 }}
+      stepKey={step.key}
+      direction={direction}
+      {...(step.kind === "intro"
+        ? { picture: <LessonPicture course={course} lesson={lesson} /> }
+        : {})}
+    >
+      {step.kind === "scenario" ? (
+        <ScenarioPlayer
+          scenario={step.scenario}
           solved={isSolved}
-          onPick={pick}
-          onScenarioPassed={() => {
-            successFeedback();
-            solve(step.key);
-          }}
+          previous={previous}
+          onPassed={() => solve(step.key)}
+          onContinue={() => go(1)}
         />
-      </StepScreen>
-    </div>
+      ) : (
+        <>
+          <StepBody
+            step={step}
+            course={course}
+            lesson={lesson}
+            picks={picks}
+            solved={isSolved}
+            onPick={pick}
+          />
+          {step.kind === "finish" ? (
+            <StepFooter>
+              <FinishActions course={course} lesson={lesson} />
+            </StepFooter>
+          ) : (
+            <StepFooter
+              {...(step.kind === "question" && isSolved
+                ? {
+                    tone: "success",
+                    feedback: { title: "Correct", text: step.question.explanation },
+                  }
+                : picks.size > 0
+                  ? {
+                      tone: "danger",
+                      feedback: { key: picks.size, title: "Not quite. Try another answer." },
+                    }
+                  : {})}
+            >
+              <div className="flex gap-1">
+                {previous}
+                <Button
+                  size="xl"
+                  className="flex-1"
+                  disabled={isTask(step) && !isSolved}
+                  onClick={() => go(1)}
+                >
+                  {index === 0 ? "Start" : "Continue"}
+                </Button>
+              </div>
+            </StepFooter>
+          )}
+        </>
+      )}
+    </StepScreen>
   );
 }
 
@@ -367,15 +350,13 @@ function StepBody({
   picks,
   solved,
   onPick,
-  onScenarioPassed,
 }: {
-  step: LessonStep;
+  step: Exclude<LessonStep, { kind: "scenario" }>;
   course: Course;
   lesson: Lesson;
   picks: ReadonlySet<number>;
   solved: boolean;
   onPick: (option: number) => void;
-  onScenarioPassed: () => void;
 }) {
   switch (step.kind) {
     case "intro":
@@ -434,15 +415,6 @@ function StepBody({
             onPick={onPick}
           />
         </div>
-      );
-    case "scenario":
-      return (
-        <ScenarioPlayer
-          scenario={step.scenario}
-          onFinish={(passed) => {
-            if (passed) onScenarioPassed();
-          }}
-        />
       );
     case "finish":
       return <Finish course={course} lesson={lesson} />;

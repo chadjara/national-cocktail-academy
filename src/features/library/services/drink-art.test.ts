@@ -1,11 +1,9 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { getCocktail, listCocktails, listIngredients } from "~/content";
 import { ingredientColors } from "~/content/ingredient-colors";
-import { DrinkIllustration } from "~/design-system";
 
-import { drinkArt, garnishSprites } from "./drink-art";
+import { drinkArt, garnishSprites, renderSpec } from "./drink-art";
 
 describe("drink illustrations", () => {
   it("every ingredient has a color", () => {
@@ -24,17 +22,23 @@ describe("drink illustrations", () => {
     }
   });
 
-  it("renders every drink without errors, with its glass and a valid color", () => {
-    const html = renderToStaticMarkup(
-      <div>
-        {listCocktails().map((c) => (
-          <DrinkIllustration key={c.id} art={drinkArt(c)} label={c.name} />
-        ))}
-      </div>,
-    );
-    expect(html.match(/<svg/g)).toHaveLength(listCocktails().length);
-    for (const cocktail of listCocktails())
-      expect(drinkArt(cocktail).liquid.color).toMatch(/^#[0-9a-f]{6}$/);
+  it("gives every drink a valid look to render", () => {
+    for (const cocktail of listCocktails()) {
+      const { color, strength, cloud, layers = [], art } = renderSpec(cocktail);
+      for (const hex of [color, ...layers.map(([, layer]) => layer)])
+        expect(hex, cocktail.id).toMatch(/^#[0-9a-f]{6}$/);
+      expect(strength, cocktail.id).toBeGreaterThan(0);
+      expect(cloud, cocktail.id).toBeGreaterThanOrEqual(0);
+      expect(cloud, cocktail.id).toBeLessThanOrEqual(1);
+      expect(art.glass).toBe(cocktail.glass);
+    }
+  });
+
+  it("floats what the recipe floats: rum over ginger beer, red wine over the sour", () => {
+    const top = (id: string) =>
+      renderSpec(getCocktail(id) ?? (undefined as never)).layers?.at(-1)?.[1];
+    expect(top("dark-n-stormy")).toBe(ingredientColors["black-rum"]?.color);
+    expect(top("new-york-sour")).toBe(ingredientColors["red-wine"]?.color);
   });
 
   it("reads the spec: Negroni is red with an orange slice; Espresso Martini has crema and beans", () => {

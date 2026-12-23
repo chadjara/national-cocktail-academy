@@ -1,8 +1,9 @@
 export { cn } from "./cn";
 export { Button, buttonClasses, type ButtonSize, type ButtonVariant } from "./components/button";
-export { AnswerList } from "./components/answer-list";
+export { AnswerList, JudgedList, PickOne, type JudgedChoice } from "./components/answer-list";
+export { AnswerMark } from "./components/answer-mark";
+export { BackLink } from "./components/back-link";
 export { Checkbox, RadioGroup, Switch, type RadioOption } from "./components/choice";
-export { CoverImage } from "./components/cover";
 export { Disclosure } from "./components/disclosure";
 export { Dialog, Sheet } from "./components/dialog";
 export {
@@ -13,23 +14,13 @@ export {
   Skeleton,
 } from "./components/feedback";
 export { Field, Input, Textarea } from "./components/field";
-export {
-  DrinkIllustration,
-  type DrinkArt,
-  type GarnishSprite,
-} from "./components/drink-illustration";
 export { GlassIcon, type GlassShape } from "./components/glass-icon";
 export { ICON_SIZE, ICON_STROKE } from "./components/icon";
 export { IconButton } from "./components/icon-button";
-export {
-  Callout,
-  ChoiceQuestion,
-  type CalloutTone,
-  KeyPoints,
-  StepList,
-  type ChoiceResult,
-} from "./components/lesson";
+export { Callout, type CalloutTone, KeyPoints, StepList } from "./components/lesson";
 export { NavIcon, type NavIconName } from "./components/nav-icon";
+export { Confetti, CountUp, Medal, ResultHeader } from "./components/result";
+export { Row, RowList } from "./components/rows";
 export { ProgressLine } from "./components/progress-line";
 export { MethodSteps, Recipe, ServeFacts } from "./components/recipe";
 export { ChipGroup, SearchField, type ChipOption } from "./components/search";
@@ -46,4 +37,4 @@ export { Display, Eyebrow, Heading, Text } from "./components/typography";
 export { AppShell, type Chrome, type NavItem } from "./patterns/app-shell";
 export { PageHeader } from "./patterns/page-header";
 export { Stage } from "./patterns/stage";
-export { StepScreen } from "./patterns/step-screen";
+export { StepFooter, StepHeading, StepScreen, type StepTone } from "./patterns/step-screen";

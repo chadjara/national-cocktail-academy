@@ -31,7 +31,7 @@ export function Tabs({
             key={item.value}
             value={item.value}
             className={cn(
-              "-mb-px inline-flex h-5.5 shrink-0 items-center border-b-2 border-transparent text-sm font-medium text-ink-muted",
+              "-mb-px inline-flex h-6 shrink-0 items-center border-b-2 border-transparent text-base font-medium text-ink-muted",
               "transition-colors duration-(--duration-fast) ease-(--ease-out) hover:text-ink",
               "data-[state=active]:border-accent data-[state=active]:text-ink",
             )}

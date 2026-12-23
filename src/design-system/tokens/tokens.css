@@ -254,6 +254,14 @@
   --animate-step-back: step-back var(--duration-glide) var(--ease-glide) both;
   --animate-panel-up: panel-up var(--duration-glide) var(--ease-glide) both;
   --animate-settle: settle 900ms var(--ease-glide) both;
+  /* Key moments: each plays once. */
+  --animate-draw: draw 380ms var(--ease-out) 60ms both;
+  --animate-nudge: nudge 340ms var(--ease-out);
+  --animate-land: land 620ms var(--ease-spring) both;
+  --animate-glint: glint 900ms var(--ease-glide) 480ms both;
+  --animate-confetti: confetti 2600ms cubic-bezier(0.25, 0.4, 0.6, 1) both;
+  --animate-present: present 800ms var(--ease-glide) both;
+  --animate-stamp: stamp 460ms cubic-bezier(0.3, 0, 0.2, 1) 760ms both;
 
   @keyframes fade-in {
     from {
@@ -289,6 +297,59 @@
       transform: scale(1.05);
     }
   }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes nudge {
+    25% {
+      transform: translate3d(-5px, 0, 0);
+    }
+    55% {
+      transform: translate3d(4px, 0, 0);
+    }
+    80% {
+      transform: translate3d(-2px, 0, 0);
+    }
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+  @keyframes glint {
+    from {
+      transform: translate3d(-140%, 0, 0) skewX(-18deg);
+    }
+    to {
+      transform: translate3d(280%, 0, 0) skewX(-18deg);
+    }
+  }
+  @keyframes confetti {
+    from {
+      transform: translate3d(0, 0, 0) rotate3d(1, 0.6, 0.3, 0deg);
+    }
+    to {
+      transform: translate3d(var(--drift), 108vh, 0) rotate3d(1, 0.6, 0.3, var(--spin));
+    }
+  }
+  @keyframes present {
+    from {
+      opacity: 0;
+      transform: perspective(1200px) translate3d(0, 72px, 0) rotateX(14deg) scale(0.94);
+    }
+  }
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.9) rotate(-14deg);
+    }
+  }
   @keyframes shimmer {
     from {
       background-position: 200% 0;
@@ -296,5 +357,23 @@
     to {
       background-position: -200% 0;
     }
+  }
+}
+
+/* With Reduce Motion on, every moment becomes a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-rise-in: fade-in 180ms;
+    --animate-step-forward: fade-in 180ms;
+    --animate-step-back: fade-in 180ms;
+    --animate-panel-up: fade-in 180ms;
+    --animate-settle: fade-in 180ms;
+    --animate-draw: fade-in 180ms;
+    --animate-nudge: fade-in 180ms;
+    --animate-land: fade-in 180ms;
+    --animate-glint: none;
+    --animate-confetti: none;
+    --animate-present: fade-in 180ms;
+    --animate-stamp: fade-in 180ms;
   }
 }

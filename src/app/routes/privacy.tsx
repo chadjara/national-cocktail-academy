@@ -94,8 +94,8 @@ export default function PrivacyRoute() {
   return (
     <article className="flex max-w-80 flex-col gap-4">
       <PageHeader
-        eyebrow={appConfig.academy.name}
         title="Privacy Policy"
+        back={{ to: "/settings", label: "Back to Settings" }}
         lede={
           <>
             <span className="block text-sm text-ink-subtle">Last updated {policyLastUpdated}</span>
