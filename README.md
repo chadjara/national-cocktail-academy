@@ -174,19 +174,31 @@ after checking every record, and can erase all progress.
 - **Bar Math:** pour cost, menu pricing, batching, dilution, bottles and par levels, with worked
   solutions.
 
-## Photos and illustrations
+## Pictures
 
-Drink photos are used only where an openly licensed photo matches the spec. Every other drink is
-an illustration drawn from its spec ([ADR 0014](docs/adr/0014-imagery.md)). All images are bundled
-and credited on the in-app Credits page.
+Every drink has a picture rendered in 3D from its own recipe: the glass, color, ice, foam and
+garnish ([ADR 0015](docs/adr/0015-drink-renders.md)). Courses and screens also use openly licensed
+photos, credited on the in-app Credits page. Everything is bundled in the app.
 
-**Replacing a photo with your own:**
+**Using your own photo of a drink instead:**
 
 1. Run `pnpm images:process path/to/photo.jpg drink <cocktail-id>`. Use `scene <id>` for a cover
    photo, and add `--focus=left|right|top|bottom` to steer the crop.
-2. In `src/content/photos.ts`, add or update the entry: author "National Cocktail Academy",
-   license "Owner's photo", and `sourceUrl` pointing to your own page.
+2. In `src/content/photos.ts`, add the entry: author "National Cocktail Academy", license
+   "Owner's photo", and `sourceUrl` pointing to your own page. Your photo now replaces the render.
 3. Run `pnpm test`. It checks that every entry has its image files and every file has an entry.
+
+**Rendering a drink again** after its recipe changes (needs Python with `bpy`, free):
+
+1. `node scripts/images/export-drinks.mjs drinks.json`
+2. `python scripts/images/render-drinks.py drinks.json <folder> --width=1200 --samples=48 --only=<id>`
+3. `node scripts/images/finish-drinks.mjs <folder>`
+
+## Logo
+
+`src/design-system/logo.json` is the only source. After changing it, run
+`node scripts/generate-icons.mjs` to remake the iOS icons (light, dark and tinted), the launch
+screen, and the website icons in `store/website-icons`.
 
 ## Spec library
 

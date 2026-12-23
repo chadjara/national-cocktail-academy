@@ -26,7 +26,7 @@ export function SearchField({
         aria-hidden
         size={20}
         strokeWidth={ICON_STROKE}
-        className="pointer-events-none absolute top-1/2 left-1.5 -translate-y-1/2 text-ink-subtle"
+        className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-ink-subtle"
       />
       <input
         type="search"
@@ -37,7 +37,7 @@ export function SearchField({
         enterKeyHint="search"
         autoComplete="off"
         className={cn(
-          "h-5.5 w-full rounded-base border border-line-strong bg-raised pr-5.5 pl-5 text-base text-ink placeholder:text-ink-subtle",
+          "h-6.5 w-full rounded-lg border border-line bg-raised pr-5.5 pl-5.5 text-lg text-ink placeholder:text-ink-subtle",
           "transition-colors duration-(--duration-fast) ease-(--ease-out) hover:border-ink-subtle focus-visible:border-focus",
           "[&::-webkit-search-cancel-button]:hidden",
         )}
@@ -68,6 +68,7 @@ export function ChipGroup<V extends string>({
   onValueChange,
   options,
   layout = "scroll",
+  size = "md",
   className,
 }: {
   label: string;
@@ -76,6 +77,8 @@ export function ChipGroup<V extends string>({
   options: readonly ChipOption<V>[];
   /** "scroll" keeps filters on one swipeable row on phones; "wrap" shows every chip at once. */
   layout?: "scroll" | "wrap";
+  /** "lg" for answers tapped one after another. */
+  size?: "md" | "lg";
   className?: string;
 }) {
   return (
@@ -98,8 +101,8 @@ export function ChipGroup<V extends string>({
           key={option.value}
           value={option.value}
           className={cn(
-            "inline-flex h-5 shrink-0 items-center rounded-base border border-line-strong bg-raised px-1.5 text-sm font-medium whitespace-nowrap text-ink-muted",
-            "transition-colors duration-(--duration-fast) ease-(--ease-out) hover:text-ink",
+            "inline-flex shrink-0 press items-center rounded-full border border-line bg-raised font-medium whitespace-nowrap text-ink hover:border-line-strong",
+            size === "md" ? "h-5 px-2 text-base" : "h-6 px-2.5 text-lg",
             "data-[state=on]:border-accent data-[state=on]:bg-accent data-[state=on]:text-on-accent",
           )}
         >

@@ -2,7 +2,7 @@ import { listGuestMoments, type GuestMoment } from "~/content/service-sim";
 import type { ScenarioOutcome } from "~/content/scenarios";
 import { sample, seededRandom, shuffle } from "~/lib/rng";
 
-import type { UnitSystem } from "../../library/services/units";
+import { inUnits, type UnitSystem } from "../../library/services/units";
 import { makeRound, POINTS_PER_TICKET, type Ticket } from "./speed-round";
 
 export const SHIFT_TICKETS = 8;
@@ -27,7 +27,7 @@ export function makeShift(
   seed: string,
 ): ShiftEvent[] {
   const random = seededRandom(`${seed}/shift`);
-  const tickets = makeRound(learned, units, seed, SHIFT_TICKETS);
+  const tickets = makeRound(learned, seed, SHIFT_TICKETS);
   const moments = sample(listGuestMoments(), SHIFT_MOMENTS, random);
   // Choose which gaps after tickets 1–7 get a moment.
   const gaps = new Set(shuffle([1, 2, 3, 4, 5, 6, 7], random).slice(0, moments.length));
@@ -37,7 +37,7 @@ export function makeShift(
     events.push({ kind: "ticket", ticket });
     const moment = moments[next];
     if (gaps.has(index + 1) && moment) {
-      events.push({ kind: "moment", moment });
+      events.push({ kind: "moment", moment: inUnits(moment, units) });
       next += 1;
     }
   });

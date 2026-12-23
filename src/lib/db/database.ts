@@ -6,6 +6,7 @@ import type {
   CertificateRecord,
   ExamAttemptRecord,
   FavoriteRecord,
+  LessonPlaceRecord,
   LessonProgressRecord,
   MetaRecord,
   PracticeRunRecord,
@@ -25,6 +26,7 @@ export class AcademyDatabase extends Dexie {
   favorites!: EntityTable<FavoriteRecord, "cocktailId">;
   barItems!: EntityTable<BarItemRecord, "ingredientId">;
   lessonProgress!: EntityTable<LessonProgressRecord, "id">;
+  lessonPlaces!: EntityTable<LessonPlaceRecord, "id">;
   reviewCards!: EntityTable<ReviewCardRecord, "id">;
   reviewLogs!: EntityTable<ReviewLogRecord, "id">;
   practiceRuns!: EntityTable<PracticeRunRecord, "id">;
@@ -67,6 +69,11 @@ export class AcademyDatabase extends Dexie {
     this.version(6).stores({
       capstoneAttempts: "++id, finishedAt",
       certificate: "key",
+    });
+
+    // v7 (0.8.0): the student's place in lessons they've started.
+    this.version(7).stores({
+      lessonPlaces: "id, courseId",
     });
   }
 }

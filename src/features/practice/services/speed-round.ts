@@ -8,8 +8,7 @@ import {
 import { listCourses } from "~/content/curriculum";
 import { sample, seededRandom, shuffle, type Random } from "~/lib/rng";
 
-import type { UnitSystem } from "../../library/services/units";
-import { drillQuestions } from "../../learn/services/drill";
+import { ticketChoice } from "../../learn/services/drill";
 
 export const TICKETS_PER_ROUND = 5;
 const INGREDIENT_OPTIONS = 8;
@@ -94,7 +93,6 @@ export function coreCocktailIds(): string[] {
  */
 export function makeRound(
   learned: readonly string[],
-  units: UnitSystem,
   seed: string,
   count: number = TICKETS_PER_ROUND,
 ): Ticket[] {
@@ -103,19 +101,10 @@ export function makeRound(
   return sample(pool, count, random).flatMap((id) => {
     const cocktail = getCocktail(id);
     if (!cocktail) return [];
-    const questions = drillQuestions(
-      { kind: "drill", cocktailIds: [id], facets: [...CHOICE_FIELDS], mode: "every-facet" },
-      units,
-      `${seed}/${id}`,
-    );
     const choices = Object.fromEntries(
       CHOICE_FIELDS.map((field) => {
-        const question = questions.find((q) => q.id === `${id}:${field}`);
-        const options = question?.options ?? [];
-        return [
-          field,
-          { prompt: question?.prompt ?? "", options, answer: options[question?.answer ?? 0] ?? "" },
-        ];
+        const { prompt, options, answer } = ticketChoice(cocktail, field, random);
+        return [field, { prompt, options, answer: options[answer] ?? "" }];
       }),
     ) as Record<ChoiceField, Choice>;
     return [

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Turns a photo into the app's image files. Use it to replace any drink photo
- * with your own, or to add a scene photo:
+ * Turns a photo into the app's image files. Use it to replace any drink's
+ * illustration with your own photo, or to add a scene photo:
  *
  *   pnpm images:process <photo> drink <cocktail-id> [--focus=left|right|top|bottom|center]
  *   pnpm images:process <photo> scene <scene-id>   [--focus=…]
  *
- * Drinks become a 4:3, 800px WebP plus a 240px thumbnail in public/images/drinks/.
+ * Drinks become a 4:3, 1200px WebP plus a 480px version in public/images/drink-photos/.
  * Scenes become a 3:2, 1200px WebP plus a 600px version in public/images/scenes/.
  * Metadata (camera, GPS) is stripped. Then add or update the entry in
  * src/content/photos.ts with the credit and license; a test checks they match.
@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const sizes = {
-  drink: { ratio: 4 / 3, full: 800, small: 240, dir: "drinks", smallSuffix: "-thumb" },
+  drink: { ratio: 4 / 3, full: 1200, small: 480, dir: "drink-photos", smallSuffix: "-small" },
   scene: { ratio: 3 / 2, full: 1200, small: 600, dir: "scenes", smallSuffix: "-small" },
 };
 

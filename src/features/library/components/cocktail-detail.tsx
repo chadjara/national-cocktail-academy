@@ -1,280 +1,225 @@
-import {
-  Bookmark,
-  BookmarkCheck,
-  Layers,
-  Clock3,
-  ExternalLink,
-  Snowflake,
-  Sparkles,
-  Waves,
-  Share as ShareIcon,
-} from "lucide-react";
+import { ArrowLeft, Bookmark, Check, Plus, Share as ShareIcon } from "lucide-react";
+import { Link } from "react-router";
 
 import type { Cocktail } from "~/content";
+import { getDrinkPhoto } from "~/content/photos";
+import { drinkPicture } from "~/content/pictures";
+import { familyLabels, familyTones, ibaLabels, methodLabels } from "~/content/taxonomy";
 import {
-  difficultyLabels,
-  familyLabels,
-  glassLabels,
-  ibaLabels,
-  iceLabels,
-  methodLabels,
-  techniqueLabels,
-} from "~/content/taxonomy";
-import {
-  Badge,
+  BackLink,
   Button,
-  Card,
+  Disclosure,
   Display,
-  Eyebrow,
-  GlassIcon,
-  Heading,
   ICON_STROKE,
-  SegmentedControl,
-  SpecFact,
-  SpecSheet,
-  Text,
+  IconButton,
+  MethodSteps,
   TextLink,
+  cn,
+  toneVar,
 } from "~/design-system";
-
 import { useReviewEnrollment } from "~/features/practice/hooks/use-review";
-import { canShare, share } from "~/lib/native";
+import { canShare, selectFeedback, share } from "~/lib/native";
 import { useHydrated } from "~/lib/use-hydrated";
 
 import { useFavorites } from "../hooks/use-favorites";
 import { useUnits } from "../hooks/use-units";
+import { inUnits } from "../services/units";
 import { buildShareText } from "../services/share-text";
-import { specRows } from "../services/spec-rows";
-import { DrinkHero } from "./drink-image";
-import { mlToOz, totalMl, type UnitSystem } from "../services/units";
+import { drinkAlt } from "./drink-image";
+import { RecipeView, UnitsToggle } from "./recipe-view";
 
-function ShareButton({ cocktail, units }: { cocktail: Cocktail; units: UnitSystem }) {
+function ShareButton({ cocktail }: { cocktail: Cocktail }) {
+  const { units } = useUnits();
   // navigator.share and the native bridge only exist after hydration.
   const hydrated = useHydrated();
   if (!hydrated || !canShare()) return null;
   return (
-    <Button
-      variant="secondary"
+    <IconButton
+      variant="float"
+      label={`Share ${cocktail.name}`}
       onClick={() => void share(buildShareText(cocktail, units))}
-      leadingIcon={<ShareIcon aria-hidden size={18} strokeWidth={ICON_STROKE} />}
-    >
-      Share <span className="sr-only">{cocktail.name}</span>
-    </Button>
+      icon={<ShareIcon aria-hidden size={20} strokeWidth={ICON_STROKE} />}
+    />
   );
 }
 
-function FavoriteButton({ cocktailId, name }: { cocktailId: string; name: string }) {
+function SaveButton({ cocktail }: { cocktail: Cocktail }) {
   const { favorites, toggle } = useFavorites();
-  const saved = favorites.status === "ready" && favorites.data.includes(cocktailId);
+  const saved = favorites.status === "ready" && favorites.data.includes(cocktail.id);
   return (
-    <Button
-      variant="secondary"
+    <IconButton
+      variant="float"
+      label={`Save ${cocktail.name}`}
       aria-pressed={saved}
       disabled={favorites.status === "loading"}
-      onClick={() => toggle(cocktailId, saved)}
-      leadingIcon={
-        saved ? (
-          <BookmarkCheck
-            aria-hidden
-            size={18}
-            strokeWidth={ICON_STROKE}
-            className="text-accent-text"
-          />
-        ) : (
-          <Bookmark aria-hidden size={18} strokeWidth={ICON_STROKE} />
-        )
+      onClick={() => {
+        selectFeedback();
+        toggle(cocktail.id, saved);
+      }}
+      icon={
+        <Bookmark
+          aria-hidden
+          size={20}
+          strokeWidth={ICON_STROKE}
+          fill="currentColor"
+          className={cn(
+            "transition-[fill-opacity,color] duration-(--duration-slow)",
+            saved ? "text-accent-text [fill-opacity:1]" : "[fill-opacity:0]",
+          )}
+        />
       }
-    >
-      <span className="sr-only">{name}: </span>
-      {saved ? "Saved" : "Save"}
-    </Button>
+    />
   );
 }
 
-function ReviewButton({ cocktailId, name }: { cocktailId: string; name: string }) {
-  const { enrolled, setEnrolled } = useReviewEnrollment(cocktailId);
+function ReviewButton({ cocktail }: { cocktail: Cocktail }) {
+  const { enrolled, setEnrolled } = useReviewEnrollment(cocktail.id);
   const added = enrolled.status === "ready" && enrolled.data;
   return (
     <Button
-      variant="secondary"
+      size="xl"
+      fullWidth
+      variant={added ? "secondary" : "primary"}
       aria-pressed={added}
       disabled={enrolled.status === "loading"}
       onClick={() => setEnrolled(!added)}
       leadingIcon={
-        <Layers
-          aria-hidden
-          size={18}
-          strokeWidth={ICON_STROKE}
-          className={added ? "text-accent-text" : undefined}
-        />
+        added ? (
+          <Check aria-hidden size={20} strokeWidth={2.25} className="text-success" />
+        ) : (
+          <Plus aria-hidden size={20} strokeWidth={2.25} />
+        )
       }
     >
-      <span className="sr-only">{name}: </span>
-      {added ? "In review" : "Review"}
+      {added ? "In your Daily Review" : "Add to Daily Review"}
     </Button>
   );
 }
 
-export function CocktailDetail({ cocktail }: { cocktail: Cocktail }) {
-  const { units, setUnits } = useUnits();
-  const volume = totalMl(cocktail.spec.map((line) => line.amount));
-
-  const rows = specRows(cocktail, units);
-
+/** The drink, edge to edge, with the way back and the save button floating over it. */
+function RecipePicture({ cocktail }: { cocktail: Cocktail }) {
   return (
-    <article className="flex flex-col gap-4">
-      <DrinkHero cocktail={cocktail} layout="bleed" />
-      <header className="flex flex-col gap-2">
-        <Eyebrow tone="accent">{familyLabels[cocktail.family].label}</Eyebrow>
-        <Display size="xl">{cocktail.name}</Display>
-        <div className="flex flex-wrap gap-1">
-          <Badge>{methodLabels[cocktail.method]}</Badge>
-          <Badge tone={cocktail.difficulty === 3 ? "warning" : "neutral"}>
-            {difficultyLabels[cocktail.difficulty]}
-          </Badge>
-          {cocktail.iba !== undefined && <Badge tone="accent">{ibaLabels[cocktail.iba]}</Badge>}
+    <div
+      className="relative isolate -mx-2 h-[46svh] min-h-36 overflow-hidden sm:mx-0 sm:rounded-xl"
+      style={{
+        backgroundColor: toneVar(familyTones[cocktail.family]),
+        viewTransitionName: "drink-picture",
+      }}
+    >
+      <img
+        src={drinkPicture(cocktail.id)}
+        alt={drinkAlt(cocktail)}
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 -z-10 size-full drift object-cover"
+      />
+      <div className="flex items-center justify-between px-2 pt-[calc(env(safe-area-inset-top)+8px)] sm:p-2">
+        <BackLink
+          to="/library"
+          motion="close"
+          aria-label="Back to the Library"
+          className="inline-flex size-5.5 press items-center justify-center rounded-full bg-canvas/85 text-ink backdrop-blur-xl"
+        >
+          <ArrowLeft aria-hidden size={20} strokeWidth={ICON_STROKE} />
+        </BackLink>
+        <div className="flex gap-1">
+          <ShareButton cocktail={cocktail} />
+          <SaveButton cocktail={cocktail} />
         </div>
-      </header>
+      </div>
+    </div>
+  );
+}
 
-      <section aria-labelledby="spec-heading" className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <Heading as="h2" size="lg" id="spec-heading">
-            Spec
-          </Heading>
-          <div className="flex items-center gap-1">
-            <SegmentedControl<UnitSystem>
-              label="Units"
-              value={units}
-              onValueChange={setUnits}
-              options={[
-                { value: "oz", label: "oz" },
-                { value: "ml", label: "ml" },
-              ]}
-            />
+export function CocktailDetail({ cocktail: spec }: { cocktail: Cocktail }) {
+  const { units } = useUnits();
+  // Steps and notes mention measures too, so they follow the same units as the recipe.
+  const cocktail = inUnits(spec, units);
+  const photo = getDrinkPhoto(cocktail.id);
+  return (
+    <article className="flex flex-col gap-3 sm:gap-4">
+      <RecipePicture cocktail={cocktail} />
+
+      <div className="flex flex-col gap-5 px-0.5">
+        <header className="flex items-end justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <Display size="xl">{cocktail.name}</Display>
+            <p className="text-lg text-ink-muted">{methodLabels[cocktail.method]}</p>
           </div>
+          <div className="shrink-0 pb-0.5">
+            <UnitsToggle />
+          </div>
+        </header>
+
+        <div className="flex flex-col gap-5 sm:grid sm:grid-cols-2 sm:gap-6">
+          <section aria-label="Recipe">
+            <RecipeView cocktail={cocktail} />
+          </section>
+
+          <section aria-labelledby="method-heading" className="flex flex-col gap-2.5 sm:pt-1.5">
+            <h2 id="method-heading" className="sr-only">
+              Method
+            </h2>
+            <MethodSteps steps={cocktail.steps} />
+            <div className="pt-2.5">
+              <ReviewButton cocktail={cocktail} />
+            </div>
+          </section>
         </div>
-        <Card padding="sm" className="px-2">
-          <SpecSheet caption={`${cocktail.name} spec`} rows={rows} />
-        </Card>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Text size="sm" tone="subtle">
-            {volume > 0 &&
-              `${units === "oz" ? `${mlToOz(volume)} oz` : `${String(volume)} ml`} measured, before dilution`}
-          </Text>
-          <div className="flex flex-wrap gap-1">
-            <ShareButton cocktail={cocktail} units={units} />
-            <ReviewButton cocktailId={cocktail.id} name={cocktail.name} />
-            <FavoriteButton cocktailId={cocktail.id} name={cocktail.name} />
-          </div>
+
+        <div className="border-t border-line">
+          {cocktail.note !== undefined && (
+            <Disclosure title="Behind the bar">{cocktail.note}</Disclosure>
+          )}
+          {cocktail.variations.length > 0 && (
+            <Disclosure title="Variations">
+              <ul className="flex flex-col gap-1.5">
+                {cocktail.variations.map((variation) => (
+                  <li key={variation.name}>
+                    <span className="font-medium text-ink">{variation.name}.</span>{" "}
+                    {variation.detail}
+                  </li>
+                ))}
+              </ul>
+            </Disclosure>
+          )}
+          {cocktail.history !== undefined && (
+            <Disclosure title="History">{cocktail.history}</Disclosure>
+          )}
+          <Disclosure title="Sources and credits">
+            <div className="flex flex-col gap-1">
+              <p>
+                {familyLabels[cocktail.family].label}
+                {cocktail.iba !== undefined && `, ${ibaLabels[cocktail.iba]}`}
+              </p>
+              <ul className="flex flex-col gap-0.5">
+                {cocktail.sources.map((source) => (
+                  <li key={source.url}>
+                    <TextLink href={source.url} target="_blank" rel="noopener noreferrer">
+                      {source.name}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </TextLink>
+                  </li>
+                ))}
+              </ul>
+              {photo ? (
+                <p>
+                  Photo: {photo.author}, {photo.license}.{" "}
+                  <Link
+                    to="/credits"
+                    viewTransition
+                    className="font-medium text-accent-text underline decoration-1 underline-offset-[3px]"
+                  >
+                    All credits
+                  </Link>
+                </p>
+              ) : (
+                <p>Illustration made from this recipe.</p>
+              )}
+            </div>
+          </Disclosure>
         </div>
-      </section>
-
-      <section
-        aria-label="Service"
-        className="grid grid-cols-2 gap-3 rounded-base border border-line p-3"
-      >
-        <SpecFact
-          label="Glass"
-          value={glassLabels[cocktail.glass]}
-          icon={<GlassIcon glass={cocktail.glass} size={20} />}
-        />
-        <SpecFact
-          label="Ice"
-          value={iceLabels[cocktail.ice]}
-          icon={<Snowflake aria-hidden size={20} strokeWidth={ICON_STROKE} />}
-        />
-        <SpecFact
-          label="Method"
-          value={methodLabels[cocktail.method]}
-          icon={<Waves aria-hidden size={20} strokeWidth={ICON_STROKE} />}
-        />
-        <SpecFact
-          label="Garnish"
-          value={cocktail.garnish ?? "None"}
-          icon={<Sparkles aria-hidden size={20} strokeWidth={ICON_STROKE} />}
-        />
-      </section>
-
-      <section aria-labelledby="method-heading" className="flex flex-col gap-2">
-        <Heading as="h2" size="lg" id="method-heading">
-          Method
-        </Heading>
-        <ol className="flex flex-col gap-1.5">
-          {cocktail.steps.map((step, index) => (
-            <li key={step} className="flex gap-1.5">
-              <span
-                aria-hidden
-                className="inline-flex size-3 shrink-0 items-center justify-center rounded-full border border-line-strong text-caption font-semibold text-ink-muted tabular"
-              >
-                {index + 1}
-              </span>
-              <Text>{step}</Text>
-            </li>
-          ))}
-        </ol>
-        {cocktail.techniques.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1 pt-1">
-            <span className="text-sm text-ink-subtle">Techniques:</span>
-            {cocktail.techniques.map((technique) => (
-              <Badge key={technique}>{techniqueLabels[technique]}</Badge>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {cocktail.note !== undefined && (
-        <aside className="rounded-base border-l-2 border-accent bg-accent-subtle px-2 py-1.5">
-          <p className="eyebrow text-accent-text">Behind the bar</p>
-          <Text className="pt-0.5">{cocktail.note}</Text>
-        </aside>
-      )}
-
-      {cocktail.history !== undefined && (
-        <section aria-labelledby="history-heading" className="flex flex-col gap-1">
-          <Heading as="h2" size="lg" id="history-heading">
-            History
-          </Heading>
-          <Text tone="muted" className="flex gap-1">
-            <Clock3 aria-hidden size={18} strokeWidth={ICON_STROKE} className="mt-0.5 shrink-0" />
-            {cocktail.history}
-          </Text>
-        </section>
-      )}
-
-      {cocktail.variations.length > 0 && (
-        <section aria-labelledby="variations-heading" className="flex flex-col gap-1">
-          <Heading as="h2" size="lg" id="variations-heading">
-            Variations
-          </Heading>
-          <ul className="flex flex-col divide-y divide-line">
-            {cocktail.variations.map((variation) => (
-              <li key={variation.name} className="py-1">
-                <span className="font-medium text-ink">{variation.name}.</span>{" "}
-                <span className="text-ink-muted">{variation.detail}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <footer className="flex flex-col gap-1 border-t border-line pt-2">
-        <p className="eyebrow text-ink-subtle">Sources</p>
-        <ul className="flex flex-wrap gap-x-2 gap-y-0.5 text-sm">
-          {cocktail.sources.map((source) => (
-            <li key={source.url}>
-              <TextLink href={source.url} target="_blank" rel="noopener noreferrer">
-                {source.name}
-                <ExternalLink
-                  aria-hidden
-                  size={14}
-                  strokeWidth={ICON_STROKE}
-                  className="ml-0.5 inline align-[-2px]"
-                />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </TextLink>
-            </li>
-          ))}
-        </ul>
-      </footer>
+      </div>
     </article>
   );
 }

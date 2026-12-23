@@ -1,26 +1,30 @@
-import { Check, Circle, Download, PenLine } from "lucide-react";
+import { Download } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
 
 import { appConfig } from "~/config/app.config";
 import { listCourses } from "~/content/curriculum";
 import {
+  AnswerMark,
   Button,
-  Card,
+  Confetti,
+  Disclosure,
   Field,
   Heading,
   ICON_STROKE,
   Input,
-  ProgressBar,
-  Skeleton,
+  Logo,
+  ProgressLine,
+  Row,
+  RowList,
   Text,
+  cn,
   useToast,
 } from "~/design-system";
 import { useExamStatuses } from "~/features/learn/hooks/use-exams";
 import { useCapstoneStatus } from "~/features/practice/hooks/use-capstone";
 import type { CertificateRecord } from "~/lib/db/records";
 import { saveFile } from "~/lib/files";
-import { tapFeedback } from "~/lib/native";
+import { successFeedback, tapFeedback } from "~/lib/native";
 
 import { useCertificate } from "../hooks/use-certificate";
 import {
@@ -31,12 +35,22 @@ import {
 } from "../services/certificate";
 import { certificateEligibility, type Eligibility } from "../services/eligibility";
 
-/** The certificate as it prints, laid out to mirror the PDF. */
-function CertificatePreview({ certificate }: { certificate: CertificateRecord }) {
+/** The certificate as it prints, laid out to mirror the PDF. It rises, then the seal lands. */
+function CertificatePreview({
+  certificate,
+  arriving,
+}: {
+  certificate: CertificateRecord;
+  /** Just issued, on this screen. */
+  arriving: boolean;
+}) {
   return (
     <figure
       aria-label="Certificate preview"
-      className="flex flex-col items-center gap-1.5 rounded-base border-2 border-accent bg-raised p-1 text-center"
+      className={cn(
+        "flex flex-col items-center gap-1.5 rounded-base border-2 border-accent bg-raised p-1 text-center",
+        arriving && "animate-present",
+      )}
     >
       <div className="flex w-full flex-col items-center gap-1.5 rounded-base border border-brass px-2 py-4">
         <p className="text-caption font-semibold tracking-(--text-caption--letter-spacing) text-accent-text uppercase">
@@ -48,6 +62,14 @@ function CertificatePreview({ certificate }: { certificate: CertificateRecord })
           {certificate.displayName}
         </p>
         <p className="max-w-60 text-base text-ink">{CERTIFICATE_STATEMENT}</p>
+        <span
+          className={cn(
+            "inline-flex size-9 items-center justify-center rounded-full border border-brass outline-1 outline-offset-2 outline-brass",
+            arriving && "animate-stamp",
+          )}
+        >
+          <Logo className="size-7" />
+        </span>
         <p className="pt-1 text-sm text-ink">
           Issued {certificateDateFormat.format(new Date(certificate.issuedAt))}
         </p>
@@ -63,54 +85,41 @@ function CertificatePreview({ certificate }: { certificate: CertificateRecord })
 }
 
 function Requirements({ eligibility }: { eligibility: Eligibility }) {
+  const outstanding = eligibility.requirements.filter((requirement) => !requirement.done);
+  const done = eligibility.requirements.filter((requirement) => requirement.done);
   return (
-    <section aria-labelledby="requirements-heading" className="flex flex-col gap-1.5">
-      <Heading as="h2" size="lg" id="requirements-heading">
-        Requirements
-      </Heading>
-      <ProgressBar
-        label={`${String(eligibility.done)} of ${String(eligibility.total)} complete`}
-        value={eligibility.done}
-        max={eligibility.total}
-        tone={eligibility.eligible ? "brass" : "accent"}
-      />
-      <ul
-        aria-labelledby="requirements-heading"
-        className="flex flex-col divide-y divide-line border-y border-line"
-      >
-        {eligibility.requirements.map((requirement) => (
-          <li key={requirement.id} className="flex items-center gap-1.5 py-1">
-            {requirement.done ? (
-              <Check
-                aria-hidden
-                size={20}
-                strokeWidth={ICON_STROKE}
-                className="shrink-0 text-success"
-              />
-            ) : (
-              <Circle
-                aria-hidden
-                size={20}
-                strokeWidth={ICON_STROKE}
-                className="shrink-0 text-ink-subtle"
-              />
-            )}
-            <span className="flex-1 text-base text-ink">
-              {requirement.done ? (
-                requirement.label
-              ) : (
-                <Link
-                  to={requirement.to}
-                  className="underline decoration-1 underline-offset-[3px] hover:decoration-2"
-                >
+    <section aria-labelledby="requirements-heading" className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
+        <Heading as="h2" size="lg" id="requirements-heading">
+          {`${String(eligibility.done)} of ${String(eligibility.total)} done`}
+        </Heading>
+        <ProgressLine
+          label={`${String(eligibility.done)} of ${String(eligibility.total)} complete`}
+          value={eligibility.done}
+          max={eligibility.total}
+        />
+      </div>
+      {outstanding.length > 0 && (
+        <RowList label="Still to pass">
+          {outstanding.map((requirement) => (
+            <Row key={requirement.id} to={requirement.to} title={requirement.label} />
+          ))}
+        </RowList>
+      )}
+      {done.length > 0 && (
+        <div className="border-t border-line">
+          <Disclosure title="Passed">
+            <ul className="flex flex-col gap-1.5">
+              {done.map((requirement) => (
+                <li key={requirement.id} className="flex items-center gap-1.5 text-ink">
+                  <AnswerMark kind="right" size={20} />
                   {requirement.label}
-                </Link>
-              )}
-            </span>
-            <span className="sr-only">{requirement.done ? "(done)" : "(not yet)"}</span>
-          </li>
-        ))}
-      </ul>
+                </li>
+              ))}
+            </ul>
+          </Disclosure>
+        </div>
+      )}
     </section>
   );
 }
@@ -157,7 +166,7 @@ function NameForm({
           onChange={(event) => setName(event.target.value)}
         />
       </Field>
-      <Button type="submit" className="self-start">
+      <Button type="submit" size="xl">
         {submitLabel}
       </Button>
     </form>
@@ -175,13 +184,14 @@ export function CertificateView() {
   const { show } = useToast();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
 
   if (
     exams.status === "loading" ||
     capstone.status === "loading" ||
     certificate.status === "loading"
   ) {
-    return <Skeleton className="h-40" />;
+    return null;
   }
   if (exams.status === "error" || capstone.status === "error" || certificate.status === "error") {
     return (
@@ -195,7 +205,10 @@ export function CertificateView() {
   const issued = certificate.data;
 
   async function issue(name: string) {
-    tapFeedback();
+    const first = issued === undefined;
+    if (first) successFeedback();
+    else tapFeedback();
+    setCelebrating(first);
     await save(issueCertificate(name, issued));
     setEditing(false);
   }
@@ -217,59 +230,54 @@ export function CertificateView() {
   return (
     <div className="flex flex-col gap-4">
       {issued ? (
-        <section aria-labelledby="your-certificate" className="flex flex-col gap-2">
-          <Heading as="h2" size="lg" id="your-certificate">
-            Your certificate
-          </Heading>
-          <CertificatePreview certificate={issued} />
-          <div className="flex flex-wrap gap-1">
-            <Button
-              disabled={saving}
-              onClick={() => void savePdf(issued)}
-              leadingIcon={<Download aria-hidden size={18} strokeWidth={ICON_STROKE} />}
-            >
-              {saving ? "Preparing…" : "Save or share PDF"}
-            </Button>
-            {!editing && (
-              <Button
-                variant="ghost"
-                onClick={() => setEditing(true)}
-                leadingIcon={<PenLine aria-hidden size={18} strokeWidth={ICON_STROKE} />}
-              >
-                Correct the name
-              </Button>
-            )}
-          </div>
-          {editing && (
-            <Card className="flex flex-col gap-1">
-              <Text size="sm" tone="muted">
+        <section aria-label="Your certificate" className="flex flex-col gap-2.5">
+          {celebrating && <Confetti />}
+          <CertificatePreview certificate={issued} arriving={celebrating} />
+          <Button
+            size="xl"
+            disabled={saving}
+            onClick={() => void savePdf(issued)}
+            leadingIcon={<Download aria-hidden size={20} strokeWidth={ICON_STROKE} />}
+          >
+            {saving ? "Preparing…" : "Save or share PDF"}
+          </Button>
+          {editing ? (
+            <div className="flex flex-col gap-1.5 pt-2">
+              <p className="text-base text-ink-muted">
                 The certificate keeps its ID and is reissued with today's date.
-              </Text>
+              </p>
               <NameForm
                 initial={issued.displayName}
                 submitLabel="Reissue certificate"
                 onSubmit={(n) => void issue(n)}
               />
-            </Card>
+            </div>
+          ) : (
+            <Button variant="ghost" size="lg" onClick={() => setEditing(true)}>
+              Correct the name
+            </Button>
           )}
         </section>
       ) : eligibility.eligible ? (
-        <Card
-          as="section"
-          aria-labelledby="issue-heading"
-          className="flex flex-col gap-1.5 border-brass"
-        >
-          <Heading as="h2" size="md" id="issue-heading">
-            You've earned your certificate
-          </Heading>
-          <Text tone="muted">
-            Every exam and the Service Sim, passed. Enter your name to issue it.
-          </Text>
+        <section aria-labelledby="issue-heading" className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-0.5">
+            <Heading as="h2" size="lg" id="issue-heading">
+              You've earned it
+            </Heading>
+            <p className="text-lg text-ink-muted">
+              Every exam and the Service Sim, passed. Add your name to issue it.
+            </p>
+          </div>
           <NameForm initial="" submitLabel="Issue certificate" onSubmit={(n) => void issue(n)} />
-        </Card>
-      ) : null}
+        </section>
+      ) : (
+        <p className="text-lg text-ink-muted">
+          Pass every course exam and the Service Sim. Your certificate is made on this device, with
+          your name and the date.
+        </p>
+      )}
 
-      <Requirements eligibility={eligibility} />
+      {!issued && <Requirements eligibility={eligibility} />}
     </div>
   );
 }

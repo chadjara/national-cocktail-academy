@@ -15,6 +15,7 @@ export default [
   route("practice/math", "routes/practice-math.tsx"),
   route("library", "routes/library.tsx"),
   route("library/:cocktailId", "routes/library-cocktail.tsx"),
+  route("saved", "routes/saved.tsx"),
   route("my-bar", "routes/my-bar.tsx"),
   route("settings", "routes/settings.tsx"),
   route("credits", "routes/credits.tsx"),

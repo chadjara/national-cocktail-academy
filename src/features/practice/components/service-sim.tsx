@@ -1,33 +1,23 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  MessageSquareQuote,
-  Timer,
-  Trophy,
-  TriangleAlert,
-  X,
-} from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
 import type { GuestMoment } from "~/content/service-sim";
 import {
-  Badge,
+  AnswerMark,
   Button,
-  Card,
-  Display,
-  Eyebrow,
-  Heading,
-  ICON_STROKE,
-  ProgressBar,
-  Text,
-  TicketCard,
+  CountUp,
+  Disclosure,
+  JudgedList,
+  Medal,
+  ResultHeader,
+  StepFooter,
+  StepHeading,
+  StepScreen,
 } from "~/design-system";
-import { ChoiceWithFeedback } from "~/features/learn/components/choice-with-feedback";
+import { judge, outcomeFeedback } from "~/features/learn/services/outcomes";
 import { useUnits } from "~/features/library/hooks/use-units";
 import { useLiveQuery } from "~/lib/db/use-live-query";
-import { tapFeedback } from "~/lib/native";
+import { errorFeedback, selectFeedback, successFeedback, tapFeedback } from "~/lib/native";
 
 import { useCapstoneStatus, useSaveCapstone } from "../hooks/use-capstone";
 import { reviewRepository } from "../repositories/review-repository";
@@ -48,7 +38,10 @@ import {
   type TicketAnswer,
   type TicketScore,
 } from "../services/speed-round";
+import { DrillIntro } from "./drill-intro";
 import { Clock, TicketBuilder, TicketResult } from "./ticket-builder";
+
+const close = { to: "/learn", label: "Leave the shift" };
 
 type Phase =
   | { kind: "ready" }
@@ -98,6 +91,8 @@ export function ServiceSim() {
     if (phase.kind !== "working") return;
     setBanked((ms) => ms + Date.now() - phase.startedAt);
     setOutcomes((list) => [...list, outcome]);
+    if (outcome.kind === "moment" && outcome.choice.outcome === "unsafe") errorFeedback();
+    else selectFeedback();
     setPhase({ kind: "feedback" });
   }
 
@@ -113,227 +108,188 @@ export function ServiceSim() {
         : { kind: "moment", outcome: o.choice.outcome },
     );
     const score = scoreShift(events, results);
+    if (score.passed) successFeedback();
+    else tapFeedback();
     void save({ ...score, durationMs: Math.round(banked), finishedAt: new Date().toISOString() });
     setPhase({ kind: "finished", score });
   }
 
-  const back = (
-    <Button variant="ghost" asChild>
-      <Link to="/learn" className="-ml-1 self-start">
-        <ArrowLeft aria-hidden size={18} strokeWidth={ICON_STROKE} />
-        Learn
-      </Link>
-    </Button>
-  );
-
   if (phase.kind === "ready") {
     const best = status.status === "ready" ? status.data.best : undefined;
+    const passed = status.status === "ready" && status.data.passed;
     return (
-      <div className="flex flex-col gap-3">
-        {back}
-        <header className="flex max-w-80 flex-col gap-1">
-          <Eyebrow tone="accent">Capstone</Eyebrow>
-          <Display size="lg">The Service Sim</Display>
-          <Text size="lg" tone="muted">
-            A shift behind the bar: {SHIFT_TICKETS} drink tickets to build from memory, with{" "}
-            {SHIFT_MOMENTS} guest situations landing between them. Pass with {PASS_PERCENT}% or
-            better and no unsafe calls. The clock runs and your time is kept as a personal best, but
-            you pass on accuracy, not speed.
-          </Text>
-        </header>
-        {status.status === "ready" && status.data.attempts > 0 && best && (
-          <Card padding="sm" className="flex items-center gap-1.5 self-start">
-            <Trophy
-              aria-hidden
-              size={20}
-              strokeWidth={ICON_STROKE}
-              className={status.data.passed ? "text-brass" : "text-ink-subtle"}
-            />
-            <Text size="sm">
-              {status.data.passed ? "Passed" : "Not passed yet"} · best{" "}
-              {Math.round((best.score / best.total) * 100)}% in {formatDuration(best.durationMs)}
-            </Text>
-          </Card>
-        )}
-        <Button
-          size="lg"
-          className="self-start"
-          onClick={start}
-          disabled={learned.status === "loading"}
+      <StepScreen close={{ to: "/learn", label: "Back to Learn" }} stepKey="intro">
+        <DrillIntro
+          title="Service Sim"
+          best={
+            best &&
+            `${passed ? "Already passed. " : ""}Your best is ${String(Math.round((best.score / best.total) * 100))}% in ${formatDuration(best.durationMs)}.`
+          }
         >
-          <Timer aria-hidden size={18} strokeWidth={ICON_STROKE} />
-          Start the shift
-        </Button>
-      </div>
+          A full shift: {SHIFT_TICKETS} drinks from memory, and {SHIFT_MOMENTS} guests who need the
+          right call. You need {PASS_PERCENT}% and no unsafe calls. Accuracy counts, not speed.
+        </DrillIntro>
+        <StepFooter>
+          <Button size="xl" fullWidth onClick={start} disabled={learned.status === "loading"}>
+            Start the shift
+          </Button>
+        </StepFooter>
+      </StepScreen>
     );
   }
 
   if (phase.kind === "finished") {
     const { score } = phase;
     return (
-      <div className="flex flex-col gap-3">
-        {back}
-        <header className="flex flex-col gap-1" aria-live="polite">
-          <Eyebrow tone="accent">Shift over</Eyebrow>
-          <Display size="lg">{score.percent}%</Display>
-          <Text size="lg" tone="muted">
-            {score.score} of {score.total} points in {formatDuration(banked)}.
-          </Text>
-          <div>
-            {score.passed ? (
-              <Badge tone="brass" icon={<Trophy aria-hidden size={14} strokeWidth={ICON_STROKE} />}>
-                Service Sim passed
-              </Badge>
-            ) : (
-              <Badge tone="warning">Not passed yet</Badge>
-            )}
-          </div>
-          {!score.passed && (
-            <Text tone="muted" className="flex items-start gap-1 pt-1">
-              <TriangleAlert
-                aria-hidden
-                size={18}
-                strokeWidth={ICON_STROKE}
-                className="mt-0.5 shrink-0 text-warning"
-              />
-              {score.unsafe
-                ? "You made an unsafe call with a guest. A shift with an unsafe call doesn't pass, whatever the score."
-                : `The pass mark is ${String(PASS_PERCENT)}%. Brush up on the specs you missed, then run another shift.`}
-            </Text>
-          )}
-        </header>
-        <ol
-          aria-label="Your shift"
-          className="flex flex-col divide-y divide-line border-y border-line"
+      <StepScreen
+        close={{ to: "/learn", label: "Back to Learn" }}
+        stepKey="finished"
+        direction="forward"
+      >
+        <ResultHeader
+          mark={
+            score.passed && (
+              <Medal>
+                <AnswerMark kind="right" size={44} className="text-canvas" />
+              </Medal>
+            )
+          }
+          score={<CountUp value={score.percent} suffix="%" />}
+          title={score.passed ? "Service Sim passed" : "Not passed yet"}
         >
-          {events.map((e, i) => {
-            const outcome = outcomes[i];
-            const right =
-              outcome?.kind === "ticket"
-                ? outcome.score.points === POINTS_PER_TICKET
-                : outcome?.kind === "moment" && outcome.choice.outcome === "best";
-            return (
-              <li key={i} className="flex items-center gap-1.5 py-1 text-sm">
-                {right ? (
-                  <Check
-                    aria-hidden
-                    size={18}
-                    strokeWidth={ICON_STROKE}
-                    className="shrink-0 text-success"
-                  />
-                ) : (
-                  <X
-                    aria-hidden
-                    size={18}
-                    strokeWidth={ICON_STROKE}
-                    className="shrink-0 text-danger"
-                  />
-                )}
-                <span className="flex-1 text-ink">
-                  {e.kind === "ticket" ? e.ticket.name : "Guest moment"}
-                </span>
-                <span className="text-ink-muted tabular">
-                  {outcome?.kind === "ticket"
-                    ? `${String(outcome.score.points)}/${String(POINTS_PER_TICKET)}`
-                    : outcome?.kind === "moment"
-                      ? outcome.choice.outcome === "unsafe"
-                        ? "Unsafe"
-                        : `${String(outcome.choice.outcome === "best" ? 2 : 1)}/${String(POINTS_PER_MOMENT)}`
-                      : ""}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="flex flex-wrap gap-1">
-          {score.passed && (
-            <Button asChild>
-              <Link to="/certificate">See your certificate</Link>
-            </Button>
-          )}
-          <Button variant={score.passed ? "secondary" : "primary"} onClick={start}>
-            Start a new shift
-          </Button>
+          {score.passed
+            ? `${String(score.score)} of ${String(score.total)} points in ${formatDuration(banked)}.`
+            : score.unsafe
+              ? "One call with a guest was unsafe. A shift with an unsafe call doesn't pass, whatever the score."
+              : `You need ${String(PASS_PERCENT)}%. Go over the drinks you missed, then run another shift.`}
+        </ResultHeader>
+        <div className="border-t border-line">
+          <Disclosure title="Your shift, start to finish">
+            <ol aria-label="Your shift" className="flex flex-col gap-1.5">
+              {events.map((e, i) => {
+                const outcome = outcomes[i];
+                const right =
+                  outcome?.kind === "ticket"
+                    ? outcome.score.points === POINTS_PER_TICKET
+                    : outcome?.kind === "moment" && outcome.choice.outcome === "best";
+                return (
+                  <li key={i} className="flex items-center gap-1.5">
+                    <AnswerMark kind={right ? "right" : "wrong"} size={20} />
+                    <span className="flex-1 text-ink">
+                      {e.kind === "ticket" ? e.ticket.name : "A guest who needed you"}
+                    </span>
+                    <span className="tabular">
+                      {outcome?.kind === "ticket"
+                        ? `${String(outcome.score.points)} of ${String(POINTS_PER_TICKET)}`
+                        : outcome?.choice.outcome === "unsafe"
+                          ? "Unsafe"
+                          : `${outcome?.choice.outcome === "best" ? "2" : "1"} of ${String(POINTS_PER_MOMENT)}`}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </Disclosure>
         </div>
-      </div>
+        <StepFooter>
+          <div className="flex flex-col gap-1">
+            {score.passed && (
+              <Button size="xl" fullWidth asChild>
+                <Link to="/certificate" viewTransition>
+                  Your certificate
+                </Link>
+              </Button>
+            )}
+            <Button
+              size={score.passed ? "lg" : "xl"}
+              variant={score.passed ? "ghost" : "primary"}
+              fullWidth
+              onClick={start}
+            >
+              Work another shift
+            </Button>
+          </div>
+        </StepFooter>
+      </StepScreen>
     );
   }
 
   if (!event) return null;
   const outcome = outcomes[index];
-  const label = `Shift · ${String(index + 1)} of ${String(events.length)}`;
-  const meta =
-    phase.kind === "working" ? (
-      <Clock startedAt={phase.startedAt} banked={banked} />
-    ) : (
-      formatDuration(banked)
-    );
+  const nextButton = (
+    <Button size="xl" fullWidth disabled={phase.kind !== "feedback"} onClick={next}>
+      {index + 1 < events.length ? "Next" : "End the shift"}
+    </Button>
+  );
 
-  return (
-    <div className="flex flex-col gap-3">
-      {back}
-      <ProgressBar label={label} value={index} max={events.length} />
-      {event.kind === "ticket" ? (
+  let step;
+  if (event.kind === "ticket") {
+    step =
+      phase.kind === "feedback" && outcome?.kind === "ticket" ? (
         <>
-          <TicketCard label={label} meta={meta} title={event.ticket.name} />
-          {phase.kind === "feedback" && outcome?.kind === "ticket" ? (
-            <div className="flex flex-col gap-2">
-              <Heading as="h2" size="md">
-                {outcome.score.points === POINTS_PER_TICKET
-                  ? "Perfect build"
-                  : `${String(outcome.score.points)} of ${String(POINTS_PER_TICKET)} points`}
-              </Heading>
-              <TicketResult ticket={event.ticket} answer={outcome.answer} score={outcome.score} />
-            </div>
-          ) : (
-            <TicketBuilder
-              key={`${event.ticket.cocktailId}-${String(index)}`}
-              ticket={event.ticket}
-              onSubmit={(answer) =>
-                record({ kind: "ticket", answer, score: scoreTicket(event.ticket, answer) })
-              }
-            />
-          )}
+          <TicketResult ticket={event.ticket} answer={outcome.answer} score={outcome.score} />
+          <StepFooter>{nextButton}</StepFooter>
         </>
       ) : (
-        <Card as="section" aria-labelledby="moment-heading" className="flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <Eyebrow tone="accent">Guest moment</Eyebrow>
-            <span className="text-caption text-ink-subtle tabular">{meta}</span>
-          </div>
-          <Heading as="h2" size="sm" id="moment-heading" className="sr-only">
-            Guest moment
-          </Heading>
-          <blockquote className="flex gap-1.5 rounded-base bg-sunken p-1.5 text-base text-ink">
-            <MessageSquareQuote
-              aria-hidden
-              size={20}
-              strokeWidth={ICON_STROKE}
-              className="mt-0.5 shrink-0 text-ink-subtle"
-            />
-            <span>{event.moment.situation}</span>
-          </blockquote>
-          <p id="moment-question" className="text-sm font-semibold text-ink">
-            What do you do?
-          </p>
-          <ChoiceWithFeedback
-            key={`${event.moment.id}-${String(index)}`}
-            labelledBy="moment-question"
-            choices={event.moment.choices}
-            picked={outcome?.kind === "moment" ? outcome.choice : null}
-            onPick={(choice) => {
-              tapFeedback();
-              record({ kind: "moment", choice });
-            }}
-          />
-        </Card>
-      )}
-      {phase.kind === "feedback" && (
-        <Button className="self-start" onClick={next}>
-          {index + 1 < events.length ? "Next" : "End the shift"}
-          <ArrowRight aria-hidden size={18} strokeWidth={ICON_STROKE} />
-        </Button>
-      )}
-    </div>
+        <TicketBuilder
+          ticket={event.ticket}
+          onSubmit={(answer) =>
+            record({ kind: "ticket", answer, score: scoreTicket(event.ticket, answer) })
+          }
+        />
+      );
+  } else {
+    const { choices, situation } = event.moment;
+    const choice = outcome?.kind === "moment" ? outcome.choice : undefined;
+    step = (
+      <div className="flex flex-col gap-3">
+        <StepHeading id="moment" size="sm">
+          {situation}
+        </StepHeading>
+        <p className="text-base font-medium text-ink-muted">What do you do?</p>
+        <JudgedList
+          labelledBy="moment"
+          choices={judge(choices)}
+          picked={choice && choices.indexOf(choice)}
+          onPick={(i) => {
+            const picked = choices[i];
+            if (picked) record({ kind: "moment", choice: picked });
+          }}
+        />
+        <StepFooter
+          {...(choice
+            ? {
+                tone: outcomeFeedback[choice.outcome].tone,
+                feedback: { title: outcomeFeedback[choice.outcome].title, text: choice.feedback },
+              }
+            : {})}
+        >
+          {nextButton}
+        </StepFooter>
+      </div>
+    );
+  }
+
+  return (
+    <StepScreen
+      close={close}
+      progress={{
+        label: `Shift: ${String(index + 1)} of ${String(events.length)}`,
+        value: index + (phase.kind === "feedback" ? 1 : 0),
+        max: events.length,
+      }}
+      meta={
+        phase.kind === "working" ? (
+          <Clock startedAt={phase.startedAt} banked={banked} />
+        ) : (
+          formatDuration(banked)
+        )
+      }
+      // A guest moment keeps its screen when it's answered; a ticket turns to its result.
+      stepKey={event.kind === "ticket" ? `${String(index)}-${phase.kind}` : String(index)}
+      direction="forward"
+    >
+      {step}
+    </StepScreen>
   );
 }

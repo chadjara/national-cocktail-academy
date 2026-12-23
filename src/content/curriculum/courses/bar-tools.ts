@@ -211,9 +211,9 @@ export const barTools: CourseInput = {
         ),
         ask(
           "About how much is one barspoon?",
-          "5 ml, about a teaspoon",
-          ["15 ml, about a tablespoon", "10 ml, about two teaspoons", "1 ml, a few drops"],
-          "A barspoon holds about 5 ml (⅙ oz). Recipes use it for strong ingredients like maraschino or absinthe.",
+          "About a teaspoon (5 ml)",
+          ["About a tablespoon (15 ml)", "About an ounce (30 ml)", "A few drops (1 ml)"],
+          "A barspoon holds about a teaspoon (5 ml). Recipes use it for strong ingredients like maraschino or absinthe.",
         ),
         situation(
           "While you stir a Manhattan, the ice clatters loudly and chips against the glass. What's the fix?",
@@ -310,10 +310,14 @@ export const barTools: CourseInput = {
           "There's no single shelf life for a syrup. Rich syrup keeps longer than 1:1 because the extra sugar slows spoilage, and fruit or herb syrups spoil fastest. Follow your bar's written prep guide, and date everything so you can.",
         ),
         ask(
-          "A spec calls for 15 ml of simple syrup and you only have rich (2:1) syrup. What's closest?",
-          "About 10 ml of rich syrup",
-          ["15 ml of rich syrup", "30 ml of rich syrup", "15 ml of rich syrup plus 15 ml of water"],
-          "Rich syrup has roughly half again as much sugar per milliliter as 1:1, so about two-thirds the volume gives the same sweetness. Taste and adjust.",
+          "A spec calls for 22.5 ml of simple syrup and you only have rich (2:1) syrup. What's closest?",
+          "About 15 ml of rich syrup",
+          [
+            "22.5 ml of rich syrup",
+            "45 ml of rich syrup",
+            "22.5 ml of rich syrup plus 22.5 ml of water",
+          ],
+          "Rich syrup has roughly half again as much sugar as 1:1 for the same pour, so about two-thirds the volume gives the same sweetness. Taste and adjust.",
         ),
         situation(
           "At the start of your shift you find an unlabeled bottle of syrup in the fridge. What do you do?",

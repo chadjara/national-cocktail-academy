@@ -27,6 +27,7 @@ export const routes = [
   "/library/negroni",
   "/library/ramos-fizz",
   "/my-bar",
+  "/saved",
   "/learn",
   "/learn/bar-tools",
   "/learn/bar-tools/strainers",

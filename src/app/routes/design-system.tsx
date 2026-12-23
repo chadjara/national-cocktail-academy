@@ -33,9 +33,8 @@ export default function DesignSystemRoute() {
   return (
     <>
       <PageHeader
-        eyebrow="Reference"
         title="Design system"
-        lede="The tokens, type and components every screen is built from. Restrained and editorial, like a well-run bar's menu."
+        lede="The tokens, type and components every screen is built from."
       />
       <nav aria-label="On this page" className="pb-4">
         <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">

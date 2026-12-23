@@ -53,12 +53,200 @@
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
+      /* Moving animations are swapped for fades in tokens.css. */
+      animation-duration: 180ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
   }
+}
+
+/*
+ * The one press effect: down at once under the finger, back on a spring.
+ * `press` is for buttons and icons, `press-soft` for rows and pictures, which
+ * are larger and would look jumpy at the same scale.
+ */
+@utility press {
+  transition:
+    transform 420ms var(--ease-spring),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+  touch-action: manipulation;
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.96);
+    transition-duration: 90ms;
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+@utility press-soft {
+  transition:
+    transform 420ms var(--ease-spring),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+  touch-action: manipulation;
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.985);
+    transition-duration: 90ms;
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+/*
+ * Screen changes (React Router's viewTransition). <html data-nav> says which
+ * way: "forward" pushes in from the right, "back" returns, "tab" crossfades.
+ * The tab bar has its own layer, so it stays still while screens move.
+ */
+@utility vt-tab-bar {
+  view-transition-name: tab-bar;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--duration-glide);
+  animation-timing-function: var(--ease-glide);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-glide);
+  animation-timing-function: var(--ease-glide);
+  mix-blend-mode: normal;
+}
+::view-transition-group(tab-bar) {
+  z-index: 10;
+  /* The bar's blur would otherwise smear whatever slides in underneath it. */
+  backdrop-filter: none !important;
+}
+::view-transition-old(tab-bar):only-child {
+  animation: tab-bar-out var(--duration-glide) var(--ease-glide) both;
+}
+::view-transition-new(tab-bar):only-child {
+  animation: tab-bar-in var(--duration-glide) var(--ease-glide) both;
+}
+:root[data-nav="tab"]::view-transition-old(root) {
+  animation: vt-fade-out 120ms var(--ease-out) both;
+}
+:root[data-nav="tab"]::view-transition-new(root) {
+  animation: vt-fade-in 220ms var(--ease-out) both;
+}
+:root[data-nav="forward"]::view-transition-old(root) {
+  animation-name: vt-recede;
+}
+:root[data-nav="forward"]::view-transition-new(root) {
+  animation-name: vt-enter;
+}
+:root[data-nav="back"]::view-transition-old(root) {
+  animation-name: vt-leave;
+  z-index: 1;
+}
+:root[data-nav="back"]::view-transition-new(root) {
+  animation-name: vt-return;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-enter {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes vt-recede {
+  to {
+    transform: translate3d(-28%, 0, 0);
+    filter: brightness(0.82);
+  }
+}
+@keyframes vt-leave {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes vt-return {
+  from {
+    transform: translate3d(-28%, 0, 0);
+    filter: brightness(0.82);
+  }
+}
+@keyframes tab-bar-out {
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+@keyframes tab-bar-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+/*
+ * Opening a drink: its picture glides from the list to the top of the recipe,
+ * and back again, while the screens fade around it.
+ */
+:root[data-nav="open"]::view-transition-old(root),
+:root[data-nav="close"]::view-transition-old(root) {
+  animation: vt-fade-out 160ms var(--ease-out) both;
+}
+:root[data-nav="open"]::view-transition-new(root),
+:root[data-nav="close"]::view-transition-new(root) {
+  animation: vt-fade-in 320ms var(--ease-out) both;
+}
+::view-transition-group(drink-picture) {
+  overflow: clip;
+  border-radius: 14px;
+  z-index: 5;
+}
+::view-transition-old(drink-picture),
+::view-transition-new(drink-picture) {
+  /* Both crops fill the moving frame, so the drink never squashes. */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 240ms;
+}
+
+/* The recipe's picture drifts a little slower than the page, where supported. */
+@utility drift {
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: drift linear both;
+      animation-timeline: scroll();
+      animation-range: 0 60vh;
+    }
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate3d(0, 9%, 0) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The gold logo, for pictures and the brand color in either theme. */
+@utility logo-gold {
+  --logo-deep: #8a6129;
+  --logo-mid: #bd9047;
+  --logo-light: #dcb673;
+  --logo-shine: #fbedc9;
 }
 
 @utility font-display-optical {

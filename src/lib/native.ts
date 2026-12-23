@@ -1,4 +1,4 @@
-import { Haptics, ImpactStyle } from "@capacitor/haptics";
+import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { Share } from "@capacitor/share";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { StatusBar, Style } from "@capacitor/status-bar";
@@ -15,6 +15,24 @@ import { isNativeApp } from "./platform";
 export function tapFeedback(): void {
   if (!isNativeApp()) return;
   Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
+}
+
+/** The softest tick: moving between tabs, steps and options. */
+export function selectFeedback(): void {
+  if (!isNativeApp()) return;
+  Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
+}
+
+/** A right answer, or something finished. */
+export function successFeedback(): void {
+  if (!isNativeApp()) return;
+  Haptics.notification({ type: NotificationType.Success }).catch(() => undefined);
+}
+
+/** A wrong answer. Distinct from success without looking at the screen. */
+export function errorFeedback(): void {
+  if (!isNativeApp()) return;
+  Haptics.notification({ type: NotificationType.Error }).catch(() => undefined);
 }
 
 export type SharePayload = { title: string; text: string };

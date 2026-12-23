@@ -1,24 +1,20 @@
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
 import {
-  Badge,
+  AnswerMark,
   Button,
-  Card,
-  Display,
-  Eyebrow,
+  CountUp,
   Field,
-  Heading,
-  ICON_STROKE,
   Input,
-  ProgressBar,
-  StepList,
-  Text,
+  ResultHeader,
+  StepFooter,
+  StepHeading,
+  StepScreen,
 } from "~/design-system";
-import { tapFeedback } from "~/lib/native";
+import { errorFeedback, successFeedback, tapFeedback } from "~/lib/native";
 
-import { useRecordRun } from "../hooks/use-runs";
+import { useRecordRun, useRuns } from "../hooks/use-runs";
 import {
   formatAnswer,
   isCorrect,
@@ -26,6 +22,9 @@ import {
   parseAnswer,
   type MathProblem,
 } from "../services/bar-math";
+import { DrillIntro } from "./drill-intro";
+
+const close = { to: "/practice", label: "Back to Practice" };
 
 const unitHint: Record<MathProblem["unit"], string> = {
   $: "In dollars, like 1.42",
@@ -37,11 +36,13 @@ const unitHint: Record<MathProblem["unit"], string> = {
 /** Bar Math: five problems on different topics, each with a worked solution once answered. */
 export function BarMath() {
   const record = useRecordRun();
+  const stats = useRuns("bar-math");
   const [problems, setProblems] = useState(() => makeProblemSet(String(Date.now())));
   const [index, setIndex] = useState(0);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<boolean[]>([]);
+  const [started, setStarted] = useState(false);
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const problem = problems[index];
   const answered = results.length > index;
@@ -56,8 +57,10 @@ export function BarMath() {
       return;
     }
     setError(null);
-    tapFeedback();
-    const next = [...results, isCorrect(problem, value)];
+    const right = isCorrect(problem, value);
+    if (right) successFeedback();
+    else errorFeedback();
+    const next = [...results, right];
     setResults(next);
     if (next.length === problems.length) {
       record({
@@ -69,129 +72,145 @@ export function BarMath() {
     }
   }
 
-  function restart() {
+  function start() {
+    tapFeedback();
     setProblems(makeProblemSet(String(Date.now())));
     setIndex(0);
     setInput("");
     setResults([]);
     setStartedAt(Date.now());
+    setStarted(true);
   }
 
-  const back = (
-    <Button variant="ghost" asChild>
-      <Link to="/practice" className="-ml-1 self-start">
-        <ArrowLeft aria-hidden size={18} strokeWidth={ICON_STROKE} />
-        Practice
-      </Link>
-    </Button>
-  );
-
-  if (!problem) {
+  if (!started) {
+    const best = stats.status === "ready" ? stats.data.best : undefined;
     return (
-      <div className="flex flex-col gap-3">
-        {back}
-        <header className="flex flex-col gap-1">
-          <Eyebrow tone="accent">Bar Math</Eyebrow>
-          <Display size="lg">
-            {correct} of {problems.length}
-          </Display>
-          <Text size="lg" tone="muted">
-            {correct === problems.length
-              ? "Every one right. You can price a menu and order the bar."
-              : "Work through the solutions above for any you missed, then try a new set."}
-          </Text>
-        </header>
-        <ul aria-label="Topics" className="flex flex-col divide-y divide-line border-y border-line">
-          {problems.map((p, i) => (
-            <li key={p.id} className="flex items-center justify-between gap-2 py-1 text-sm">
-              <span className="text-ink">{p.topic}</span>
-              {results[i] ? (
-                <Badge tone="success">Right</Badge>
-              ) : (
-                <Badge tone="danger">Missed: {formatAnswer(p)}</Badge>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap gap-1">
-          <Button onClick={restart}>New set</Button>
-          <Button variant="secondary" asChild>
-            <Link to="/practice">Back to Practice</Link>
+      <StepScreen close={close} stepKey="intro">
+        <DrillIntro
+          title="Bar Math"
+          best={best && `Your best is ${String(best.score)} of ${String(best.total)}.`}
+        >
+          Five problems: pour cost, pricing, batches and par. Each one shows how to work it out.
+        </DrillIntro>
+        <StepFooter>
+          <Button size="xl" fullWidth onClick={start}>
+            Start
           </Button>
-        </div>
-      </div>
+        </StepFooter>
+      </StepScreen>
     );
   }
 
-  return (
-    <div className="flex flex-col gap-3">
-      {back}
-      <header className="flex max-w-80 flex-col gap-1">
-        <Eyebrow tone="accent">Bar Math</Eyebrow>
-        <Display size="md">Run the numbers</Display>
-      </header>
-      <ProgressBar
-        label={`Problem ${String(index + 1)} of ${String(problems.length)}`}
-        value={index}
-        max={problems.length}
-      />
-      <Card as="section" aria-labelledby="problem" padding="lg" className="flex flex-col gap-2">
-        <Eyebrow tone="accent">{problem.topic}</Eyebrow>
-        <Heading as="h2" size="md" id="problem">
-          {problem.prompt}
-        </Heading>
-        <form onSubmit={submit} className="flex flex-col gap-1.5" noValidate>
-          <Field label="Your answer" hint={unitHint[problem.unit]} error={error ?? undefined}>
-            <Input
-              value={input}
-              inputMode="decimal"
-              autoComplete="off"
-              readOnly={answered}
-              onChange={(event) => setInput(event.target.value)}
-            />
-          </Field>
-          {!answered && (
-            <Button type="submit" className="self-start">
-              Check
+  if (!problem) {
+    return (
+      <StepScreen close={close} stepKey="finished" direction="forward">
+        <ResultHeader
+          score={
+            <>
+              <CountUp value={correct} />
+              <span className="text-display-sm text-ink-muted"> of {problems.length}</span>
+            </>
+          }
+          title={correct === problems.length ? "Every one right" : "Set complete"}
+        />
+        <ul aria-label="Topics" className="flex flex-col divide-y divide-line pt-2">
+          {problems.map((p, i) => (
+            <li key={p.id} className="flex items-center gap-2 py-1.5 text-lg">
+              <AnswerMark kind={results[i] ? "right" : "wrong"} size={22} />
+              <span className="flex-1 text-ink">
+                {p.topic}
+                <span className="sr-only">{results[i] ? ": right" : ": missed"}</span>
+              </span>
+              <span className="text-base text-ink-muted tabular">{formatAnswer(p)}</span>
+            </li>
+          ))}
+        </ul>
+        <StepFooter>
+          <div className="flex flex-col gap-1">
+            <Button size="xl" fullWidth onClick={start}>
+              New set
             </Button>
-          )}
-        </form>
-        <div aria-live="polite">
-          {answered && (
-            <div className="flex flex-col gap-1.5 border-t border-line pt-1.5">
-              <p className="flex items-center gap-1 text-base font-semibold">
-                {results[index] ? (
-                  <>
-                    <Check
-                      aria-hidden
-                      size={20}
-                      strokeWidth={ICON_STROKE}
-                      className="text-success"
-                    />
-                    <span className="text-success">Right: {formatAnswer(problem)}</span>
-                  </>
-                ) : (
-                  <>
-                    <X aria-hidden size={20} strokeWidth={ICON_STROKE} className="text-danger" />
-                    <span className="text-danger">The answer is {formatAnswer(problem)}</span>
-                  </>
-                )}
-              </p>
-              <StepList title="How to work it out" items={problem.solution} />
-              <Button
-                className="self-start"
-                onClick={() => {
-                  setIndex(index + 1);
-                  setInput("");
-                }}
-              >
-                {index + 1 < problems.length ? "Next problem" : "See your score"}
-                <ArrowRight aria-hidden size={18} strokeWidth={ICON_STROKE} />
-              </Button>
-            </div>
-          )}
-        </div>
-      </Card>
-    </div>
+            <Button size="lg" variant="ghost" fullWidth asChild>
+              <Link to="/practice" data-nav="back" viewTransition>
+                Back to Practice
+              </Link>
+            </Button>
+          </div>
+        </StepFooter>
+      </StepScreen>
+    );
+  }
+
+  const right = results[index] === true;
+  return (
+    <StepScreen
+      close={close}
+      progress={{
+        label: `Problem ${String(index + 1)} of ${String(problems.length)}`,
+        value: index + (answered ? 1 : 0),
+        max: problems.length,
+      }}
+      stepKey={`${String(index)}-${problem.id}`}
+      direction="forward"
+    >
+      <form id="problem-form" onSubmit={submit} className="flex flex-col gap-3" noValidate>
+        <StepHeading id="problem" size="sm">
+          {problem.prompt}
+        </StepHeading>
+        <Field label="Your answer" hint={unitHint[problem.unit]} error={error ?? undefined}>
+          <Input
+            value={input}
+            inputMode="decimal"
+            autoComplete="off"
+            readOnly={answered}
+            onChange={(event) => setInput(event.target.value)}
+          />
+        </Field>
+      </form>
+      {answered && (
+        <section
+          aria-labelledby="solution"
+          className="flex animate-step-forward flex-col gap-1 pt-3"
+        >
+          <h2 id="solution" className="text-lg font-semibold text-ink">
+            How to work it out
+          </h2>
+          <ol className="flex flex-col gap-1 text-lg text-ink-muted">
+            {problem.solution.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <StepFooter
+        {...(answered
+          ? {
+              tone: right ? "success" : "danger",
+              feedback: {
+                title: right ? "Correct" : `The answer is ${formatAnswer(problem)}`,
+                ...(right ? { text: formatAnswer(problem) } : {}),
+              },
+            }
+          : {})}
+      >
+        {answered ? (
+          <Button
+            key="next"
+            size="xl"
+            fullWidth
+            onClick={() => {
+              setIndex(index + 1);
+              setInput("");
+            }}
+          >
+            {index + 1 < problems.length ? "Next problem" : "See your score"}
+          </Button>
+        ) : (
+          <Button key="check" size="xl" fullWidth type="submit" form="problem-form">
+            Check
+          </Button>
+        )}
+      </StepFooter>
+    </StepScreen>
   );
 }

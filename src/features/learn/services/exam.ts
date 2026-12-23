@@ -2,7 +2,7 @@ import { appConfig } from "~/config/app.config";
 import type { Course, Lesson, Question } from "~/content/curriculum";
 import { seededRandom, shuffle } from "~/lib/rng";
 
-import type { UnitSystem } from "../../library/services/units";
+import { inUnits, type UnitSystem } from "../../library/services/units";
 import { drillQuestions, presentQuestion } from "./drill";
 import { isLessonComplete, type Progress } from "./progress";
 
@@ -60,10 +60,9 @@ export function buildExam(course: Course, units: UnitSystem, seed: string): Exam
       if (next && picked.length < EXAM_SIZE) picked.push(next);
     }
   }
-  return shuffle(picked, random).map((question) => ({
-    ...question,
-    ...presentQuestion(question, `${seed}/${question.id}`),
-  }));
+  return shuffle(picked, random).map((question) =>
+    inUnits({ ...question, ...presentQuestion(question, `${seed}/${question.id}`) }, units),
+  );
 }
 
 export type TopicResult = { lessonId: string; right: number; total: number };

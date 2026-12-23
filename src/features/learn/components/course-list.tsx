@@ -1,4 +1,3 @@
-import { CircleCheck, Trophy } from "lucide-react";
 import { Link } from "react-router";
 
 import {
@@ -7,117 +6,166 @@ import {
   type Course,
   type CourseGroup,
 } from "~/content/curriculum";
-import { Badge, Card, CoverImage, Heading, ICON_STROKE, ProgressBar, Text } from "~/design-system";
+import { scenePhotoSrc } from "~/content/photos";
+import { AnswerMark, Heading, ProgressLine, cn, toneVar } from "~/design-system";
+import { useCertificate } from "~/features/certificate/hooks/use-certificate";
+import { useCapstoneStatus } from "~/features/practice/hooks/use-capstone";
 
 import { useExamStatuses } from "../hooks/use-exams";
 import { useProgress } from "../hooks/use-progress";
-import { passedExamIds } from "../services/exam-status";
 import { courseArt } from "../services/course-art";
-import { courseProgress, emptyProgress, type Progress } from "../services/progress";
-import { CapstoneSection } from "~/features/certificate/components/capstone-section";
+import { passedExamIds } from "../services/exam-status";
+import { courseProgress, emptyProgress, recommendNext } from "../services/progress";
 
-import { ContinueCard } from "./continue-card";
+type Stop = {
+  to: string;
+  title: string;
+  detail: string;
+  image: string;
+  tone: Parameters<typeof toneVar>[0];
+  state: "done" | "current" | "ahead";
+  progress?: { value: number; max: number } | undefined;
+};
 
-function CourseCard({
-  course,
-  progress,
-  ready,
-  examPassed,
-}: {
-  course: Course;
-  progress: Progress;
-  ready: boolean;
-  examPassed: boolean;
-}) {
-  const { done, total } = courseProgress(course, progress);
-  const complete = done === total;
-  const art = courseArt(course);
+/** One stop on the path: a picture, a name, and where the student stands. */
+function PathStop({ stop, last }: { stop: Stop; last: boolean }) {
+  const current = stop.state === "current";
   return (
-    <Card as="li" interactive padding="none" className="flex h-full flex-col overflow-hidden">
-      <CoverImage src={art.photo?.src} alt="" tone={art.tone} aspect="16/9" rounded={false}>
-        <div className="absolute top-1.5 right-1.5">
-          {ready && examPassed ? (
-            <Badge tone="brass" icon={<Trophy aria-hidden size={14} strokeWidth={ICON_STROKE} />}>
-              Exam passed
-            </Badge>
-          ) : (
-            ready &&
-            complete && (
-              <Badge
-                tone="accent"
-                icon={<CircleCheck aria-hidden size={14} strokeWidth={ICON_STROKE} />}
-              >
-                Exam ready
-              </Badge>
-            )
+    <li className="relative">
+      {!last && (
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-6 -bottom-2 left-5 w-px",
+            stop.state === "done" ? "bg-success" : "bg-line-strong",
           )}
-        </div>
-      </CoverImage>
-      <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <Heading as="h3" size="md">
-          <Link to={`/learn/${course.id}`} className="after:absolute after:inset-0">
-            {course.title}
-          </Link>
-        </Heading>
-        <Text size="sm" tone="muted" className="flex-1">
-          {course.summary}
-        </Text>
-        {ready && done > 0 && !complete ? (
-          <ProgressBar
-            label={`${String(done)} of ${String(total)} lessons`}
-            value={done}
-            max={total}
+        />
+      )}
+      <Link
+        to={stop.to}
+        viewTransition
+        className="relative flex min-h-12 press-soft items-center gap-2 py-1"
+      >
+        <span
+          className={cn(
+            "relative size-10 shrink-0 overflow-hidden rounded-xl",
+            current && "outline-2 outline-offset-2 outline-accent",
+          )}
+          style={{ backgroundColor: toneVar(stop.tone) }}
+        >
+          <img
+            src={stop.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
           />
-        ) : (
-          <Text size="sm" tone="subtle">
-            {total} lessons
-          </Text>
-        )}
-      </div>
-    </Card>
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-display-optical text-heading-lg text-ink">{stop.title}</span>
+          <span className={cn("text-base", current ? "text-accent-text" : "text-ink-muted")}>
+            {stop.detail}
+          </span>
+          {stop.progress && (
+            <ProgressLine
+              label={`${stop.title}: ${stop.detail}`}
+              {...stop.progress}
+              className="mt-1 max-w-28"
+            />
+          )}
+        </span>
+        {stop.state === "done" && <AnswerMark kind="right" size={24} />}
+      </Link>
+    </li>
   );
 }
 
-/** The academy's full curriculum, grouped, with progress from the device. */
+function Path({ id, title, stops }: { id: string; title: string; stops: readonly Stop[] }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-1.5">
+      <Heading as="h2" size="lg" id={id}>
+        {title}
+      </Heading>
+      <ol aria-labelledby={id} className="flex flex-col">
+        {stops.map((stop, index) => (
+          <PathStop key={stop.to} stop={stop} last={index === stops.length - 1} />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** The program as one path: the courses in order, then the final shift and the certificate. */
 export function CourseList() {
   const state = useProgress();
-  const ready = state.status === "ready";
-  const progress = ready ? state.data : emptyProgress;
   const exams = useExamStatuses();
+  const capstone = useCapstoneStatus();
+  const { certificate } = useCertificate();
+  const progress = state.status === "ready" ? state.data : emptyProgress;
   const passed = passedExamIds(exams);
-  const groups: CourseGroup[] = ["foundations", "families"];
+  const ready = state.status === "ready" && exams.status === "ready";
+  const next = ready ? recommendNext(listCourses(), progress, passed) : undefined;
 
+  function courseStop(course: Course): Stop {
+    const { done, total } = courseProgress(course, progress);
+    const { image, tone } = courseArt(course, "small");
+    const base = { to: `/learn/${course.id}`, title: course.title, image, tone };
+    const isNext = next?.course.id === course.id;
+    if (passed.has(course.id)) return { ...base, detail: "Exam passed", state: "done" };
+    if (done === total && ready) {
+      return { ...base, detail: "Ready for the exam", state: isNext ? "current" : "ahead" };
+    }
+    if (done === 0) {
+      return { ...base, detail: `${String(total)} lessons`, state: isNext ? "current" : "ahead" };
+    }
+    return {
+      ...base,
+      detail: `${String(done)} of ${String(total)} lessons`,
+      state: isNext ? "current" : "ahead",
+      progress: { value: done, max: total },
+    };
+  }
+
+  const simPassed = capstone.status === "ready" && capstone.data.passed;
+  const issued = certificate.status === "ready" && certificate.data !== undefined;
+  const examsDone = ready && next === undefined;
+  const finish: Stop[] = [
+    {
+      to: "/capstone",
+      title: "Service Sim",
+      detail: simPassed ? "Passed" : "A full shift, start to finish",
+      image: scenePhotoSrc("practice", "small"),
+      tone: "copper",
+      state: simPassed ? "done" : examsDone ? "current" : "ahead",
+    },
+    {
+      to: "/certificate",
+      title: "Your certificate",
+      detail: issued
+        ? "Earned"
+        : simPassed && examsDone
+          ? "Ready for your name"
+          : "Every exam, then the Service Sim",
+      image: scenePhotoSrc("today", "small"),
+      tone: "oxblood",
+      state: issued ? "done" : simPassed && examsDone ? "current" : "ahead",
+    },
+  ];
+
+  const groups: CourseGroup[] = ["foundations", "families"];
   return (
     <div className="flex flex-col gap-5">
-      {ready && exams.status !== "loading" && (
-        <ContinueCard progress={progress} passedExams={passed} />
-      )}
-      {groups.map((group) => {
-        const courses = listCourses().filter((course) => course.group === group);
-        const headingId = `group-${group}`;
-        return (
-          <section key={group} aria-labelledby={headingId} className="flex flex-col gap-2">
-            <div className="flex flex-col gap-0.5">
-              <Heading as="h2" size="lg" id={headingId}>
-                {courseGroupLabels[group].label}
-              </Heading>
-              <Text tone="muted">{courseGroupLabels[group].summary}</Text>
-            </div>
-            <ul aria-labelledby={headingId} className="grid gap-1.5 sm:grid-cols-2">
-              {courses.map((course) => (
-                <CourseCard
-                  key={course.id}
-                  course={course}
-                  progress={progress}
-                  ready={ready}
-                  examPassed={passed.has(course.id)}
-                />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-      <CapstoneSection />
+      {groups.map((group) => (
+        <Path
+          key={group}
+          id={`group-${group}`}
+          title={courseGroupLabels[group].label}
+          stops={listCourses()
+            .filter((course) => course.group === group)
+            .map(courseStop)}
+        />
+      ))}
+      <Path id="group-finish" title="The finish" stops={finish} />
     </div>
   );
 }

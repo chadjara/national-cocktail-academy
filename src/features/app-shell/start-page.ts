@@ -1,0 +1,44 @@
+/**
+ * What index.html shows before React takes over. It's one file for every
+ * screen, so it holds a first look at the two that lead with pictures, Today
+ * and the Library, both hidden until this script says which one is opening
+ * (see HydrateFallback in root.tsx). Any other screen opens on a blank page.
+ *
+ * Today's picture depends on the student's next lesson, so the last one shown
+ * is remembered, and the app opens on it at once.
+ */
+const PICTURE_KEY = "academy.start-picture";
+
+/** The first lesson's picture, for a new student. */
+const FIRST_PICTURE = "/images/scenes/bar-tools.webp";
+
+/** The first drinks in the Library, in order. start-page.test.ts keeps them right. */
+export const FIRST_DRINKS = [
+  "alexander",
+  "americano",
+  "angel-face",
+  "aviation",
+  "bees-knees",
+  "bellini",
+] as const;
+
+/** Inlined into <head>. Its hash is added to the CSP at build time. */
+export const startPageBootScript = `(function(){var d=document.documentElement,p=location.pathname,s;if(p==="/library"){d.setAttribute("data-start","library");return}if(p!=="/"&&p!=="/index.html")return;try{s=localStorage.getItem("${PICTURE_KEY}")}catch(e){}if(!s||!/^\\/images\\/[a-z0-9\\/-]+\\.webp$/.test(s))s="${FIRST_PICTURE}";d.setAttribute("data-start","today");d.style.setProperty("--start-picture","url("+s+")")})();`;
+
+/** The picture Today opened on, or will next time. */
+export function startPicture(): string {
+  try {
+    return localStorage.getItem(PICTURE_KEY) ?? FIRST_PICTURE;
+  } catch {
+    return FIRST_PICTURE;
+  }
+}
+
+export function rememberStartPicture(image: string): void {
+  document.documentElement.style.setProperty("--start-picture", `url(${image})`);
+  try {
+    localStorage.setItem(PICTURE_KEY, image);
+  } catch {
+    // Without storage the app still opens, on the first lesson's picture.
+  }
+}

@@ -11,8 +11,10 @@ import {
   ChipGroup,
   EmptyState,
   ICON_STROKE,
+  IconButton,
   SearchField,
   Sheet,
+  cn,
 } from "~/design-system";
 
 import { useHydrated } from "~/lib/use-hydrated";
@@ -25,7 +27,8 @@ import {
   filtersToSearchParams,
   type LibraryFilters,
 } from "../services/search";
-import { CocktailList } from "./cocktail-row";
+import { DrinkGrid } from "./drink-grid";
+import { LibraryShortcuts } from "./library-shortcuts";
 
 const search = createCocktailSearch(listCocktails());
 
@@ -51,7 +54,7 @@ function FilterGroup<V extends string | number>({
 }) {
   return (
     <fieldset className="flex flex-col border-b border-line pb-2 last:border-b-0">
-      <legend className="mb-0.5 pt-2 eyebrow text-ink-subtle">{legend}</legend>
+      <legend className="mb-0.5 pt-2 text-lg font-semibold text-ink">{legend}</legend>
       {options.map((option) => (
         <Checkbox
           key={option.value}
@@ -65,7 +68,7 @@ function FilterGroup<V extends string | number>({
 }
 
 /**
- * Search and filter the spec library. Filters live in the URL, so they
+ * Search and filter the Library. Filters live in the URL, so they
  * survive a reload, work with the back button, and can be shared.
  */
 export function LibraryBrowser() {
@@ -89,24 +92,27 @@ export function LibraryBrowser() {
     });
   };
 
+  const narrowed = activeFilterCount(filters) + (filters.q ? 1 : 0) > 0;
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5">
       <div className="flex gap-1">
         <SearchField
           className="flex-1"
-          label="Search specs"
-          placeholder="Name or ingredient"
+          label="Search drinks"
+          placeholder="Drink or ingredient"
           value={filters.q}
           onValueChange={(q) => update({ q })}
         />
-        <Button
-          variant="secondary"
+        <IconButton
+          label={sheetFilterCount > 0 ? `Filters, ${String(sheetFilterCount)} on` : "Filters"}
           onClick={() => setSheetOpen(true)}
-          leadingIcon={<SlidersHorizontal aria-hidden size={18} strokeWidth={ICON_STROKE} />}
-        >
-          Filters{sheetFilterCount > 0 ? ` · ${String(sheetFilterCount)}` : ""}
-        </Button>
+          icon={<SlidersHorizontal aria-hidden size={22} strokeWidth={ICON_STROKE} />}
+          className={cn("size-6.5 rounded-lg", sheetFilterCount > 0 && "text-accent-text")}
+        />
       </div>
+
+      {!narrowed && <LibraryShortcuts />}
 
       <ChipGroup<BaseSpirit>
         label="Base spirit"
@@ -115,11 +121,11 @@ export function LibraryBrowser() {
         options={baseOptions}
       />
 
-      <div className="flex items-center justify-between pt-1">
-        <p className="text-sm text-ink-subtle" aria-live="polite">
-          {results.length === 1 ? "1 spec" : `${String(results.length)} specs`}
+      <div className="flex min-h-5.5 items-center justify-between">
+        <p className="text-base text-ink-muted" aria-live="polite">
+          {results.length === 1 ? "1 drink" : `${String(results.length)} drinks`}
         </p>
-        {activeFilterCount(filters) + (filters.q ? 1 : 0) > 0 && (
+        {narrowed && (
           <Button variant="ghost" onClick={() => update(emptyFilters)}>
             Clear all
           </Button>
@@ -127,12 +133,12 @@ export function LibraryBrowser() {
       </div>
 
       {results.length > 0 ? (
-        <CocktailList cocktails={results} label="Specs" />
+        <DrinkGrid cocktails={results} label="Drinks" />
       ) : (
         <EmptyState
           icon={<SearchX aria-hidden size={24} strokeWidth={ICON_STROKE} />}
-          title="No specs match"
-          description="Check the spelling, or loosen a filter. Search covers names and ingredients."
+          title="No drinks match"
+          description="Check the spelling, or take a filter off."
           action={
             <Button variant="secondary" onClick={() => update(emptyFilters)}>
               Clear search and filters
@@ -144,10 +150,10 @@ export function LibraryBrowser() {
       <Sheet
         open={sheetOpen}
         onOpenChange={setSheetOpen}
-        title="Filter specs"
+        title="Filters"
         actions={
-          <Button fullWidth onClick={() => setSheetOpen(false)}>
-            Show {results.length === 1 ? "1 spec" : `${String(results.length)} specs`}
+          <Button size="xl" fullWidth onClick={() => setSheetOpen(false)}>
+            Show {results.length === 1 ? "1 drink" : `${String(results.length)} drinks`}
           </Button>
         }
       >

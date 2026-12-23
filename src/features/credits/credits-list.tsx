@@ -2,7 +2,7 @@ import { ExternalLink } from "lucide-react";
 
 import { getCocktail } from "~/content";
 import { drinkPhotos, scenePhotos, type PhotoCredit } from "~/content/photos";
-import { Heading, ICON_STROKE, Text, TextLink } from "~/design-system";
+import { Heading, ICON_STROKE, TextLink } from "~/design-system";
 
 function External({ href, children }: { href: string; children: string }) {
   return (
@@ -40,35 +40,49 @@ function CreditRow({ subject, photo }: { subject: string; photo: PhotoCredit }) 
 export function CreditsList() {
   return (
     <div className="flex max-w-80 flex-col gap-4">
-      <Text tone="muted">
-        Photos are used under the licenses shown, and some are cropped and resized. Drinks without a
-        photo are illustrations drawn from their spec. To use your own photos instead, see the
-        project README.
-      </Text>
-      <section aria-labelledby="drink-photos" className="flex flex-col gap-1">
-        <Heading as="h2" size="lg" id="drink-photos">
-          Drink photos
-        </Heading>
-        <ul aria-labelledby="drink-photos" className="flex flex-col divide-y divide-line">
-          {drinkPhotos.map((photo) => (
-            <CreditRow
-              key={photo.id}
-              subject={getCocktail(photo.id)?.name ?? photo.id}
-              photo={photo}
-            />
-          ))}
-        </ul>
-      </section>
-      <section aria-labelledby="scene-photos" className="flex flex-col gap-1">
-        <Heading as="h2" size="lg" id="scene-photos">
-          Cover photos
-        </Heading>
-        <ul aria-labelledby="scene-photos" className="flex flex-col divide-y divide-line">
-          {scenePhotos.map((photo) => (
-            <CreditRow key={photo.id} subject={photo.alt} photo={photo} />
-          ))}
-        </ul>
-      </section>
+      <p className="text-lg text-ink-muted">
+        The drinks are illustrations made for this app, each from its own recipe. The photos below
+        are used under the licenses shown, and some are cropped and resized.
+      </p>
+      {drinkPhotos.length > 0 && (
+        <Credits
+          id="drink-photos"
+          title="Drink photos"
+          photos={drinkPhotos}
+          subject={(photo) => getCocktail(photo.id)?.name ?? photo.id}
+        />
+      )}
+      <Credits
+        id="scene-photos"
+        title="Photos"
+        photos={scenePhotos}
+        subject={(photo) => photo.alt}
+      />
     </div>
+  );
+}
+
+function Credits<P extends PhotoCredit>({
+  id,
+  title,
+  photos,
+  subject,
+}: {
+  id: string;
+  title: string;
+  photos: readonly P[];
+  subject: (photo: P) => string;
+}) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-0.5">
+      <Heading as="h2" size="lg" id={id}>
+        {title}
+      </Heading>
+      <ul aria-labelledby={id} className="flex flex-col divide-y divide-line">
+        {photos.map((photo) => (
+          <CreditRow key={photo.id} subject={subject(photo)} photo={photo} />
+        ))}
+      </ul>
+    </section>
   );
 }

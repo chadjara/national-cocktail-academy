@@ -1,11 +1,19 @@
-import { ArrowLeft, CircleCheck, Layers } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
-import { Button, EmptyState, ICON_STROKE, ProgressBar, Skeleton, Text } from "~/design-system";
+import {
+  AnswerMark,
+  Button,
+  CountUp,
+  Medal,
+  ResultHeader,
+  StepFooter,
+  StepHeading,
+  StepScreen,
+} from "~/design-system";
 import { useUnits } from "~/features/library/hooks/use-units";
 import type { ReviewCardRecord } from "~/lib/db/records";
-import { tapFeedback } from "~/lib/native";
+import { selectFeedback, tapFeedback } from "~/lib/native";
 
 import { reviewRepository } from "../repositories/review-repository";
 import { buildQueue, startOfDay } from "../services/cards";
@@ -32,12 +40,14 @@ function intervalLabels(card: ReviewCardRecord): Record<ReviewGrade, string> {
   };
 }
 
-const gradeLabels: Record<ReviewGrade, { label: string; hint: string }> = {
-  again: { label: "Again", hint: "Didn't know it" },
-  hard: { label: "Hard", hint: "Got it, with effort" },
-  good: { label: "Good", hint: "Got it" },
-  easy: { label: "Easy", hint: "Knew it cold" },
+const gradeLabels: Record<ReviewGrade, string> = {
+  again: "Again",
+  hard: "Hard",
+  good: "Good",
+  easy: "Easy",
 };
+
+const close = { to: "/practice", label: "Back to Practice" };
 
 function Session({ initial }: { initial: ReviewCardRecord[] }) {
   const { units } = useUnits();
@@ -49,17 +59,28 @@ function Session({ initial }: { initial: ReviewCardRecord[] }) {
 
   if (!current) {
     return (
-      <EmptyState
-        headingLevel="h2"
-        icon={<CircleCheck aria-hidden size={24} strokeWidth={ICON_STROKE} />}
-        title="Review done for today"
-        description={`You reviewed ${String(done)} ${done === 1 ? "card" : "cards"}. Come back tomorrow; the scheduler brings each one back just before you'd forget it.`}
-        action={
-          <Button asChild>
-            <Link to="/practice">Back to Practice</Link>
+      <StepScreen close={close} stepKey="done" direction={done > 0 ? "forward" : undefined}>
+        <div className="flex flex-1 flex-col justify-center">
+          <ResultHeader
+            mark={
+              <Medal>
+                <AnswerMark kind="right" size={44} className="text-canvas" />
+              </Medal>
+            }
+            score={<CountUp value={done} />}
+            title={done === 1 ? "card reviewed" : "cards reviewed"}
+          >
+            You're done for today. Each one comes back just before you'd forget it.
+          </ResultHeader>
+        </div>
+        <StepFooter>
+          <Button size="xl" fullWidth asChild>
+            <Link to="/practice" data-nav="back" viewTransition>
+              Back to Practice
+            </Link>
           </Button>
-        }
-      />
+        </StepFooter>
+      </StepScreen>
     );
   }
 
@@ -79,51 +100,57 @@ function Session({ initial }: { initial: ReviewCardRecord[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <ProgressBar
-        label={`${String(done)} reviewed · ${String(queue.length)} to go`}
-        value={done}
-        max={done + queue.length}
-      />
+    <StepScreen
+      close={close}
+      progress={{
+        label: `${String(done)} reviewed, ${String(queue.length)} to go`,
+        value: done,
+        max: done + queue.length,
+      }}
+      stepKey={`${current.id}-${String(done)}`}
+      direction={done > 0 ? "forward" : undefined}
+    >
       <ReviewCard
-        key={`${current.id}-${String(done)}`}
         cocktailId={current.cocktailId}
         facet={current.facet}
         revealed={revealed}
         units={units}
       />
-      {revealed ? (
-        <div className="flex flex-col gap-1">
-          <Text size="sm" tone="muted" id="grade-help">
-            How well did you know it?
-          </Text>
-          <div
-            role="group"
-            aria-describedby="grade-help"
-            className="grid grid-cols-2 gap-1 sm:grid-cols-4"
-          >
-            {REVIEW_GRADES.map((value) => (
-              <Button
-                key={value}
-                variant={value === "good" ? "primary" : "secondary"}
-                disabled={busy}
-                onClick={() => void grade(value)}
-                className="h-auto flex-col gap-0 py-1"
-              >
-                <span>{gradeLabels[value].label}</span>
-                <span className="text-caption font-normal opacity-80">
-                  {gradeLabels[value].hint} · {intervals[value]}
-                </span>
-              </Button>
-            ))}
+      <StepFooter>
+        {revealed ? (
+          <div className="flex flex-col gap-1.5">
+            <p id="grade-help" className="text-base text-ink-muted">
+              How well did you know it?
+            </p>
+            <div role="group" aria-describedby="grade-help" className="grid grid-cols-4 gap-1">
+              {REVIEW_GRADES.map((value) => (
+                <Button
+                  key={value}
+                  size="stack"
+                  variant={value === "good" ? "primary" : "secondary"}
+                  disabled={busy}
+                  onClick={() => void grade(value)}
+                >
+                  <span>{gradeLabels[value]}</span>
+                  <span className="text-sm font-normal opacity-80">{intervals[value]}</span>
+                </Button>
+              ))}
+            </div>
           </div>
-        </div>
-      ) : (
-        <Button size="lg" onClick={() => setRevealed(true)}>
-          Show answer
-        </Button>
-      )}
-    </div>
+        ) : (
+          <Button
+            size="xl"
+            fullWidth
+            onClick={() => {
+              selectFeedback();
+              setRevealed(true);
+            }}
+          >
+            Show answer
+          </Button>
+        )}
+      </StepFooter>
+    </StepScreen>
   );
 }
 
@@ -143,6 +170,33 @@ async function loadSnapshot(): Promise<Snapshot> {
   };
 }
 
+/** A single message with one way on. */
+function Notice({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children: string;
+  action: { to: string; label: string };
+}) {
+  return (
+    <StepScreen close={close} stepKey="notice">
+      <div className="flex flex-1 flex-col justify-center gap-1.5">
+        <StepHeading size="xl">{title}</StepHeading>
+        <p className="text-heading-md leading-[1.5] text-ink-muted">{children}</p>
+      </div>
+      <StepFooter>
+        <Button size="xl" fullWidth asChild>
+          <Link to={action.to} viewTransition>
+            {action.label}
+          </Link>
+        </Button>
+      </StepFooter>
+    </StepScreen>
+  );
+}
+
 /** Daily Review: today's queue, snapshotted when the session starts. */
 export function ReviewSession() {
   const [snapshot, setSnapshot] = useState<Snapshot | "error" | null>(null);
@@ -158,35 +212,36 @@ export function ReviewSession() {
     };
   }, []);
 
-  return (
-    <div className="flex flex-col gap-3">
-      <Button variant="ghost" asChild>
-        <Link to="/practice" className="-ml-1 self-start">
-          <ArrowLeft aria-hidden size={18} strokeWidth={ICON_STROKE} />
-          Practice
-        </Link>
-      </Button>
-      {snapshot === null ? (
-        <Skeleton className="h-30" />
-      ) : snapshot === "error" ? (
-        <Text tone="muted">
-          Your review cards couldn't be loaded. Close and reopen the app to try again.
-        </Text>
-      ) : snapshot.drinks === 0 ? (
-        <EmptyState
-          headingLevel="h2"
-          icon={<Layers aria-hidden size={24} strokeWidth={ICON_STROKE} />}
-          title="Nothing to review yet"
-          description="Finish a drink lesson in any drink-family course, or add a spec from the Library, and its cards will appear here."
-          action={
-            <Button asChild>
-              <Link to="/learn/sours">Start the Sours course</Link>
-            </Button>
-          }
-        />
-      ) : (
-        <Session initial={snapshot.cards} />
-      )}
-    </div>
-  );
+  if (snapshot === null) {
+    return (
+      <StepScreen close={close} stepKey="loading">
+        {null}
+      </StepScreen>
+    );
+  }
+  if (snapshot === "error") {
+    return (
+      <Notice title="Cards not loaded" action={{ to: "/practice", label: "Back to Practice" }}>
+        Your review cards couldn't be loaded. Close and reopen the app to try again.
+      </Notice>
+    );
+  }
+  if (snapshot.drinks === 0) {
+    return (
+      <Notice
+        title="Nothing to review yet"
+        action={{ to: "/learn/sours", label: "Start with Sours" }}
+      >
+        Finish a drink lesson, or add a drink from the Library, and its cards appear here.
+      </Notice>
+    );
+  }
+  if (snapshot.cards.length === 0) {
+    return (
+      <Notice title="Nothing due today" action={{ to: "/practice", label: "Back to Practice" }}>
+        You're up to date. Each card comes back just before you'd forget it.
+      </Notice>
+    );
+  }
+  return <Session initial={snapshot.cards} />;
 }

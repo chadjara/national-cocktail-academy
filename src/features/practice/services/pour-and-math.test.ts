@@ -40,10 +40,11 @@ describe("pour trainer", () => {
   });
 
   it("offers readings around the target and describes the miss", () => {
-    expect(readingOptions(0.5)).toEqual([0.25, 0.375, 0.5, 0.625, 0.75, 1]);
+    expect(readingOptions(0.5)).toEqual([0.25, 0.5, 0.75, 1]);
     expect(describeError(1, 1, "oz")).toBe("On target");
     expect(describeError(1, 1.25, "oz")).toBe("¼ oz over");
-    expect(describeError(1, 0.875, "ml")).toBe("3.8 ml under");
+    expect(describeError(1, 0.7, "ml")).toBe("7.5 ml under");
+    expect(describeError(1, 1.1, "oz")).toBe("On target");
     expect(pourTargets(seededRandom("p"))).toHaveLength(5);
   });
 });

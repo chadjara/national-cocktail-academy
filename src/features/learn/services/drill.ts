@@ -1,9 +1,10 @@
 import { getCocktail, getIngredient, listCocktails, type Cocktail } from "~/content";
+import { acceptedAnswers } from "~/content/accepted";
 import type { Block, DrillFacet, Question } from "~/content/curriculum";
 import { glassLabels, iceLabels, methodLabels } from "~/content/taxonomy";
 import { hashSeed, sample, seededRandom, shuffle, type Random } from "~/lib/rng";
 
-import { formatAmount, type UnitSystem } from "../../library/services/units";
+import { BARSPOON_ML, formatAmount, inUnits, type UnitSystem } from "../../library/services/units";
 import { inSentence, withArticle } from "./wording";
 
 type DrillBlock = Extract<Block, { kind: "drill" }>;
@@ -12,11 +13,18 @@ export type DrillQuestion = Question & { id: string };
 
 const NO_GARNISH = "No garnish";
 
-/** Jigger-friendly volumes used as wrong answers, so every option is a real pour. */
-const POURS: Record<UnitSystem, readonly number[]> = {
-  oz: [7.5, 15, 22.5, 30, 45, 60, 75, 90, 120],
-  ml: [5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 100, 120],
-};
+/** Jigger pours used as wrong answers, the same in either unit, so every option is a real pour. */
+const POURS: readonly number[] = [7.5, 15, 22.5, 30, 45, 60, 90, 120];
+
+/**
+ * How far off a pour has to be before it's a mistake and not a house style.
+ * A bar may pour 1½ or 2 oz of the same base; nobody pours ½.
+ */
+function clearlyWrong(poured: number, spec: number): boolean {
+  return Math.abs(poured - spec) >= Math.max(15, spec * 0.45);
+}
+
+const CITRUS = ["lemon", "orange", "lime", "grapefruit"];
 
 /**
  * Words that identify what a garnish is. Two garnishes that share one (a
@@ -72,14 +80,27 @@ function question(
   return { id, prompt, options, answer: options.indexOf(correct), explanation };
 }
 
+/** Wrong options for a choice: the labels of everything a good bar wouldn't also accept. */
+function unaccepted<T extends string>(
+  labels: Record<T, string>,
+  accepted: ReadonlySet<T>,
+  random: Random,
+): string[] {
+  const keys = Object.keys(labels) as T[];
+  return sample(
+    keys.filter((key) => !accepted.has(key)),
+    3,
+    random,
+  ).map((key) => labels[key]);
+}
+
 function glassQuestion(cocktail: Cocktail, random: Random): DrillQuestion {
   const correct = glassLabels[cocktail.glass];
-  const others = Object.values(glassLabels).filter((label) => label !== correct);
   return question(
     `${cocktail.id}:glass`,
-    `What glass is ${withArticle(cocktail.name)} served in?`,
+    `Which glass is right for ${withArticle(cocktail.name)}?`,
     correct,
-    sample(others, 3, random),
+    unaccepted(glassLabels, acceptedAnswers(cocktail).glass, random),
     `${cocktail.name}: ${inSentence(correct)}, ${iceLabels[cocktail.ice].toLowerCase()}.`,
     random,
   );
@@ -87,12 +108,11 @@ function glassQuestion(cocktail: Cocktail, random: Random): DrillQuestion {
 
 function iceQuestion(cocktail: Cocktail, random: Random): DrillQuestion {
   const correct = iceLabels[cocktail.ice];
-  const others = Object.values(iceLabels).filter((label) => label !== correct);
   return question(
     `${cocktail.id}:ice`,
-    `What ice does ${withArticle(cocktail.name)} get in the glass?`,
+    `Which ice is right for ${withArticle(cocktail.name)}?`,
     correct,
-    others,
+    unaccepted(iceLabels, acceptedAnswers(cocktail).ice, random),
     `${cocktail.name}: ${correct.toLowerCase()}, in ${withArticle(inSentence(glassLabels[cocktail.glass]))}.`,
     random,
   );
@@ -100,12 +120,11 @@ function iceQuestion(cocktail: Cocktail, random: Random): DrillQuestion {
 
 function methodQuestion(cocktail: Cocktail, random: Random): DrillQuestion {
   const correct = methodLabels[cocktail.method];
-  const others = Object.values(methodLabels).filter((label) => label !== correct);
   return question(
     `${cocktail.id}:method`,
-    `How is ${withArticle(cocktail.name)} mixed?`,
+    `How do you mix ${withArticle(cocktail.name)}?`,
     correct,
-    sample(others, 3, random),
+    unaccepted(methodLabels, acceptedAnswers(cocktail).method, random),
     `${correct}. ${cocktail.steps.join(" ")}`,
     random,
   );
@@ -113,13 +132,20 @@ function methodQuestion(cocktail: Cocktail, random: Random): DrillQuestion {
 
 function garnishQuestion(cocktail: Cocktail, random: Random): DrillQuestion {
   const correct = cocktail.garnish ?? NO_GARNISH;
-  const taken = [garnishWords(correct)];
+  // Bars swap one citrus for another, and dress a bare drink with citrus or a cherry.
+  // Neither is a mistake, so neither is offered against the spec.
+  const own = garnishWords(correct);
+  const swaps =
+    !cocktail.garnish || own.has("cherr") || CITRUS.some((fruit) => own.has(fruit))
+      ? [...CITRUS, "cherr"]
+      : [];
+  const taken = [new Set([...own, ...swaps])];
   const pool = shuffle(
     [...new Set(listCocktails().flatMap((c) => (c.garnish ? [c.garnish] : [])))],
     random,
   );
   const wrong: string[] = [];
-  if (cocktail.garnish) wrong.push(NO_GARNISH);
+  if (cocktail.garnish && !/optional|discard/i.test(cocktail.garnish)) wrong.push(NO_GARNISH);
   for (const candidate of pool) {
     if (wrong.length >= 3) break;
     const words = garnishWords(candidate);
@@ -144,13 +170,21 @@ function amountQuestion(
   units: UnitSystem,
   random: Random,
 ): DrillQuestion | undefined {
-  const measured = cocktail.spec.filter((line) => line.amount.unit === "ml");
+  // Toppers are poured to the glass, not to a figure, so they're never asked.
+  const measured = cocktail.spec.filter(
+    (line) =>
+      line.amount.unit === "ml" &&
+      line.amount.value > BARSPOON_ML &&
+      !["mixer", "wine"].includes(getIngredient(line.ingredient).category),
+  );
   const [line] = sample(measured, 1, random);
   if (!line || line.amount.unit !== "ml") return undefined;
   const value = line.amount.value;
   const correct = amountText(value, units);
-  const nearest = [...POURS[units]]
-    .filter((pour) => amountText(pour, units) !== correct)
+  const avoid = [...amountsInNote(cocktail)];
+  const wrongPours = POURS.filter(
+    (pour) => clearlyWrong(pour, value) && !avoid.some((noted) => Math.abs(noted - pour) < 7),
+  )
     .sort((a, b) => Math.abs(a - value) - Math.abs(b - value) || random() - 0.5)
     .slice(0, 3);
   const name = getIngredient(line.ingredient).name;
@@ -158,7 +192,7 @@ function amountQuestion(
     `${cocktail.id}:amount`,
     `How much ${inSentence(name)} goes in ${withArticle(cocktail.name)}?`,
     correct,
-    nearest.map((pour) => amountText(pour, units)),
+    wrongPours.map((pour) => amountText(pour, units)),
     `The spec is ${correct} ${inSentence(name)}.`,
     random,
   );
@@ -167,6 +201,8 @@ function amountQuestion(
 function ingredientQuestion(cocktail: Cocktail, random: Random): DrillQuestion | undefined {
   const inSpec = cocktail.spec.map((line) => getIngredient(line.ingredient));
   const categories = new Set(inSpec.map((ingredient) => ingredient.category));
+  // A drink sweetened with sugar or honey is often made with a syrup, so syrup isn't "wrong".
+  if (inSpec.some((ingredient) => /^(sugar|honey)/.test(ingredient.id))) categories.add("syrup");
   const [correct] = sample(
     inSpec.filter((ingredient) => ingredient.category !== "pantry"),
     1,
@@ -233,7 +269,8 @@ function amountsInNote(cocktail: Cocktail): Set<number> {
 
 /**
  * Wrong builds a new bartender actually pours: two measures swapped, one
- * measure a jigger line off, the bitters miscounted, or a line forgotten.
+ * doubled or halved, the bitters miscounted, or a line forgotten. Never a
+ * measure that's only a little off, because bars differ by that much.
  */
 function wrongBuilds(cocktail: Cocktail): SpecLine[][] {
   const { spec } = cocktail;
@@ -245,9 +282,8 @@ function wrongBuilds(cocktail: Cocktail): SpecLine[][] {
   spec.forEach((a, i) => {
     spec.forEach((b, j) => {
       if (j <= i || a.amount.unit !== "ml" || b.amount.unit !== "ml") return;
-      const [low, high] = [a.amount.value, b.amount.value].sort((x, y) => x - y);
-      // Only measures close enough to mix up: a jigger flipped, not a base swapped with a dash.
-      if (low === undefined || high === undefined || low === high || high > low * 2) return;
+      if (!clearlyWrong(a.amount.value, b.amount.value)) return;
+      if (!clearlyWrong(b.amount.value, a.amount.value)) return;
       builds.push(
         withLine(j, { ...b, amount: a.amount }).map((line, k) =>
           k === i ? { ...a, amount: b.amount } : line,
@@ -258,15 +294,18 @@ function wrongBuilds(cocktail: Cocktail): SpecLine[][] {
   spec.forEach((line, index) => {
     const { amount } = line;
     if (amount.unit === "ml") {
-      const steps = POURS.ml.filter((pour) => pour !== amount.value && !avoid.has(pour));
-      const below = steps.filter((pour) => pour < amount.value).at(-1);
-      const above = steps.find((pour) => pour > amount.value);
+      const pours = POURS.filter(
+        (pour) =>
+          clearlyWrong(pour, amount.value) && ![...avoid].some((n) => Math.abs(n - pour) < 7),
+      );
+      const below = pours.filter((pour) => pour < amount.value).at(-1);
+      const above = pours.find((pour) => pour > amount.value);
       for (const value of [below, above])
         if (value !== undefined)
           builds.push(withLine(index, { ...line, amount: { unit: "ml", value } }));
     }
     if (amount.unit === "dash") {
-      const value = amount.value <= 2 ? amount.value + 3 : 1;
+      const value = amount.value + 4;
       builds.push(withLine(index, { ...line, amount: { unit: "dash", value } }));
     }
   });
@@ -295,10 +334,10 @@ function specQuestion(
   if (wrong.length < 2) return undefined;
   return question(
     `${cocktail.id}:spec`,
-    `Which is our Library spec for ${withArticle(cocktail.name)}?`,
+    `Which build is right for ${withArticle(cocktail.name)}?`,
     correct,
     wrong,
-    `${cocktail.name}: ${correct}.${cocktail.note ? ` Behind the bar: ${cocktail.note}` : ""}`,
+    `${cocktail.name}: ${correct}.${cocktail.note ? ` Behind the bar: ${inUnits(cocktail.note, units)}` : ""}`,
     random,
   );
 }
@@ -327,6 +366,29 @@ function facetQuestion(
   }
 }
 
+/** A question needs at least two clearly wrong answers. Where bars agree on too little, it isn't asked. */
+function worthAsking(candidate: DrillQuestion | undefined): DrillQuestion | undefined {
+  return candidate && candidate.options.length >= 3 ? candidate : undefined;
+}
+
+/** The choices on a build ticket: every field, even when only one other option is clearly wrong. */
+export function ticketChoice(
+  cocktail: Cocktail,
+  facet: "glass" | "ice" | "method" | "garnish",
+  random: Random,
+): DrillQuestion {
+  switch (facet) {
+    case "glass":
+      return glassQuestion(cocktail, random);
+    case "ice":
+      return iceQuestion(cocktail, random);
+    case "method":
+      return methodQuestion(cocktail, random);
+    case "garnish":
+      return garnishQuestion(cocktail, random);
+  }
+}
+
 /**
  * Builds a drill's questions from the Library specs. The seed makes a drill
  * stable for one lesson (the same questions on every visit and after a
@@ -345,7 +407,9 @@ export function drillQuestions(
 
   if (block.mode === "every-facet") {
     return cocktails.flatMap((cocktail) =>
-      block.facets.flatMap((facet) => facetQuestion(cocktail, facet, units, random) ?? []),
+      block.facets.flatMap(
+        (facet) => worthAsking(facetQuestion(cocktail, facet, units, random)) ?? [],
+      ),
     );
   }
 
@@ -353,7 +417,7 @@ export function drillQuestions(
   return cocktails.flatMap((cocktail, index) => {
     for (let step = 0; step < block.facets.length; step += 1) {
       const facet = block.facets[(index + offset + step) % block.facets.length];
-      const generated = facet && facetQuestion(cocktail, facet, units, random);
+      const generated = facet && worthAsking(facetQuestion(cocktail, facet, units, random));
       if (generated) return [generated];
     }
     return [];

@@ -1,129 +1,121 @@
-import { ArrowRight, MessageSquareQuote, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-import type { Scenario, ScenarioChoice } from "~/content/scenarios";
-import { Button, Callout, Card, Eyebrow, Heading, ICON_STROKE, Text } from "~/design-system";
-import { tapFeedback } from "~/lib/native";
+import type { Scenario } from "~/content/scenarios";
+import { Button, JudgedList, StepFooter, StepHeading } from "~/design-system";
+import { errorFeedback, selectFeedback } from "~/lib/native";
 
-import { ChoiceWithFeedback } from "./choice-with-feedback";
+import { judge, outcomeFeedback } from "../services/outcomes";
 
 /**
- * Plays one branching scenario. Each pick is explained before moving on. A
- * scenario counts as passed only when it's finished without an unsafe choice;
- * otherwise the student replays it.
+ * Plays one branching scenario, a moment at a time, inside a StepScreen. Each
+ * pick is explained before moving on. It counts as passed only when it's
+ * finished without an unsafe choice; otherwise the student plays it again.
  */
 export function ScenarioPlayer({
   scenario,
-  onFinish,
+  solved,
+  previous,
+  onPassed,
+  onContinue,
 }: {
   scenario: Scenario;
-  /** Called each time the scenario reaches an end. `passed` is false if any choice was unsafe. */
-  onFinish: (passed: boolean) => void;
+  /** Already passed, now or on an earlier visit. */
+  solved: boolean;
+  /** The lesson's step-back button. */
+  previous: ReactNode;
+  onPassed: () => void;
+  onContinue: () => void;
 }) {
   const [nodeId, setNodeId] = useState(scenario.start);
-  const [picked, setPicked] = useState<ScenarioChoice | null>(null);
+  const [picked, setPicked] = useState<number>();
   const [unsafe, setUnsafe] = useState(false);
-  const [ended, setEnded] = useState<"passed" | "replay" | null>(null);
-  const [attempt, setAttempt] = useState(1);
+  const [ended, setEnded] = useState<"passed" | "replay" | undefined>(
+    solved ? "passed" : undefined,
+  );
   const node = scenario.nodes.find((n) => n.id === nodeId);
-  const headingId = `scenario-${scenario.id}`;
+  const choice = picked === undefined ? undefined : node?.choices[picked];
 
-  function pick(choice: ScenarioChoice) {
-    if (picked) return;
-    tapFeedback();
-    setPicked(choice);
-    if (choice.outcome === "unsafe") setUnsafe(true);
+  function pick(index: number) {
+    if (node?.choices[index]?.outcome === "unsafe") {
+      setUnsafe(true);
+      errorFeedback();
+    } else selectFeedback();
+    setPicked(index);
   }
 
   function next() {
-    if (!picked) return;
-    if (picked.next) {
-      setNodeId(picked.next);
-      setPicked(null);
+    if (!choice) return;
+    if (choice.next) {
+      setNodeId(choice.next);
+      setPicked(undefined);
       return;
     }
-    const passed = !unsafe && picked.outcome !== "unsafe";
-    setEnded(passed ? "passed" : "replay");
-    onFinish(passed);
+    setEnded(unsafe ? "replay" : "passed");
+    if (!unsafe) onPassed();
   }
 
   function replay() {
     setNodeId(scenario.start);
-    setPicked(null);
+    setPicked(undefined);
     setUnsafe(false);
-    setEnded(null);
-    setAttempt((count) => count + 1);
+    setEnded(undefined);
   }
 
-  return (
-    <Card as="section" aria-labelledby={headingId} className="flex flex-col gap-2">
-      <div className="flex flex-col gap-0.5">
-        <Eyebrow tone="accent">
-          Scenario{attempt > 1 ? ` · attempt ${String(attempt)}` : ""}
-        </Eyebrow>
-        <Heading as="h2" size="md" id={headingId}>
-          {scenario.title}
-        </Heading>
-        <Text size="sm" tone="muted">
-          {scenario.setting}
-        </Text>
+  if (ended || !node) {
+    const passed = ended === "passed";
+    return (
+      <div className="flex flex-1 flex-col justify-center gap-1.5">
+        <StepHeading size="xl">{passed ? "Handled safely" : "Try it again"}</StepHeading>
+        <p className="text-heading-md leading-[1.5] text-ink-muted">
+          {passed
+            ? "Every step you'd take behind a real bar."
+            : "One of your choices was unsafe. Play it again and look for the safe response each time."}
+        </p>
+        <StepFooter>
+          <div className="flex gap-1">
+            {previous}
+            <Button size="xl" className="flex-1" onClick={passed ? onContinue : replay}>
+              {passed ? "Continue" : "Play it again"}
+            </Button>
+          </div>
+        </StepFooter>
       </div>
+    );
+  }
 
-      {ended ? (
-        <div aria-live="polite" className="flex flex-col gap-1.5">
-          {ended === "passed" ? (
-            <Callout tone="success" title="Scenario complete">
-              You handled it safely. Every step you'd take behind a real bar.
-            </Callout>
-          ) : (
-            <Callout tone="danger" title="Try it again">
-              One of your choices was unsafe. Replay the scenario and look for the safe response at
-              each step.
-            </Callout>
-          )}
-          <Button
-            variant={ended === "passed" ? "ghost" : "primary"}
-            className="self-start"
-            onClick={replay}
-            leadingIcon={<RotateCcw aria-hidden size={18} strokeWidth={ICON_STROKE} />}
-          >
-            {ended === "passed" ? "Play again" : "Replay the scenario"}
+  const questionId = `scenario-${node.id}`;
+  return (
+    <div key={node.id} className="flex animate-step-forward flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        {nodeId === scenario.start && (
+          <p className="text-base text-ink-muted">{scenario.setting}</p>
+        )}
+        <StepHeading id={questionId} size="sm">
+          {node.guest}
+        </StepHeading>
+      </div>
+      <p className="text-base font-medium text-ink-muted">What do you do?</p>
+      <JudgedList
+        labelledBy={questionId}
+        choices={judge(node.choices)}
+        picked={picked}
+        onPick={pick}
+      />
+      <StepFooter
+        {...(choice
+          ? {
+              tone: outcomeFeedback[choice.outcome].tone,
+              feedback: { title: outcomeFeedback[choice.outcome].title, text: choice.feedback },
+            }
+          : {})}
+      >
+        <div className="flex gap-1">
+          {previous}
+          <Button size="xl" className="flex-1" disabled={!choice} onClick={next}>
+            Continue
           </Button>
         </div>
-      ) : (
-        node && (
-          <div className="flex flex-col gap-1.5">
-            <blockquote className="flex gap-1.5 rounded-base bg-sunken p-1.5 text-base text-ink">
-              <MessageSquareQuote
-                aria-hidden
-                size={20}
-                strokeWidth={ICON_STROKE}
-                className="mt-0.5 shrink-0 text-ink-subtle"
-              />
-              <span>{node.guest}</span>
-            </blockquote>
-            <p id={`${headingId}-${node.id}`} className="text-sm font-semibold text-ink">
-              What do you do?
-            </p>
-            <ChoiceWithFeedback
-              labelledBy={`${headingId}-${node.id}`}
-              choices={node.choices}
-              picked={picked}
-              onPick={pick}
-            />
-            <div aria-live="polite" className="flex flex-col gap-1.5">
-              {picked && (
-                <>
-                  <Button className="self-start" onClick={next}>
-                    {picked.next ? "Continue" : "Finish"}
-                    <ArrowRight aria-hidden size={18} strokeWidth={ICON_STROKE} />
-                  </Button>
-                </>
-              )}
-            </div>
-          </div>
-        )
-      )}
-    </Card>
+      </StepFooter>
+    </div>
   );
 }

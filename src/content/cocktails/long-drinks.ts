@@ -127,8 +127,8 @@ export const longDrinks = defineCocktails([
       ml(100, "grapefruit-soda"),
     ],
     steps: [
-      "Pour the tequila into a highball glass and squeeze in the lime.",
-      "Add ice and the pinch of salt, then top with grapefruit soda.",
+      "Fill a highball glass with ice, then add the tequila, the lime and the pinch of salt.",
+      "Top with grapefruit soda.",
       "Stir gently.",
     ],
     iba: "new-era",
@@ -440,7 +440,7 @@ export const longDrinks = defineCocktails([
     garnish: null,
     spec: [ml(60, "cachaca"), piece(1, "lime, cut into small wedges", "lime"), tsp(4, "sugar")],
     steps: [
-      "Muddle the lime and sugar gently in a double rocks glass.",
+      "Press the lime and sugar firmly in a double rocks glass to release the juice, without shredding the peel.",
       "Fill with cracked ice and add the cachaça.",
       "Stir to bring it together.",
     ],

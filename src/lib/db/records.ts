@@ -37,6 +37,19 @@ export const lessonProgressRecordSchema = z.object({
 });
 export type LessonProgressRecord = z.infer<typeof lessonProgressRecordSchema>;
 
+/** Where a student left a lesson they haven't finished. */
+export const lessonPlaceRecordSchema = z.object({
+  /** `${courseId}/${lessonId}`. */
+  id: z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/),
+  courseId: z.string().min(1),
+  /** The step they were on. A step that no longer exists starts the lesson over. */
+  stepKey: z.string().min(1),
+  /** Questions and scenarios already solved. */
+  solved: z.array(z.string().min(1)),
+  updatedAt: z.iso.datetime(),
+});
+export type LessonPlaceRecord = z.infer<typeof lessonPlaceRecordSchema>;
+
 /** The facets of a spec that are reviewed separately, so knowing one doesn't hide missing another. */
 export const reviewFacetSchema = z.enum(["spec", "service", "method"]);
 export type ReviewFacet = z.infer<typeof reviewFacetSchema>;

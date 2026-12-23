@@ -14,6 +14,13 @@ let db: AcademyDatabase;
 const at = "2026-11-25T10:00:00.000Z";
 
 async function seed() {
+  await db.lessonPlaces.put({
+    id: "sours/margarita",
+    courseId: "sours",
+    stepKey: "recipe",
+    solved: ["q1"],
+    updatedAt: at,
+  });
   await db.meta.put({ key: "units", value: "ml" });
   await db.favorites.put({ cocktailId: "negroni", addedAt: at });
   await db.lessonProgress.put({
@@ -82,11 +89,27 @@ describe("backup", () => {
     expect(await db.meta.get("units")).toEqual({ key: "units", value: "ml" });
   });
 
+  it("restores a backup saved by 0.7.1, before lessons kept their place", async () => {
+    await seed();
+    const saved = await exportBackup();
+    const tables: Partial<typeof saved.tables> = { ...saved.tables };
+    delete tables.lessonPlaces;
+    const parsed = parseBackup(JSON.stringify({ ...saved, appVersion: "0.7.1", tables }));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    await restoreBackup(parsed.backup);
+
+    expect(await db.lessonProgress.count()).toBe(1);
+    expect(await db.examAttempts.count()).toBe(1);
+    expect((await db.certificate.get("current"))?.displayName).toBe("Alex Rivera");
+    expect(await db.lessonPlaces.count()).toBe(0);
+  });
+
   it("erasing progress keeps device settings", async () => {
     await seed();
     await eraseProgress();
     expect(await db.meta.get("units")).toEqual({ key: "units", value: "ml" });
     for (const table of [
+      db.lessonPlaces,
       db.favorites,
       db.lessonProgress,
       db.examAttempts,

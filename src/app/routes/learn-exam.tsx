@@ -1,9 +1,12 @@
+import type { RouteHandle } from "~/app/chrome";
 import { appConfig } from "~/config/app.config";
 import { getCourse } from "~/content/curriculum";
 import { CourseNotFound } from "~/features/learn/components/course-not-found";
 import { ExamView } from "~/features/learn/components/exam-view";
 
 import type { Route } from "./+types/learn-exam";
+
+export const handle: RouteHandle = { chrome: "focus" };
 
 export const meta: Route.MetaFunction = ({ params }) => {
   const course = getCourse(params.courseId);

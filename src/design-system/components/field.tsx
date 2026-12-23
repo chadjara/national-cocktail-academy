@@ -53,17 +53,17 @@ export function Field({
   return (
     <FieldContext.Provider value={value}>
       <div className={cn("flex flex-col gap-1", className)}>
-        <RadixLabel.Root htmlFor={value.controlId} className="text-sm font-medium text-ink">
+        <RadixLabel.Root htmlFor={value.controlId} className="text-base font-medium text-ink">
           {label}
         </RadixLabel.Root>
         {children}
         {hint !== undefined && (
-          <p id={value.hintId} className="text-sm text-ink-subtle">
+          <p id={value.hintId} className="text-base text-ink-muted">
             {hint}
           </p>
         )}
         {error !== undefined && (
-          <p id={value.errorId} className="text-sm font-medium text-danger">
+          <p id={value.errorId} className="text-base font-medium text-danger">
             {error}
           </p>
         )}
@@ -73,7 +73,7 @@ export function Field({
 }
 
 const controlBase =
-  "w-full rounded-base border bg-raised px-2 text-base text-ink placeholder:text-ink-subtle " +
+  "w-full rounded-lg border bg-raised px-2 text-lg text-ink placeholder:text-ink-subtle " +
   "transition-colors duration-(--duration-fast) ease-(--ease-out) " +
   "hover:border-ink-subtle focus-visible:border-focus disabled:opacity-48";
 
@@ -96,7 +96,7 @@ export function Input({ className, ...props }: ComponentPropsWithRef<"input">) {
     <input
       className={cn(
         controlBase,
-        "h-5.5",
+        "h-7",
         aria["aria-invalid"] ? "border-danger" : "border-line-strong",
         className,
       )}

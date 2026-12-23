@@ -87,7 +87,7 @@ export const fizzesAndCollinses: CourseInput = familyCourse({
       id: "john-collins",
       focus:
         "The tall, iced version: gin, lemon and sugar over ice, topped with soda. Made with Old Tom gin it's a Tom Collins.",
-      why: "The same gin, lemon and sugar as a fizz, built over ice in a Collins glass and lengthened with 60 ml of soda. It's a little sweeter than the Gin Fizz, 15 ml of syrup to 10, to balance the extra soda.",
+      why: "The same gin, lemon and sugar as a fizz, built over ice in a Collins glass and lengthened with 60 ml of soda. It's a little sweeter than the Gin Fizz, 15 ml of syrup to 10 ml, to balance the extra soda.",
       mistakes: [
         "Topping with soda from a gun line that's running flat.",
         "Skimping on ice, so it waters down and warms before it's finished.",

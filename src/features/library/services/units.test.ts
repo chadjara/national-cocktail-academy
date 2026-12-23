@@ -1,19 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import { formatAmount, mlToOz, totalMl } from "./units";
+import { listCocktails } from "~/content";
+import { listCourses } from "~/content/curriculum";
+import { listScenarios } from "~/content/scenarios";
 
-describe("mlToOz (30 ml = 1 oz bar convention)", () => {
+import { formatAmount, inUnits, mlToOz, textInUnits, totalMl } from "./units";
+
+describe("mlToOz (30 ml = 1 oz, to the nearest quarter)", () => {
   it.each([
     [7.5, "¼"],
-    [10, "⅓"],
+    [10, "¼"],
     [15, "½"],
-    [20, "⅔"],
+    [20, "¾"],
     [22.5, "¾"],
+    [25, "¾"],
     [30, "1"],
-    [40, "1⅓"],
+    [35, "1¼"],
+    [40, "1¼"],
     [45, "1½"],
-    [50, "1⅔"],
-    [52.5, "1¾"],
+    [50, "1¾"],
     [60, "2"],
     [90, "3"],
     [120, "4"],
@@ -21,13 +26,43 @@ describe("mlToOz (30 ml = 1 oz bar convention)", () => {
     expect(mlToOz(ml)).toBe(oz);
   });
 
-  it("flags amounts that don't land on a jigger line", () => {
-    expect(mlToOz(25)).toBe("≈ ⅞");
-    expect(mlToOz(35)).toBe("≈ 1⅛");
+  it("puts every measure in the Library on a jigger line, or calls it a barspoon", () => {
+    for (const cocktail of listCocktails()) {
+      for (const line of cocktail.spec) {
+        if (line.amount.unit !== "ml") continue;
+        const { quantity, unit } = formatAmount(line.amount, "oz");
+        const where = `${cocktail.id} ${line.ingredient}`;
+        if (unit === "barspoon") expect(line.amount.value, where).toBeLessThanOrEqual(5);
+        else expect(quantity, where).toMatch(/^(\d+[¼½¾]?|[¼½¾])$/);
+      }
+    }
+  });
+});
+
+describe("textInUnits", () => {
+  it("follows the student's units in running text", () => {
+    const note = "Use 15–22.5 ml syrup, 60 ml rum and 5 ml lime.";
+    expect(textInUnits(note, "oz")).toBe("Use ½–¾ oz syrup, 2 oz rum and 1 barspoon lime.");
+    expect(textInUnits(note, "ml")).toBe(note);
   });
 
-  it("rounds up to the next whole ounce instead of printing 1 and 8/8", () => {
-    expect(mlToOz(59.5)).toBe("2");
+  it("leaves a metric figure given in parentheses alone", () => {
+    expect(textInUnits("About a teaspoon (5 ml)", "oz")).toBe("About a teaspoon (5 ml)");
+  });
+
+  it("reaches every string in a piece of content", () => {
+    expect(inUnits({ prompt: "30 ml", options: ["15 ml", "45 ml"], answer: 1 }, "oz")).toEqual({
+      prompt: "1 oz",
+      options: ["½ oz", "1½ oz"],
+      answer: 1,
+    });
+  });
+
+  it("leaves no stray ml in any lesson, scenario or note once the app is in ounces", () => {
+    const everything = [listCourses(), listScenarios(), listCocktails().map((c) => c.note ?? "")];
+    const text = JSON.stringify(inUnits(everything, "oz")).replace(/\(\d+(?:\.\d+)? ml\)/g, "");
+    expect(text.match(/.{0,40}\d ?ml\b.{0,20}/g)).toBeNull();
+    expect(text).not.toMatch(/[⅛⅓⅔⅜⅝⅞⅙≈]/);
   });
 });
 

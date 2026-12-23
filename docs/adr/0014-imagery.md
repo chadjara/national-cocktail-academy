@@ -1,6 +1,8 @@
 # 0014. Imagery: verified photos, spec-drawn illustrations, bundled
 
-**Status:** Accepted · 2026-11-25
+**Status:** Partly superseded by [0015](0015-drink-renders.md) · 2026-11-25. The rules for
+scene photos, licenses, credits and bundling still hold; the drink photos and line illustrations are
+retired.
 
 ## Context
 

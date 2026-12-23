@@ -1,6 +1,7 @@
-import { PDFDocument, rgb, StandardFonts, type PDFFont } from "pdf-lib";
+import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
 
 import { appConfig } from "~/config/app.config";
+import logo from "~/design-system/logo.json";
 import type { CertificateRecord } from "~/lib/db/records";
 
 import {
@@ -14,6 +15,28 @@ const INK = rgb(0.13, 0.12, 0.11);
 const MUTED = rgb(0.38, 0.35, 0.32);
 const ACCENT = rgb(0.47, 0.11, 0.15);
 const BRASS = rgb(0.6, 0.47, 0.22);
+
+/** "#74202e" as a PDF color. */
+function hex(color: string) {
+  const channel = (at: number) => parseInt(color.slice(at, at + 2), 16) / 255;
+  return rgb(channel(1), channel(3), channel(5));
+}
+
+const LOGO_TONES: Readonly<Record<string, ReturnType<typeof hex>>> = Object.fromEntries(
+  Object.entries(logo.oxblood).map(([tone, color]) => [tone, hex(color)]),
+);
+
+/** Draws the academy's shaker, centered on a point. */
+function drawLogo(page: PDFPage, x: number, y: number, size: number) {
+  for (const part of logo.parts) {
+    page.drawSvgPath(part.d, {
+      x: x - size / 2,
+      y: y + size / 2,
+      scale: size / logo.viewBox,
+      color: LOGO_TONES[part.tone] ?? ACCENT,
+    });
+  }
+}
 
 /**
  * The standard PDF fonts cover Western European letters (é, ñ, ü…) but not
@@ -111,7 +134,8 @@ export async function certificatePdf(certificate: CertificateRecord): Promise<Ui
     lines.forEach((l, i) => centered(l, top - i * size * 1.35, size, font, color));
   };
 
-  centered(appConfig.academy.name.toUpperCase(), height - 110, 13, sansBold, ACCENT);
+  drawLogo(page, width / 2, height - 76, 60);
+  centered(appConfig.academy.name.toUpperCase(), height - 124, 13, sansBold, ACCENT);
   centered("Certificate of Completion", height - 168, 40, serif);
   centered("This certifies that", height - 222, 14, serifItalic, MUTED);
 

@@ -132,6 +132,7 @@ function backup(tables: Partial<Tables>, now: Date): Backup {
       favorites: [],
       barItems: [],
       lessonProgress: [],
+      lessonPlaces: [],
       reviewCards: [],
       reviewLogs: [],
       practiceRuns: [],
