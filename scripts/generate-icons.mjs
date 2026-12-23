@@ -7,34 +7,36 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 import { chromium } from "@playwright/test";
 
-/** @type {{ viewBox: number; tilt: number; center: number[]; parts: { color: string; d: string }[] }} */
+/**
+ * @typedef {Record<string, string>} Palette
+ * @type {{ viewBox: number; gold: Palette; oxblood: Palette; parts: { tone: string; d: string }[] }}
+ */
 const logo = JSON.parse(await readFile("src/design-system/logo.json", "utf8"));
 
 const OXBLOOD = "#74202e";
-const CREAM = "#f5f1e9";
-const BRASS = "#c79a4b";
+const GREYS = { deep: "#6e6e6e", mid: "#a2a2a2", light: "#cccccc", shine: "#ffffff" };
 const ASSETS = "ios/App/App/Assets.xcassets";
 const SITE = "store/website-icons";
 
 /**
- * @param {{ background?: string; radius?: number; scale?: number; body?: string; brass?: string }} [options]
+ * @param {{ tile?: boolean; radius?: number; scale?: number; palette?: Palette }} [options]
  */
-function svg({ background, radius = 0, scale = 1, body = CREAM, brass = BRASS } = {}) {
+function svg({ tile = false, radius = 0, scale = 1, palette = logo.gold } = {}) {
   const size = logo.viewBox;
   const half = size / 2;
-  const [cx, cy] = logo.center;
   const parts = logo.parts
-    .map((part) => `<path d="${part.d}" fill="${part.color === "brass" ? brass : body}"/>`)
+    .map((part) => `<path d="${part.d}" fill="${palette[part.tone]}"/>`)
     .join("");
-  const tile = background
-    ? `<rect width="${size}" height="${size}" rx="${radius}" fill="${background}"/>`
+  // Oxblood, lit from above the way the shaker is.
+  const back = tile
+    ? `<defs><radialGradient id="b" cx=".5" cy=".36" r=".8"><stop offset="0" stop-color="#8a2838"/><stop offset=".55" stop-color="#651a27"/><stop offset="1" stop-color="#3f0e17"/></radialGradient></defs><rect width="${size}" height="${size}" rx="${radius}" fill="url(#b)"/>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">${tile}<g transform="translate(${half} ${half}) scale(${scale}) translate(${-half} ${-half}) rotate(${logo.tilt} ${cx} ${cy})">${parts}</g></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">${back}<g transform="translate(${half} ${half}) scale(${scale}) translate(${-half} ${-half})">${parts}</g></svg>\n`;
 }
 
-const icon = svg({ background: OXBLOOD });
+const icon = svg({ tile: true });
 // A favicon is tiny, so the shaker fills more of its tile.
-const favicon = svg({ background: OXBLOOD, radius: 104, scale: 1.08 });
+const favicon = svg({ tile: true, radius: 104, scale: 1.14 });
 
 const browser = await chromium.launch();
 
@@ -85,7 +87,7 @@ try {
   await writeFile(`${icons}/AppIcon-dark.png`, await png(svg(), 1024));
   await writeFile(
     `${icons}/AppIcon-tinted.png`,
-    await png(svg({ body: "#f2f2f2", brass: "#9a9a9a" }), 1024, { background: "#000000" }),
+    await png(svg({ palette: GREYS }), 1024, { background: "#000000" }),
   );
   const image = { idiom: "universal", platform: "ios", size: "1024x1024" };
   /** @param {string} value */

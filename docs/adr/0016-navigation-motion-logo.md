@@ -36,7 +36,9 @@ app, so it can't affect Lighthouse.
 
 ### One logo source
 
-`src/design-system/logo.json` holds the shapes. The `Logo` component, the certificate PDF and
+`src/design-system/logo.json` holds the shapes and both metals: gold, and oxblood for light pages.
+The shaker is built from strips that follow its curve, so it reads as polished metal without
+gradients, and the PDF can draw it too. The `Logo` component, the certificate PDF and
 `scripts/generate-icons.mjs` (iOS icons, launch screen, website icons) all read it.
 
 ## Consequences

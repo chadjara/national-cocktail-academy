@@ -28,8 +28,10 @@
   --accent-text: #74202e;
   --accent-subtle: #f1e2df;
   --brass: #7d6026;
-  --logo-body: #74202e;
-  --logo-brass: #a67c35;
+  --logo-deep: #4a121c;
+  --logo-mid: #74202e;
+  --logo-light: #96404e;
+  --logo-shine: #c98a92;
   --brass-subtle: #f1e8d3;
 
   /* States */
@@ -65,8 +67,10 @@
     --accent-text: #e7949f;
     --accent-subtle: #3a1a1f;
     --brass: #d2ad62;
-    --logo-body: #f5f1e9;
-    --logo-brass: #c79a4b;
+    --logo-deep: #8a6129;
+    --logo-mid: #bd9047;
+    --logo-light: #dcb673;
+    --logo-shine: #fbedc9;
     --brass-subtle: #33291a;
     --success: #7cc79a;
     --success-subtle: #18291f;
@@ -97,8 +101,10 @@
   --accent-text: #e7949f;
   --accent-subtle: #3a1a1f;
   --brass: #d2ad62;
-  --logo-body: #f5f1e9;
-  --logo-brass: #c79a4b;
+  --logo-deep: #8a6129;
+  --logo-mid: #bd9047;
+  --logo-light: #dcb673;
+  --logo-shine: #fbedc9;
   --brass-subtle: #33291a;
   --success: #7cc79a;
   --success-subtle: #18291f;
@@ -154,8 +160,10 @@
   --color-accent-text: var(--accent-text);
   --color-accent-subtle: var(--accent-subtle);
   --color-brass: var(--brass);
-  --color-logo-body: var(--logo-body);
-  --color-logo-brass: var(--logo-brass);
+  --color-logo-deep: var(--logo-deep);
+  --color-logo-mid: var(--logo-mid);
+  --color-logo-light: var(--logo-light);
+  --color-logo-shine: var(--logo-shine);
   --color-launch: var(--launch);
   --color-brass-subtle: var(--brass-subtle);
   --color-success: var(--success);

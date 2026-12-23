@@ -19,6 +19,7 @@ or a known issue without the owner's say-so.
 - **Questions:** every wrong answer must be a mistake a real new bartender makes. No joke options, no trivia, no question with two defensible answers, no repeats within a course, and don't let the correct answer be the obviously longest. Each teaching lesson has 2–4 questions or scenarios; at least a third per course are `situation()` (diagnose-and-fix or what-do-you-do). `curriculum.test.ts` enforces the counts, the voice and the drink-lesson structure.
 - **Pictures must match the spec exactly:** glass, color, garnish. Every drink uses the 3D render made from its recipe, in one style ("Yes, use this style for all 105 drinks"). The owner's own photo of a drink replaces its render. Never use AI-looking or branded images.
 - **Look and feel:** clean, professional, not crowded, one task per screen. A refined version of the cream, oxblood and brass look. Taps smooth and premium; rich animation only at key moments.
+- **The logo looks professional and sophisticated,** "not like some cheap artwork". The owner turned down three flat, simple shakers.
 - **Quizzes are fair:** only ask what's settled. Where bars vary, teach it but don't quiz it. IBA and US amounts can differ and both be right.
 - **Ounces in ¼ steps.** No ⅛ oz amounts.
 - **No paid services** or anything that adds cost.
@@ -123,7 +124,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - Every screen rebuilt: Today leads with the next lesson, Learn is one path, Practice leads with Daily Review, the Library opens on search with Saved (`/saved`) and My Bar on top, exams and drills show one task per screen.
   - Leaving a lesson keeps the student's place (`lessonPlaces`).
   - All 105 drinks rendered (`scripts/images/render-drinks.py`, `src/content/pictures.ts`, `drink-art.ts` with its `LOOKS` map). The 33 older drink photos are retired.
-  - New shaker logo from `src/design-system/logo.json`. The owner picks between three designs; design B is in place until then.
+  - New shaker logo from `src/design-system/logo.json`. A slender polished-gold cobbler shaker on oxblood; oxblood metal on light pages.
   - Motion: launch, opening a drink, right and wrong answers, lesson finished, exam passed, certificate.
 - **Next:** 0.9.0, the focused program (Essentials, 40 Core Cocktails, optional Go Deeper); 1.0.0, final polish.
 
@@ -205,7 +206,7 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 - **Age gate:** configured (`confirm-age`, 21+, US) but no screen is built yet. Planned for M7.
 - **Renders:** changing a recipe's glass, color, ice or garnish means rendering that drink again (README, Pictures).
 - **Screenshots:** the exam question and the Service Sim drink are random, so they change each time the screenshots are regenerated.
-- **Logo:** waiting for the owner's pick of three shaker designs. Website icons for cjaratech.com are in `store/website-icons`; the owner uploads them.
+- **Website icons** for cjaratech.com are in `store/website-icons`; the owner uploads them.
 
 ## Open items
 

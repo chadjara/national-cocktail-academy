@@ -241,6 +241,14 @@
   }
 }
 
+/* The gold logo, for pictures and the brand color in either theme. */
+@utility logo-gold {
+  --logo-deep: #8a6129;
+  --logo-mid: #bd9047;
+  --logo-light: #dcb673;
+  --logo-shine: #fbedc9;
+}
+
 @utility font-display-optical {
   font-family: var(--font-display);
   font-optical-sizing: auto;
