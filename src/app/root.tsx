@@ -27,6 +27,9 @@ import { LaunchMoment } from "~/features/app-shell/launch-moment";
 import { FIRST_DRINKS, startPageBootScript } from "~/features/app-shell/start-page";
 import { useAppLaunch, useNavDirection } from "~/features/app-shell/use-app-launch";
 import { themeBootScript } from "~/features/theme/theme";
+import { useQuickTaps } from "~/features/app-shell/use-quick-taps";
+import { useRouteFocus } from "~/features/app-shell/use-route-focus";
+import { useStatusBar } from "~/features/app-shell/use-status-bar";
 import { selectFeedback } from "~/lib/native";
 
 import frauncesLatin from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
@@ -88,6 +91,9 @@ function RailFooter() {
 function Frame({ children }: { children: ReactNode }) {
   useAppLaunch();
   useNavDirection();
+  useQuickTaps();
+  useRouteFocus();
+  useStatusBar();
   const chrome = useChrome();
   return (
     <AppShell

@@ -7,7 +7,7 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "on-i
 export type ButtonSize = "md" | "lg" | "xl" | "stack";
 
 const base =
-  "press inline-flex select-none items-center justify-center gap-1 font-medium whitespace-nowrap " +
+  "press inline-flex select-none items-center justify-center gap-1 text-center font-medium " +
   "disabled:pointer-events-none disabled:opacity-48 " +
   "aria-disabled:pointer-events-none aria-disabled:opacity-48";
 
@@ -21,11 +21,11 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  md: "h-5.5 rounded-lg px-2 text-base",
-  lg: "h-6.5 rounded-lg px-3 text-base",
-  xl: "h-7 rounded-lg px-3 text-lg font-semibold",
+  md: "min-h-5.5 py-0.5 rounded-lg px-2 text-base",
+  lg: "min-h-6.5 py-0.5 rounded-lg px-3 text-base",
+  xl: "min-h-7 py-0.5 rounded-lg px-3 text-lg font-semibold",
   // Two short lines, for a row of equal choices.
-  stack: "h-9 flex-col gap-0.5! rounded-lg px-0.5 text-lg leading-tight font-semibold",
+  stack: "min-h-9 py-0.5 flex-col gap-0.5! rounded-lg px-0.5 text-lg leading-tight font-semibold",
 };
 
 export function buttonClasses({
@@ -37,7 +37,12 @@ export function buttonClasses({
   size?: ButtonSize | undefined;
   fullWidth?: boolean | undefined;
 } = {}): string {
-  return cn(base, variants[variant], sizes[size], fullWidth && "w-full");
+  return cn(
+    base,
+    variants[variant],
+    sizes[size],
+    fullWidth ? "w-full" : "whitespace-nowrap large-text:whitespace-normal",
+  );
 }
 
 type ButtonProps = ComponentPropsWithRef<"button"> & {

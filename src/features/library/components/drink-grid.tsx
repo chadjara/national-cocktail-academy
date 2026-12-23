@@ -42,7 +42,10 @@ function DrinkCard({ cocktail, eager }: { cocktail: Cocktail; eager: boolean }) 
 /** Drinks as large pictures, two across on a phone. */
 export function DrinkGrid({ cocktails, label }: { cocktails: readonly Cocktail[]; label: string }) {
   return (
-    <ul aria-label={label} className="grid grid-cols-2 gap-x-1.5 gap-y-3 sm:grid-cols-3 sm:gap-x-2">
+    <ul
+      aria-label={label}
+      className="grid grid-cols-2 gap-x-1.5 gap-y-3 sm:grid-cols-3 sm:gap-x-2 large-text:grid-cols-1 large-text:sm:grid-cols-2"
+    >
       {cocktails.map((cocktail, index) => (
         <DrinkCard key={cocktail.id} cocktail={cocktail} eager={index < FIRST_SCREEN} />
       ))}

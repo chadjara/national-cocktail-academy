@@ -1,11 +1,14 @@
 import { useEffect } from "react";
 
 import { finishLaunch } from "~/lib/native";
+import { followSystemTextSize } from "~/lib/text-size";
 
-/** Ends the iOS launch screen once the first screen has rendered. Mount once. */
+/** Sets the text size, then ends the iOS launch screen once the first screen has rendered. Mount once. */
 export function useAppLaunch(): void {
   useEffect(() => {
+    const stop = followSystemTextSize();
     finishLaunch();
+    return stop;
   }, []);
 }
 

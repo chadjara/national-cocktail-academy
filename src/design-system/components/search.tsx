@@ -37,7 +37,7 @@ export function SearchField({
         enterKeyHint="search"
         autoComplete="off"
         className={cn(
-          "h-6.5 w-full rounded-lg border border-line bg-raised pr-5.5 pl-5.5 text-lg text-ink placeholder:text-ink-subtle",
+          "min-h-6.5 w-full rounded-lg border border-line bg-raised pr-5.5 pl-5.5 text-lg text-ink placeholder:text-ink-subtle",
           "transition-colors duration-(--duration-fast) ease-(--ease-out) hover:border-ink-subtle focus-visible:border-focus",
           "[&::-webkit-search-cancel-button]:hidden",
         )}
@@ -101,8 +101,10 @@ export function ChipGroup<V extends string>({
           key={option.value}
           value={option.value}
           className={cn(
-            "inline-flex shrink-0 press items-center rounded-full border border-line bg-raised font-medium whitespace-nowrap text-ink hover:border-line-strong",
-            size === "md" ? "h-5 px-2 text-base" : "h-6 px-2.5 text-lg",
+            "hit-area inline-flex shrink-0 press items-center rounded-full border border-line bg-raised font-medium whitespace-nowrap text-ink hover:border-line-strong",
+            size === "md" ? "min-h-5 px-2 text-base" : "min-h-6 px-2.5 text-lg",
+            layout !== "scroll" &&
+              "large-text:max-w-full large-text:py-0.5 large-text:whitespace-normal",
             "data-[state=on]:border-accent data-[state=on]:bg-accent data-[state=on]:text-on-accent",
           )}
         >

@@ -97,6 +97,25 @@ run() {
     echo "::error::JavaScript errors were logged during launch (see above)."
     exit 1
   fi
+
+  # The app follows the iPhone's own text size, while it's open.
+  if ! grep -q "\[nca\] text size 100%" "$console"; then
+    echo "::error::The app didn't read the iPhone's text size."
+    exit 1
+  fi
+  xcrun simctl ui "$device_id" content_size accessibility-extra-large
+  for _ in $(seq 1 15); do
+    if grep -q "\[nca\] text size 200%" "$console"; then break; fi
+    sleep 2
+  done
+  sleep 1
+  xcrun simctl io "$device_id" screenshot "$OUT_DIR/large-text.png"
+  grep "\[nca\] text size" "$console"
+  if ! grep -q "\[nca\] text size 200%" "$console"; then
+    echo "::error::The app didn't follow a change to the iPhone's text size."
+    exit 1
+  fi
+  echo "The app follows the iPhone's text size."
 }
 
 case "$PHASE" in

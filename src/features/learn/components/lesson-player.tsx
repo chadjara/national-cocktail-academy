@@ -139,6 +139,7 @@ function LessonPicture({ course, lesson }: { course: Course; lesson: Lesson }) {
   const art = lessonArt(course, lesson);
   return (
     <div
+      data-picture-top
       className="relative isolate h-[50svh] min-h-34 shrink-0 overflow-hidden"
       style={{ backgroundColor: toneVar(art.tone) }}
     >

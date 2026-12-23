@@ -126,7 +126,7 @@ export function StepScreen({
                 "mx-auto flex w-full max-w-80 flex-1 flex-col px-2.5 pb-4",
                 overPicture
                   ? "pt-3 sm:pt-5"
-                  : "pt-[calc(env(safe-area-inset-top)+80px)] sm:justify-center sm:pb-10",
+                  : "pt-[calc(env(safe-area-inset-top)+var(--spacing)*10)] sm:justify-center sm:pb-10",
               )}
             >
               {children}
@@ -134,7 +134,8 @@ export function StepScreen({
           </div>
         </div>
 
-        <div ref={setSlot} className="sticky bottom-0 z-20" />
+        {/* With very large text an answer's explanation can fill the screen, so it scrolls instead. */}
+        <div ref={setSlot} className="sticky bottom-0 z-20 large-text:static" />
       </div>
     </FooterSlot>
   );

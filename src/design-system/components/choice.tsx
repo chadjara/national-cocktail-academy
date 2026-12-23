@@ -49,7 +49,7 @@ export function Checkbox({
         onCheckedChange={(state) => onCheckedChange(state === true)}
         {...(disabled !== undefined ? { disabled } : {})}
         className={cn(
-          "mt-0.5 inline-flex size-2.5 shrink-0 items-center justify-center rounded-base border border-line-strong bg-raised",
+          "hit-area mt-0.5 inline-flex size-2.5 shrink-0 items-center justify-center rounded-base border border-line-strong bg-raised",
           "transition-colors duration-(--duration-fast) ease-(--ease-out)",
           "data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=checked]:text-on-accent",
           "data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent data-[state=indeterminate]:text-on-accent",
@@ -107,7 +107,7 @@ export function RadioGroup({
                 id={optionId}
                 value={option.value}
                 className={cn(
-                  "mt-0.5 inline-flex size-2.5 shrink-0 items-center justify-center rounded-full border border-line-strong bg-raised",
+                  "hit-area mt-0.5 inline-flex size-2.5 shrink-0 items-center justify-center rounded-full border border-line-strong bg-raised",
                   "transition-colors duration-(--duration-fast) ease-(--ease-out) data-[state=checked]:border-accent",
                 )}
               >
@@ -149,7 +149,7 @@ export function Switch({
         onCheckedChange={onCheckedChange}
         {...(disabled !== undefined ? { disabled } : {})}
         className={cn(
-          "relative inline-flex h-3.5 w-5.5 shrink-0 items-center rounded-full border border-line-strong bg-sunken p-0.25",
+          "hit-area inline-flex h-3.5 w-5.5 shrink-0 items-center rounded-full border border-line-strong bg-sunken p-0.25",
           "transition-colors duration-(--duration-base) ease-(--ease-out)",
           "disabled:opacity-48 data-[state=checked]:border-accent data-[state=checked]:bg-accent",
         )}

@@ -49,7 +49,7 @@ export function LibraryShortcuts() {
   );
   const saved = favorites.status === "ready" ? favorites.data.length : 0;
   return (
-    <nav aria-label="Your drinks" className="grid grid-cols-2 gap-1.5">
+    <nav aria-label="Your drinks" className="grid grid-cols-2 gap-1.5 large-text:grid-cols-1">
       <Shortcut
         to="/saved"
         icon={Bookmark}
