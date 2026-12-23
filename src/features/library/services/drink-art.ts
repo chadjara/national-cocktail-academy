@@ -240,6 +240,7 @@ const LOOKS: Readonly<Record<string, Look>> = {
   "moscow-mule": { color: "#efe6bf", strength: 0.3, cloud: 0.3 },
   "last-word": { color: "#dbe3a6", strength: 0.42, cloud: 0.5 },
   "long-island-iced-tea": { color: "#c46f2a", strength: 0.7, cloud: 0.12 },
+  bramble: { strength: 0.95, cloud: 0.4 },
   "black-russian": { color: "#3a1a0c", strength: 2.2, cloud: 0.1 },
   alexander: { color: "#dcb78f", strength: 0.7, cloud: 0.92 },
   sazerac: { color: "#c96a26", strength: 0.9, cloud: 0 },
@@ -300,10 +301,16 @@ export function renderSpec(cocktail: Cocktail): RenderSpec {
       });
 
   const layers: [number, string][] | undefined = art.bottomLayer
-    ? [
-        [0.08, art.bottomLayer],
-        [0.5, color],
-      ]
+    ? cocktail.id === "bramble"
+      ? // The liqueur bleeds down through the crushed ice and pools.
+        [
+          [0.3, "#5e1546"],
+          [0.92, "#ecd9c4"],
+        ]
+      : [
+          [0.08, art.bottomLayer],
+          [0.5, color],
+        ]
     : art.topLayer
       ? cocktail.id === "dark-n-stormy"
         ? [
