@@ -141,7 +141,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - The clock turns white over pictures (`data-picture-top`). It had been black on dark pictures in light mode since 0.8.0.
   - 44-point touch areas (`hit-area`), Increase Contrast, and the iOS selection tick.
   - New App Store screenshots, with pictures running up behind the clock as on a real iPhone.
-- **1.0.1, the privacy policy** (dated 23 December 2026): rewritten to guarantee nothing. Settings and the certificate screen no longer say "only on this device".
+- **1.0.1, the privacy policy** (dated 23 December 2026): rewritten to guarantee nothing. Settings and the certificate screen no longer say "only on this device". Also fixed: a tap landing before a screen change had started playing raised an error (since 1.0.0; the tap still worked).
 - **Next:** the owner's phone feedback on animation and vibration (none given before 1.0.0), then M7.
 
 **Current version:** 1.0.1 (TestFlight build 20).
@@ -154,7 +154,7 @@ pnpm build               # production build plus the CSP step
 pnpm preview             # serve the build like the app loads it (port 4173)
 pnpm typecheck && pnpm lint && pnpm format:check
 pnpm test                # Vitest (498 tests)
-pnpm e2e                 # Playwright, phone and desktop, axe in both themes (258 tests); add --trace off
+pnpm e2e                 # Playwright, phone and desktop, axe in both themes (260 tests); add --trace off
 pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
 node scripts/generate-icons.mjs   # app icons, launch screen, website icons, from logo.json
 pnpm store:screenshots   # regenerate App Store screenshots (--skip-build to reuse the build)

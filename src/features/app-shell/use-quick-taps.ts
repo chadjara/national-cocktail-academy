@@ -33,6 +33,8 @@ export function useQuickTaps(): void {
       landed = undefined;
       if (!playing || !event.isPrimary || event.button !== 0) return;
       landed = { x: event.clientX, y: event.clientY, transition: playing };
+      // Skipping before it has started playing rejects `ready`, which is expected.
+      playing.ready.catch(() => undefined);
       playing.skipTransition();
     };
     const onUp = (event: PointerEvent) => {
