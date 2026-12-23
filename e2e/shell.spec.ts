@@ -93,6 +93,6 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(page.locator("html[data-launched]")).toBeAttached();
     // Sooner than its two-second safety net, so the animation itself ended it.
     await expect(page.locator("[data-launch]")).toHaveCount(0, { timeout: 1900 });
-    await expect(page.getByRole("link", { name: "Start", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Start lesson" })).toBeVisible();
   });
 }

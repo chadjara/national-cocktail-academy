@@ -10,6 +10,7 @@ import { toneVar, type Tone } from "../components/tone";
  */
 export function Stage({
   image,
+  opening = false,
   tone,
   height = "tall",
   top,
@@ -17,6 +18,11 @@ export function Stage({
   className,
 }: {
   image?: string | undefined;
+  /**
+   * The app is opening on this screen: its picture is already on the page from
+   * index.html (--start-picture), so it stays put instead of settling in.
+   */
+  opening?: boolean;
   tone: Tone;
   /** "short" leaves room for what follows, e.g. a course's lessons. */
   height?: "tall" | "short";
@@ -34,13 +40,23 @@ export function Stage({
       )}
       style={{ backgroundColor: toneVar(tone) }}
     >
+      {opening && (
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-20 bg-cover bg-center"
+          style={{ backgroundImage: "var(--start-picture)" }}
+        />
+      )}
       {image !== undefined && (
         <img
           src={image}
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 -z-20 size-full animate-settle object-cover"
+          className={cn(
+            "absolute inset-0 -z-20 size-full object-cover",
+            !opening && "animate-settle",
+          )}
         />
       )}
       {/* Two soft shades: one keeps the status bar readable, one carries the message. */}

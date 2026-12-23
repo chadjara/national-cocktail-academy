@@ -322,10 +322,15 @@ export function renderSpec(cocktail: Cocktail): RenderSpec {
             [0.42, color],
             [0.7, art.topLayer],
           ]
-        : [
-            [0.78, color],
-            [0.86, art.topLayer],
-          ]
+        : cocktail.id === "new-york-sour"
+          ? [
+              [0.6, color],
+              [0.68, art.topLayer],
+            ]
+          : [
+              [0.78, color],
+              [0.86, art.topLayer],
+            ]
       : undefined;
   const creamTop = cocktail.id === "irish-coffee";
   const muddled = IN_THE_GLASS[cocktail.id];

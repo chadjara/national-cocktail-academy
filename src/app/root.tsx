@@ -19,11 +19,12 @@ import {
   ErrorState,
   ICON_STROKE,
   Logo,
+  PageHeader,
   Stage,
   ToastProvider,
 } from "~/design-system";
 import { LaunchMoment } from "~/features/app-shell/launch-moment";
-import { startPageBootScript } from "~/features/app-shell/start-page";
+import { FIRST_DRINKS, startPageBootScript } from "~/features/app-shell/start-page";
 import { useAppLaunch, useNavDirection } from "~/features/app-shell/use-app-launch";
 import { themeBootScript } from "~/features/theme/theme";
 import { selectFeedback } from "~/lib/native";
@@ -103,26 +104,46 @@ function Frame({ children }: { children: ReactNode }) {
 }
 
 /**
- * What index.html shows before React takes over. It is the same file for every
- * screen, so it is blank (just the page background) except when the app opens
- * on Today: then the dark frame of Today's picture, where the real page puts it, paints
- * straight from the HTML instead of waiting for the JavaScript. In the iOS app
- * the launch screen covers this moment either way.
+ * What index.html shows before React takes over: the picture Today opens on,
+ * or the top of the Library, where the real page puts it. They paint straight
+ * from the HTML instead of waiting for the JavaScript. Both stay hidden, and
+ * their pictures unloaded, unless that screen is opening (start-page.ts). In
+ * the iOS app the launch screen covers this moment either way.
  */
 export function HydrateFallback() {
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="min-h-dvh bg-canvas lg:pl-[240px]">
       <div className="hidden in-data-[start=today]:block">
         <div className="mx-auto w-full max-w-180 px-2 sm:px-4 sm:pt-3 lg:px-6 lg:pt-6">
           <Stage
+            opening
             tone="charcoal"
             top={
-              <p className="flex items-center gap-1 font-display-optical text-heading-sm text-on-image">
+              <p className="flex min-h-5.5 items-center gap-1 font-display-optical text-heading-sm text-on-image lg:invisible">
                 <Logo tone="on-image" className="size-3.5" />
                 {appConfig.academy.name}
               </p>
             }
           />
+        </div>
+      </div>
+      <div className="hidden in-data-[start=library]:block">
+        <div className="mx-auto w-full max-w-180 px-2 pt-[calc(env(safe-area-inset-top)+20px)] sm:px-4 lg:px-6 lg:pt-6">
+          <PageHeader title="Library" />
+          {/* The height of the search field, shortcuts and filters above the drinks. */}
+          <div className="h-[295px] lg:h-[342px]" />
+          <div className="grid grid-cols-2 gap-x-1.5 gap-y-3 sm:grid-cols-3 sm:gap-x-2">
+            {FIRST_DRINKS.map((id) => (
+              <div key={id} className="aspect-[4/5] overflow-hidden rounded-xl bg-sunken">
+                <img
+                  src={`/images/drinks/${id}-small.webp`}
+                  alt=""
+                  loading="lazy"
+                  className="size-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

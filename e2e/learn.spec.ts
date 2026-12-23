@@ -6,7 +6,7 @@ test("a new student is pointed at the first lesson, from Today and from Learn", 
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Your station" })).toBeVisible();
-  await page.getByRole("link", { name: "Start", exact: true }).click();
+  await page.getByRole("link", { name: "Start lesson" }).click();
   await expect(page).toHaveURL("/learn/bar-tools/your-station");
   await expect(page.getByRole("heading", { level: 1, name: "Your station" })).toBeVisible();
 
@@ -40,7 +40,7 @@ test("finishing a lesson saves it and leads to the next", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.getByText("Bar Tools, lesson 2 of 8")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Continue", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continue lesson" })).toBeVisible();
 });
 
 test("leaving a lesson partway keeps the student's place", async ({ page }) => {

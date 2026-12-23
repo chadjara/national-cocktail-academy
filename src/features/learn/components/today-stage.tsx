@@ -1,11 +1,12 @@
 import { Settings } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
 import { appConfig } from "~/config/app.config";
 import { listCourses } from "~/content/curriculum";
 import { scenePhotoSrc } from "~/content/photos";
-import { Button, ICON_STROKE, Logo, Stage } from "~/design-system";
+import { Button, ICON_STROKE, Logo, Stage, type Tone } from "~/design-system";
+import { rememberStartPicture, startPicture } from "~/features/app-shell/start-page";
 import { useCertificate } from "~/features/certificate/hooks/use-certificate";
 import { useCapstoneStatus } from "~/features/practice/hooks/use-capstone";
 
@@ -77,11 +78,11 @@ export function TodayStage() {
     certificate.status !== "ready"
   ) {
     // Holds the space, in the dark of the picture that's coming.
-    return <Stage tone="charcoal" top={<TopBar />} />;
+    return <Stage opening tone="charcoal" top={<TopBar />} />;
   }
 
   const next = recommendNext(listCourses(), progress.data, passedExamIds(exams));
-  let picture: { image: string; tone: Parameters<typeof Stage>[0]["tone"] };
+  let picture: { image: string; tone: Tone };
   let message: ReactNode;
 
   if (next?.kind === "lesson") {
@@ -92,7 +93,7 @@ export function TodayStage() {
         context={`${next.course.title}, lesson ${String(done + 1)} of ${String(total)}`}
         title={next.lesson.title}
         to={`/learn/${next.course.id}/${next.lesson.id}`}
-        action={next.started ? "Continue" : "Start"}
+        action={next.started ? "Continue lesson" : "Start lesson"}
       />
     );
   } else if (next?.kind === "exam") {
@@ -124,9 +125,18 @@ export function TodayStage() {
     );
   }
 
+  return <Picture {...picture}>{message}</Picture>;
+}
+
+function Picture({ image, tone, children }: { image: string; tone: Tone; children: ReactNode }) {
+  // The picture the app opened on, before this one takes its place for next time.
+  const [opened] = useState(startPicture);
+  useEffect(() => {
+    rememberStartPicture(image);
+  }, [image]);
   return (
-    <Stage {...picture} top={<TopBar />}>
-      {message}
+    <Stage image={image} opening={image === opened} tone={tone} top={<TopBar />}>
+      {children}
     </Stage>
   );
 }

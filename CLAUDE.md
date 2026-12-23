@@ -107,7 +107,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - 33 verified CC BY drink photos and 10 scene photos (`public/images`, entries in `src/content/photos.ts`).
   - Illustrations drawn from each spec for every drink (`drink-art.ts`, `drink-illustration.tsx`).
   - Family tone colors; hero headers on Today, Learn and Practice; course covers (`course-art.ts`); Library thumbnails; a `/credits` page.
-- **Lighthouse fix:** the Today hero paints from `index.html` before React loads. `startPageBootScript` marks a start on `/`, and `HydrateFallback` in `src/app/root.tsx` shows `TodayHero` only then. The preview server compresses text files.
+- **First picture without waiting:** `index.html` paints Today's picture, or the Library's first drinks, before React loads (`src/features/app-shell/start-page.ts`, `HydrateFallback` in `src/app/root.tsx`). Today's last picture is remembered in `localStorage`. The preview server compresses text files.
 - **0.7.1:**
   - App Store screenshots (`store/app-store`, `pnpm store:screenshots`).
   - The Highballs cover now uses the Cuba Libre highball photo instead of the Moscow Mule mug.
