@@ -83,13 +83,14 @@ piece, pinch, few drops, splash, top, to taste). See [content-style-guide.md](co
 
 ## Implemented in M3
 
-**Curriculum (content):** `src/content/curriculum/` holds `Course { id, group (foundations | families), title, summary, icon, family?, lessons[] }`.
+**Curriculum (content):** `src/content/curriculum/` holds `Course { id, group (essentials | core | deeper), title, summary, icon, family?, lessons[] }`.
 Each `Lesson { id, title, summary, blocks[] }` is built from blocks:
 
 - `text`
 - `key-points`
 - `callout` (tip | warning)
 - `steps`
+- `standard` (a technique standard from `src/content/standards.ts`)
 - `tools`
 - `glasses`
 - `cocktail` (a live Library spec)
@@ -144,7 +145,7 @@ choices[{ text, outcome, feedback }] }`, which are single decisions inside a Ser
 - `capstoneAttempts { ++id, score, total, unsafe, passed, durationMs, finishedAt }`
 - `certificate { key: "current", displayName, certificateId, issuedAt, appVersion }`
 
-**Backup file:** `{ format: "nca-backup", version: 1, exportedAt, appVersion, tables }` holds every
+**Backup file:** `{ format: "nca-backup", version: 2, exportedAt, appVersion, tables }` holds every
 table. Each row is validated with its record schema on restore (ADR 0013).
 
 ## Added in 0.8.0
@@ -153,3 +154,17 @@ table. Each row is validated with its record schema on restore (ADR 0013).
 `courseId`. Where the student left a lesson, and the questions already answered. The row is removed
 when the lesson is finished or its course is reset. It's part of backup and erase, and a backup made
 before 0.8.0 restores without it.
+
+## Implemented in 0.9.0
+
+**Course moves (content):** `src/content/curriculum/moves.ts` maps every 0.8.0 lesson and exam onto
+the focused program ([ADR 0017](adr/0017-focused-program.md)).
+
+**User state (Dexie v8):** no new tables. The upgrade moves `lessonProgress` and `lessonPlaces` rows to
+their new courses, and may write two `meta` rows, each a space-separated list:
+
+- `credited-exams`: courses whose exam the old exams count for
+- `waived-lessons`: new lessons this student doesn't owe
+
+Erasing progress clears both. Backups are version 2; a version 1 file gets the same carry-over when
+it's read.

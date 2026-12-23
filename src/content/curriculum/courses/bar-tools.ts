@@ -3,7 +3,7 @@ import type { CourseInput } from "../schema";
 
 export const barTools: CourseInput = {
   id: "bar-tools",
-  group: "foundations",
+  group: "deeper",
   title: "Bar Tools",
   summary:
     "The sixteen tools on every professional station, the prep behind them, and the habits that keep you fast and clean.",
@@ -42,11 +42,11 @@ export const barTools: CourseInput = {
           "Mid-rush, you finish scooping ice for a round. Where does the scoop go?",
           "Back in its holder, outside the ice",
           [
-            "Into the ice, handle up, so it's ready for the next round",
+            "Buried in the ice, so it's ready for the next round",
             "Into an empty pint glass on the bar mat",
             "Into the sink to rinse between uses",
           ],
-          "A scoop left in the ice puts a handle your hands have touched into ice that goes into drinks. Back in the holder, every time.",
+          "A scoop left in the ice puts a handle your hands have touched into ice that goes into drinks. Some health codes allow a scoop to stand in the ice with its handle up, but a holder is the safer habit.",
         ),
         situation(
           "You're shaking a Daiquiri when a new guest sits down at your end of the bar. What do you do?",

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { listProgramCourses } from "~/content/curriculum";
 import { useLiveQuery, type LiveQueryState } from "~/lib/db/use-live-query";
 import type { LessonPlaceRecord } from "~/lib/db/records";
 
@@ -9,10 +10,16 @@ import type { Progress } from "../services/progress";
 /** The student's finished lessons, live from the device. */
 export function useProgress(): LiveQueryState<Progress> {
   return useLiveQuery(async (): Promise<Progress> => {
-    const rows = await progressRepository.list();
-    const [latest] = rows;
+    const [rows, waived] = await Promise.all([
+      progressRepository.list(),
+      progressRepository.waived(),
+    ]);
+    // Go Deeper is a detour: what's next always comes from the program.
+    const program = new Set(listProgramCourses().map((course) => course.id));
+    const latest = rows.find((row) => program.has(row.courseId));
     return {
       completed: new Set(rows.map((row) => row.id)),
+      waived: new Set(waived),
       latest: latest && { courseId: latest.courseId, lessonId: latest.lessonId },
     };
   }, []);

@@ -27,7 +27,8 @@ export function issueCertificate(
     displayName: displayName.trim(),
     certificateId: existing?.certificateId ?? newCertificateId(),
     issuedAt: now.toISOString(),
-    appVersion: __APP_VERSION__,
+    // The version it was earned under, so correcting a name doesn't change what it certifies.
+    appVersion: existing?.appVersion ?? __APP_VERSION__,
   };
 }
 
@@ -37,7 +38,17 @@ export const certificateDateFormat = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
-export const CERTIFICATE_STATEMENT =
-  "has completed the National Cocktail Academy program: every course, its exam, and the Service Sim capstone.";
+/**
+ * What the certificate says was completed. Before 0.9.0 the program was every
+ * course, and a certificate earned then goes on saying so.
+ */
+export function certificateStatement({
+  appVersion,
+}: Pick<CertificateRecord, "appVersion">): string {
+  const [major = 0, minor = 0] = appVersion.split(".").map(Number);
+  return major === 0 && minor < 9
+    ? "has completed the National Cocktail Academy program: every course, its exam, and the Service Sim capstone."
+    : "has completed the National Cocktail Academy program: Essentials, Core Cocktails, every exam, and the Service Sim capstone.";
+}
 
 export const CERTIFICATE_DISCLAIMER = `${appConfig.academy.disclaimer} This certificate of completion is not a license, an accreditation, or a state alcohol-server certification.`;

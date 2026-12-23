@@ -3,6 +3,7 @@ import "../../lib/zod-setup";
 import { z } from "zod";
 
 import { familySchema, glassSchema, slugSchema } from "../schema";
+import { standardIdSchema } from "../standards";
 
 /**
  * The shape of the academy's courses. Lessons are built from blocks so that
@@ -37,6 +38,13 @@ export const toolSchema = z.object({
 });
 export type Tool = z.infer<typeof toolSchema>;
 
+/**
+ * Topics no bartender can be allowed to miss. A course that teaches any of
+ * them asks at least one question on each in every exam it deals.
+ */
+export const criticalTopicSchema = z.enum(["checking-id", "cutting-off", "allergens"]);
+export type CriticalTopic = z.infer<typeof criticalTopicSchema>;
+
 export const questionSchema = z
   .object({
     prompt: z.string().min(5),
@@ -50,6 +58,7 @@ export const questionSchema = z
      * situations (curriculum.test.ts).
      */
     format: z.enum(["knowledge", "situation"]).optional(),
+    critical: criticalTopicSchema.optional(),
   })
   .refine((q) => q.answer < q.options.length, { message: "answer must index an option" })
   .refine((q) => new Set(q.options).size === q.options.length, {
@@ -91,6 +100,11 @@ export const blockSchema = z.discriminatedUnion("kind", [
     title: z.string().min(2),
     items: z.array(z.string().min(5)).min(2),
   }),
+  /**
+   * The academy's standard for a technique, from src/content/standards.ts, so
+   * every lesson that teaches it uses the same words.
+   */
+  z.object({ kind: z.literal("standard"), standard: standardIdSchema }),
   /** A bar tool with its illustration and what it's for. */
   z.object({ kind: z.literal("tools"), tools: z.array(toolIdSchema).min(1) }),
   /** One or more glasses with their illustration and what goes in them. */
@@ -131,7 +145,11 @@ export const lessonSchema = z.object({
 export type Lesson = z.infer<typeof lessonSchema>;
 export type LessonInput = z.input<typeof lessonSchema>;
 
-export const courseGroupSchema = z.enum(["foundations", "families"]);
+/**
+ * Essentials and Core Cocktails are the program: what the certificate needs.
+ * Go Deeper is optional and never required.
+ */
+export const courseGroupSchema = z.enum(["essentials", "core", "deeper"]);
 export type CourseGroup = z.infer<typeof courseGroupSchema>;
 
 export const courseSchema = z.object({
@@ -144,7 +162,7 @@ export const courseSchema = z.object({
     z.object({ kind: z.literal("glass"), glass: glassSchema }),
     z.object({ kind: z.literal("tool"), tool: toolIdSchema }),
   ]),
-  /** For drink-family courses: the library family it teaches. */
+  /** For drink courses that teach a single library family. */
   family: familySchema.optional(),
   lessons: z.array(lessonSchema).min(1),
 });

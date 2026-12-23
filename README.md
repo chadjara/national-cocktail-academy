@@ -136,11 +136,14 @@ pnpm exec cap open ios
 
 ## The program
 
-15 courses. **Foundations:** Bar Tools (all sixteen tools on a professional station),
-Glassware & Ice, Technique, Spirits & Products, Garnishes, and Service & Responsibility (with
-branching Responsible Service scenarios). **Drink families:** Sours,
-Martinis & Manhattans, Old Fashioneds, Highballs, Fizzes & Collinses, Juleps & Smashes, Tiki &
-Tropical, Sparkling & Wine, and After-Dinner Drinks. Teaching is authored; spec questions are
+**Essentials** is one course of twelve short lessons: tools, measuring, bottles, glassware, ice,
+technique, garnishes, ordering, cleanliness and allergens, checking ID, and cutting someone off.
+**Core Cocktails** teaches forty drinks in six courses: Sours, Stirred Classics, Highballs & Long
+Drinks, Mint, Herbs & Tropical, Sparkling, and After Dinner. Together they are what the certificate
+needs: 66 lessons and 7 exams. **Go Deeper** is optional: the full courses on Bar Tools, Glassware &
+Ice, Technique, Spirits & Products, Garnishes, and Service & Responsibility, plus Tiki and More
+Classics ([ADR 0017](docs/adr/0017-focused-program.md)). Each core technique has one written standard,
+with its sources, in `src/content/standards.ts`. Teaching is authored; spec questions are
 generated from the Library, so a lesson and its spec can never disagree
 ([ADR 0011](docs/adr/0011-curriculum-from-library-data.md)).
 
@@ -154,8 +157,8 @@ questions ([ADR 0012](docs/adr/0012-exams-and-scenarios.md)).
 ## Capstone and certificate
 
 The **Service Sim** is a simulated shift: eight tickets built from memory, with guest situations
-between them. You pass with 80% or better and no unsafe calls. Pass every course exam and the
-Service Sim to earn a **Certificate of Completion**. It's made on the device as a PDF with your
+between them. You pass with 80% or better and no unsafe calls. Pass the seven exams in
+Essentials and Core Cocktails and the Service Sim to earn a **Certificate of Completion**. It's made on the device as a PDF with your
 name, the date, a certificate ID and the app version. It is a certificate of completion, not a
 license or a state alcohol-server certification ([ADR 0006](docs/adr/0006-unverifiable-certificates.md),
 [ADR 0013](docs/adr/0013-backup-and-certificate-files.md)).

@@ -16,7 +16,7 @@ describe("schema migrations", () => {
     const current = new AcademyDatabase(name);
     await current.open();
 
-    expect(current.verno).toBe(7);
+    expect(current.verno).toBe(8);
     expect(await current.meta.get("units")).toEqual({ key: "units", value: "ml" });
     await current.favorites.put({ cocktailId: "negroni", addedAt: new Date().toISOString() });
     await current.barItems.put({ ingredientId: "gin", addedAt: new Date().toISOString() });
@@ -40,7 +40,7 @@ describe("schema migrations", () => {
     const current = new AcademyDatabase(name);
     await current.open();
 
-    expect(current.verno).toBe(7);
+    expect(current.verno).toBe(8);
     expect(await current.favorites.count()).toBe(1);
     expect(await current.barItems.count()).toBe(1);
     expect(await current.lessonProgress.count()).toBe(0);
@@ -68,7 +68,7 @@ describe("schema migrations", () => {
     const current = new AcademyDatabase(name);
     await current.open();
 
-    expect(current.verno).toBe(7);
+    expect(current.verno).toBe(8);
     expect(await current.lessonProgress.count()).toBe(1);
     expect(await current.reviewCards.count()).toBe(0);
     expect(await current.reviewLogs.count()).toBe(0);
@@ -102,7 +102,7 @@ describe("schema migrations", () => {
     const current = new AcademyDatabase(name);
     await current.open();
 
-    expect(current.verno).toBe(7);
+    expect(current.verno).toBe(8);
     expect(await current.practiceRuns.count()).toBe(1);
     expect(await current.examAttempts.count()).toBe(0);
 
@@ -139,7 +139,7 @@ describe("schema migrations", () => {
     const current = new AcademyDatabase(name);
     await current.open();
 
-    expect(current.verno).toBe(7);
+    expect(current.verno).toBe(8);
     expect(await current.examAttempts.count()).toBe(1);
     expect(await current.capstoneAttempts.count()).toBe(0);
     expect(await current.certificate.count()).toBe(0);
@@ -180,7 +180,7 @@ describe("schema migrations", () => {
     const current = new AcademyDatabase(name);
     await current.open();
 
-    expect(current.verno).toBe(7);
+    expect(current.verno).toBe(8);
     expect(await current.lessonProgress.count()).toBe(1);
     expect((await current.certificate.get("current"))?.certificateId).toBe("NCA-ABCD-2345");
     expect(await current.lessonPlaces.count()).toBe(0);

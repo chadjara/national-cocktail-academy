@@ -6,8 +6,9 @@ import type { Tone } from "~/design-system";
 
 export type CourseArt = { tone: Tone; image: string };
 
-/** Foundations courses get a scene; drink-family courses get their signature drink. */
+/** Courses on the craft get a scene; drink courses get a signature drink. */
 const COVERS: Record<string, { tone: Tone; scene: string } | { tone: Tone; drink: string }> = {
+  essentials: { tone: "amber", scene: "learn" },
   "bar-tools": { tone: "charcoal", scene: "bar-tools" },
   "glassware-and-ice": { tone: "slate", scene: "glassware-and-ice" },
   technique: { tone: "charcoal", scene: "technique" },
@@ -15,14 +16,13 @@ const COVERS: Record<string, { tone: Tone; scene: string } | { tone: Tone; drink
   garnishes: { tone: "emerald", scene: "garnishes" },
   service: { tone: "oxblood", scene: "service" },
   sours: { tone: "citrus", drink: "margarita" },
-  "martinis-and-manhattans": { tone: "crimson", drink: "manhattan" },
-  "old-fashioneds": { tone: "amber", drink: "old-fashioned" },
-  highballs: { tone: "copper", drink: "moscow-mule" },
-  "fizzes-and-collinses": { tone: "slate", drink: "gin-fizz" },
-  "juleps-and-smashes": { tone: "emerald", drink: "mojito" },
+  stirred: { tone: "crimson", drink: "manhattan" },
+  "long-drinks": { tone: "copper", drink: "cuba-libre" },
+  "mint-and-tropical": { tone: "emerald", drink: "mojito" },
   tiki: { tone: "teal", scene: "tiki" },
   sparkling: { tone: "champagne", drink: "spritz" },
   "after-dinner": { tone: "mocha", drink: "espresso-martini" },
+  "more-classics": { tone: "slate", drink: "ramos-fizz" },
 };
 
 export function courseArt(course: Course, size: PictureSize = "full"): CourseArt {

@@ -1,9 +1,9 @@
-import { ask, points, situation, steps, text, tip, warning } from "../helpers";
+import { ask, points, situation, standard, steps, text, tip, warning } from "../helpers";
 import type { CourseInput } from "../schema";
 
 export const technique: CourseInput = {
   id: "technique",
-  group: "foundations",
+  group: "deeper",
   title: "Technique",
   summary:
     "Build order, shaking, stirring, building, muddling, straining, tasting for balance and zero-proof drinks: the moves behind every drink, and when to use each.",
@@ -18,13 +18,7 @@ export const technique: CourseInput = {
           "Most bars build drinks starting with ice and the spirit. Fill the glass or tin with ice, pour the base spirit, then add the modifiers, juices and syrups. Then shake, stir or top it. It's fast, it keeps everything cold from the first pour, and the most important ingredient never gets forgotten.",
           "The exact order varies from bar to bar, so learn your house way. What matters is that you build every drink the same way, every time. That's how you avoid missing an ingredient or pouring one twice when the bar is busy.",
         ),
-        steps("A typical build", [
-          "Ice in the glass or shaker tin.",
-          "The base spirit.",
-          "Liqueurs and modifiers, like vermouth or triple sec.",
-          "Juices, syrups and dashes of bitters.",
-          "Shake or stir and strain, or top with the mixer for a built drink.",
-        ]),
+        standard("build-order"),
         tip(
           "Several drinks at once",
           "Ice all the glasses or tins first. Then pour the same ingredient into each one before moving on to the next, so every drink in the round gets the same build.",
@@ -56,12 +50,7 @@ export const technique: CourseInput = {
           "Shaking is violent on purpose. It chills fast, adds water, and whips air into the drink, giving it a lively, frothy texture. That's right for drinks with citrus, juice, dairy, egg or other ingredients that need to be fully mixed.",
           "The bartender's rule: if a drink has citrus, juice, cream or egg, shake it. If it is all spirits, liqueurs, vermouth and bitters, stir it. The exceptions: long drinks of spirit, juice and a fizzy mixer, like a Cuba Libre, are built in the glass so the bubbles survive, and the Bloody Mary is stirred or rolled so the tomato doesn't foam.",
         ),
-        steps("A good shake", [
-          "Fill the tin with plenty of ice, about two-thirds full or more.",
-          "Seal it and shake hard, so the ice travels the full length of the tin.",
-          "Shake for about 10 to 15 seconds, until the outside of the tin is frosty and painfully cold.",
-          "Open and strain right away; don't let it sit on the ice.",
-        ]),
+        standard("shake"),
         points(
           [
             "Dry shake: shake without ice first, then add ice and shake again. Whips egg white into a thick foam.",
@@ -103,12 +92,7 @@ export const technique: CourseInput = {
         text(
           "Stirring chills and dilutes a drink gently without adding air. The result is clear, silky and heavy on the tongue, which is exactly what a Martini or Manhattan should be. Shake one and it turns cloudy, thin and full of ice chips.",
         ),
-        steps("Stirring a drink", [
-          "Fill a mixing glass about two-thirds with fresh, dry ice, then add the ingredients.",
-          "Stir smoothly for 20 to 30 seconds. Listen: a good stir is nearly silent.",
-          "Taste with a straw: it should be cold and smooth, not hot with alcohol, and not watery.",
-          "Strain with a julep strainer into a chilled glass.",
-        ]),
+        standard("stir"),
         situation(
           "A Manhattan reaches the guest cloudy, with tiny bubbles and ice chips. What happened?",
           "It was shaken instead of stirred",
@@ -131,13 +115,7 @@ export const technique: CourseInput = {
         text(
           "Built drinks are made straight in the glass they're served in. It's the fastest method and suits highballs, simple duos and drinks topped with something sparkling.",
         ),
-        steps("Building a highball", [
-          "Fill the glass to the top with fresh ice. More ice melts slower, not faster.",
-          "Pour the spirit.",
-          "Top with the mixer, poured gently down the inside of the glass or a barspoon to keep the bubbles.",
-          "Give one gentle lift with a barspoon from the bottom. Don't stir hard; it knocks the fizz out.",
-          "Garnish and serve.",
-        ]),
+        standard("build"),
         tip(
           "Full glass of ice",
           "A glass full of ice stays cold, so the ice melts slowly. A few cubes in a warm glass melt fast and water the drink down.",
@@ -146,19 +124,19 @@ export const technique: CourseInput = {
           "How should you mix a Gin & Tonic once the tonic is in?",
           "One gentle lift with a barspoon",
           [
-            "Stir it a few times so the gin is mixed in",
+            "Stir it fast until the bubbles settle",
             "Stir hard for 20 seconds to chill it",
             "Don't mix it at all",
           ],
-          "Gentle mixing keeps the carbonation. Hard stirring knocks out the bubbles, and an unmixed G&T leaves the gin sitting at the bottom.",
+          "Gentle mixing keeps the carbonation. Hard stirring knocks out the bubbles, and an unmixed G&T can taste strong in one sip and weak in the next.",
         ),
         ask(
           "Why fill a highball glass to the top with ice?",
           "More ice keeps the drink colder and melts more slowly",
           [
-            "So you can use less mixer",
+            "So the mixer doesn't need to be cold",
             "So the drink looks bigger",
-            "Less ice would make the drink stronger",
+            "So the drink never needs mixing",
           ],
           "A full glass of ice chills itself and melts slowly. A half-full glass dilutes faster.",
         ),
@@ -212,7 +190,7 @@ export const technique: CourseInput = {
       summary: "Double straining, floats, layers, toppers and rinses.",
       blocks: [
         text(
-          "The last few seconds of a drink are often what guests remember. These finishing techniques show up throughout the family courses.",
+          "The last few seconds of a drink are often what guests remember. These finishing techniques show up throughout the drink courses.",
         ),
         points(
           [

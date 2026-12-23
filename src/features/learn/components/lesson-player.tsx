@@ -4,11 +4,12 @@ import { Link } from "react-router";
 
 import {
   getTool,
-  listCourses,
+  listProgramCourses,
   nextLessonInCourse,
   type Course,
   type Lesson,
 } from "~/content/curriculum";
+import { getStandard } from "~/content/standards";
 import { glassLabels } from "~/content/taxonomy";
 import {
   AnswerList,
@@ -87,6 +88,18 @@ function Reading({ block }: { block: Extract<LessonStep, { kind: "reading" }>["b
           <MethodSteps steps={block.items} />
         </div>
       );
+    case "standard": {
+      const { title, steps, varies } = getStandard(block.standard);
+      return (
+        <div className="flex flex-col gap-3">
+          <StepHeading>{title}</StepHeading>
+          <MethodSteps steps={steps} />
+          <p className="border-t border-line pt-2 text-lg text-ink-muted">
+            <span className="font-medium text-ink">Bars vary.</span> {varies}
+          </p>
+        </div>
+      );
+    }
     case "tools":
       return (
         <div className="flex flex-col gap-2">
@@ -164,22 +177,22 @@ function Finish({ course, lesson }: { course: Course; lesson: Lesson }) {
 
 function FinishActions({ course, lesson }: { course: Course; lesson: Lesson }) {
   const next = nextLessonInCourse(course.id, lesson.id);
-  const courses = listCourses();
-  const nextCourse = courses[courses.findIndex((c) => c.id === course.id) + 1];
+  const program = listProgramCourses();
+  const place = program.findIndex((c) => c.id === course.id);
+  // Optional courses, and the last one in the program, lead to their own exam.
+  const nextCourse = place === -1 ? undefined : program[place + 1];
   const to = next
     ? { href: `/learn/${course.id}/${next.id}`, label: `Next: ${next.title}` }
     : nextCourse
       ? { href: `/learn/${nextCourse.id}`, label: `Next course: ${nextCourse.title}` }
-      : undefined;
+      : { href: `/learn/${course.id}/exam`, label: `${course.title} exam` };
   return (
     <div className="flex flex-col gap-1">
-      {to && (
-        <Button size="xl" fullWidth asChild>
-          <Link to={to.href} viewTransition>
-            {to.label}
-          </Link>
-        </Button>
-      )}
+      <Button size="xl" fullWidth asChild>
+        <Link to={to.href} viewTransition>
+          {to.label}
+        </Link>
+      </Button>
       <Button size="lg" variant="ghost" fullWidth asChild>
         <Link to={`/learn/${course.id}`} data-nav="back" viewTransition>
           Back to {course.title}

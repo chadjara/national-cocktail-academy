@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { carryOver } from "./carry-over";
 import { getDatabase } from "./database";
 import {
   barItemRecordSchema,
@@ -22,7 +23,8 @@ import {
  */
 
 export const BACKUP_FORMAT = "nca-backup";
-export const BACKUP_VERSION = 1;
+/** 2 since 0.9.0, when lessons moved to the focused program. Version 1 files still restore. */
+export const BACKUP_VERSION = 2;
 
 const tableSchemas = {
   meta: metaRecordSchema,
@@ -98,7 +100,16 @@ export function parseBackup(text: string): ParsedBackup {
   if (!parsed.success) {
     return { ok: false, reason: "This backup is damaged or incomplete, so nothing was changed." };
   }
-  return { ok: true, backup: parsed.data };
+  if (parsed.data.version >= BACKUP_VERSION) return { ok: true, backup: parsed.data };
+  const { tables } = parsed.data;
+  return {
+    ok: true,
+    backup: {
+      ...parsed.data,
+      version: BACKUP_VERSION,
+      tables: { ...tables, ...carryOver(tables) },
+    },
+  };
 }
 
 /** Replaces everything on the device with the backup, in one transaction. */
@@ -119,8 +130,9 @@ export async function restoreBackup(backup: Backup): Promise<void> {
 export async function eraseProgress(): Promise<void> {
   const db = getDatabase();
   const tables = PROGRESS_TABLES.map((name) => db.table(name));
-  await db.transaction("rw", tables, async () => {
+  await db.transaction("rw", [...tables, db.meta], async () => {
     await Promise.all(tables.map((table) => table.clear()));
+    await db.meta.bulkDelete(["credited-exams", "waived-lessons"]);
   });
 }
 

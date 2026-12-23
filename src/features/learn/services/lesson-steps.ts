@@ -10,6 +10,7 @@ type ReadingBlock = Extract<
   | { kind: "key-points" }
   | { kind: "callout" }
   | { kind: "steps" }
+  | { kind: "standard" }
   | { kind: "tools" }
   | { kind: "glasses" }
 >;

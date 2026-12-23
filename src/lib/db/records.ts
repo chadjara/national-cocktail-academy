@@ -5,9 +5,13 @@ import { z } from "zod";
  * backup import, so anything written here must round-trip through JSON.
  */
 
-/** Small device-level settings, one row per key. */
+/**
+ * Small device-level values, one row per key: the units setting, and what a
+ * student brought into 0.9.0 (space-separated course ids and lesson keys,
+ * written once by carry-over.ts).
+ */
 export const metaRecordSchema = z.object({
-  key: z.enum(["units"]),
+  key: z.enum(["units", "credited-exams", "waived-lessons"]),
   value: z.string(),
 });
 export type MetaRecord = z.infer<typeof metaRecordSchema>;

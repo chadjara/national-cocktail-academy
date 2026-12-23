@@ -72,6 +72,7 @@ export const tropicalSparklingAndMore = defineCocktails([
     garnish: "Pineapple wedge and a cocktail cherry",
     spec: [ml(50, "white-rum"), ml(30, "coconut-cream"), ml(50, "pineapple-juice")],
     steps: ["Blend all ingredients with ice.", "Pour into a large glass and serve with a straw."],
+    note: "Use sweetened cream of coconut, the kind sold for cocktails. Plain coconut cream is unsweetened and makes a thin, dry drink.",
     history: "Puerto Rico's national drink. More than one San Juan bar claims to have created it.",
     iba: "contemporary-classics",
     sources: [IBA],

@@ -76,7 +76,7 @@ test("an unsafe choice in a scenario means replaying it before the lesson comple
   await expect(page.getByText(/Lesson \d+ of \d+ finished/)).toBeVisible();
 });
 
-test("the Spirits & Products course is part of the program", async ({ page }) => {
+test("the Spirits & Products course is there to go deeper with", async ({ page }) => {
   await page.goto("/learn");
   await page.getByRole("link", { name: /^Spirits & Products/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Spirits & Products" })).toBeVisible();

@@ -3,8 +3,30 @@ import { describe, expect, it } from "vitest";
 import { getCocktail } from "../index";
 import type { Glass } from "../schema";
 import { getScenario, listScenarios } from "../scenarios";
-import { getCourse, listCourses, listLessonRefs, nextLessonInCourse, rawCourses } from "./index";
-import { courseSchema, toolIdSchema, toolSchema, type Block, type Lesson } from "./schema";
+import { standards } from "../standards";
+import {
+  getCourse,
+  listCourses,
+  listLessonRefs,
+  listProgramCourses,
+  nextLessonInCourse,
+  rawCourses,
+} from "./index";
+import {
+  ADDED_LESSONS,
+  COMBINED_EXAMS,
+  COMBINED_LESSONS,
+  EARLIER_LESSONS,
+  MOVED_LESSONS,
+} from "./moves";
+import {
+  courseSchema,
+  criticalTopicSchema,
+  toolIdSchema,
+  toolSchema,
+  type Block,
+  type Lesson,
+} from "./schema";
 import { tools } from "./tools";
 
 describe("curriculum", () => {
@@ -90,6 +112,73 @@ describe("curriculum", () => {
     );
   });
 
+  it("teaches these forty core drinks, each in one lesson, and nothing more", () => {
+    const taught = listProgramCourses().flatMap((course) =>
+      course.lessons.flatMap((lesson) =>
+        lesson.blocks.flatMap((block) => (block.kind === "cocktail" ? [block.cocktailId] : [])),
+      ),
+    );
+    expect(taught).toEqual([
+      ...["margarita", "daiquiri", "whiskey-sour", "cosmopolitan", "lemon-drop-martini"],
+      ...["gimlet", "sidecar", "pisco-sour", "last-word"],
+      ...["dry-martini", "manhattan", "negroni", "boulevardier", "old-fashioned", "sazerac"],
+      ...["gin-and-tonic", "cuba-libre", "moscow-mule", "paloma", "dark-n-stormy"],
+      ...["bloody-mary", "americano", "long-island-iced-tea", "john-collins", "gin-fizz"],
+      ...["mojito", "mint-julep", "caipirinha", "whiskey-smash", "gin-basil-smash"],
+      ...["mai-tai", "pina-colada"],
+      ...["spritz", "french-75", "mimosa", "bellini"],
+      ...["espresso-martini", "black-russian", "alexander", "irish-coffee"],
+    ]);
+    expect(taught).toHaveLength(40);
+  });
+
+  it("asks for 66 lessons and 7 exams, with 12 lessons before the first cocktail", () => {
+    const program = listProgramCourses();
+    expect(program).toHaveLength(7);
+    expect(program[0]).toMatchObject({ id: "essentials", group: "essentials" });
+    expect(program[0]?.lessons).toHaveLength(12);
+    expect(program.reduce((sum, course) => sum + course.lessons.length, 0)).toBe(66);
+    expect(listLessonRefs()).toHaveLength(131);
+  });
+
+  it("keeps every lesson from 0.8.0, in its old course or its new one", () => {
+    const now = new Set(listLessonRefs().map((ref) => `${ref.courseId}/${ref.lessonId}`));
+    const combined = new Set(Object.values(COMBINED_LESSONS).flat());
+    const earlier = Object.entries(EARLIER_LESSONS).flatMap(([courseId, lessons]) =>
+      lessons.map((lesson) => `${courseId}/${lesson}`),
+    );
+    expect(earlier).toHaveLength(117);
+    for (const key of earlier)
+      expect(now.has(MOVED_LESSONS.get(key) ?? key) || combined.has(key), key).toBe(true);
+  });
+
+  it("maps old lessons and exams onto real ones, using each only once", () => {
+    const now = new Set(listLessonRefs().map((ref) => `${ref.courseId}/${ref.lessonId}`));
+    const earlier = new Set(
+      Object.entries(EARLIER_LESSONS).flatMap(([id, lessons]) => lessons.map((l) => `${id}/${l}`)),
+    );
+    for (const target of [...MOVED_LESSONS.values(), ...Object.keys(COMBINED_LESSONS)])
+      expect(now.has(target), target).toBe(true);
+    for (const target of ADDED_LESSONS) expect(now.has(target), target).toBe(true);
+    const sources = [...MOVED_LESSONS.keys(), ...Object.values(COMBINED_LESSONS).flat()];
+    for (const source of sources) expect(earlier.has(source), source).toBe(true);
+    expect(new Set(sources).size).toBe(sources.length);
+    const exams = Object.values(COMBINED_EXAMS).flat();
+    for (const exam of exams) expect(EARLIER_LESSONS[exam], exam).toBeDefined();
+    expect(new Set(exams).size).toBe(exams.length);
+    for (const id of Object.keys(COMBINED_EXAMS)) expect(getCourse(id), id).toBeDefined();
+  });
+
+  it("asks at least two questions on every critical topic in Essentials", () => {
+    const topics = getCourse("essentials")?.lessons.flatMap((lesson) =>
+      lesson.blocks.flatMap((block) =>
+        block.kind === "question" && block.question.critical ? [block.question.critical] : [],
+      ),
+    );
+    for (const topic of criticalTopicSchema.options)
+      expect(topics?.filter((t) => t === topic).length, topic).toBeGreaterThanOrEqual(2);
+  });
+
   describe("teaching rules", () => {
     /** Every string anywhere in a value: prose, options, explanations, scenario text. */
     function strings(value: unknown): string[] {
@@ -105,7 +194,7 @@ describe("curriculum", () => {
       (block.kind === "question" && block.question.format === "situation");
 
     it("keeps the head bartender's voice: no exclamation marks, no emoji", () => {
-      for (const text of strings([rawCourses, listScenarios()])) {
+      for (const text of strings([rawCourses, listScenarios(), Object.values(standards)])) {
         expect(text, text).not.toMatch(/!/);
         expect(text, text).not.toMatch(/\p{Extended_Pictographic}/u);
       }
@@ -170,17 +259,13 @@ describe("curriculum", () => {
       }
     });
 
-    describe("drink lessons in the family courses", () => {
-      const drinkLessons = listCourses()
-        .filter((course) => course.group === "families")
-        .flatMap((course) =>
-          course.lessons.flatMap((lesson) => {
-            const card = lesson.blocks.find((block) => block.kind === "cocktail");
-            return card?.kind === "cocktail"
-              ? [{ course, lesson, cocktailId: card.cocktailId }]
-              : [];
-          }),
-        );
+    describe("drink lessons", () => {
+      const drinkLessons = listCourses().flatMap((course) =>
+        course.lessons.flatMap((lesson) => {
+          const card = lesson.blocks.find((block) => block.kind === "cocktail");
+          return card?.kind === "cocktail" ? [{ course, lesson, cocktailId: card.cocktailId }] : [];
+        }),
+      );
 
       it("explain the spec, its common mistakes and the finished drink", () => {
         expect(drinkLessons.length).toBeGreaterThan(40);
@@ -255,7 +340,7 @@ describe("curriculum", () => {
 
   it("walks lessons in order", () => {
     const refs = listLessonRefs();
-    expect(refs[0]).toEqual({ courseId: "bar-tools", lessonId: "your-station" });
+    expect(refs[0]).toEqual({ courseId: "essentials", lessonId: "station-and-tools" });
     expect(nextLessonInCourse("bar-tools", "your-station")?.id).toBe("measuring");
     expect(nextLessonInCourse("bar-tools", "tools-review")).toBeUndefined();
   });

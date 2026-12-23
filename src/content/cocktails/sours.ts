@@ -324,6 +324,7 @@ export const sours = defineCocktails([
     garnish: "Lemon twist; sugared rim optional",
     spec: [ml(30, "citron-vodka"), ml(20, "triple-sec"), ml(15, "lemon-juice")],
     steps: ["Shake all ingredients hard with ice.", "Strain into a chilled cocktail glass."],
+    note: "Many US bars pour it bigger: 60 ml citron vodka, 15 ml triple sec, 22.5–30 ml lemon and 15–22.5 ml simple syrup, with a sugared rim. Rim half the glass so the guest can choose.",
     iba: "new-era",
     sources: [IBA],
   },

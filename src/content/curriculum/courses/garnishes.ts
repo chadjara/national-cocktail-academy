@@ -3,7 +3,7 @@ import type { CourseInput } from "../schema";
 
 export const garnishes: CourseInput = {
   id: "garnishes",
-  group: "foundations",
+  group: "deeper",
   title: "Garnishes",
   summary:
     "Twists, wheels, wedges, cherries, olives, herbs and rims: how to cut them, when each one belongs, and how to keep them safe.",
@@ -152,7 +152,7 @@ export const garnishes: CourseInput = {
           "Cocktail cherry: Manhattan, Old Fashioned, Whiskey Sour.",
           "Green olive: Dry Martini, one or three on a pick. Odd numbers are a bar tradition.",
           "Three coffee beans: Espresso Martini, floated on the foam.",
-          "Always use tongs or a pick. Fingers never touch a garnish that goes into a drink.",
+          "Pick garnishes up with tongs or a pick, not bare fingers.",
         ]),
         situation(
           "A Dry Martini order comes in from a server. What do you check before you garnish it?",
@@ -191,7 +191,7 @@ export const garnishes: CourseInput = {
           "Do the rim before you make the drink, so the glass is ready when you strain.",
         ]),
         points([
-          "Mint sprig: give it a light slap between your palms to wake up the aroma, then set it next to the straw.",
+          "Mint sprig: give it a light slap to wake up the aroma, then set it next to the straw. Wear a glove unless your health department allows clean hands.",
           "Nutmeg: grate fresh over the top of the drink. Alexander, Porto Flip.",
           "Half rim: lets the guest choose salt or no salt with each sip.",
         ]),

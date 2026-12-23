@@ -3,7 +3,7 @@ import type { ScenarioOutcome } from "~/content/scenarios";
 import { sample, seededRandom, shuffle } from "~/lib/rng";
 
 import { inUnits, type UnitSystem } from "../../library/services/units";
-import { makeRound, POINTS_PER_TICKET, type Ticket } from "./speed-round";
+import { coreCocktailIds, makeRound, POINTS_PER_TICKET, type Ticket } from "./speed-round";
 
 export const SHIFT_TICKETS = 8;
 export const SHIFT_MOMENTS = 4;
@@ -20,6 +20,7 @@ export type EventResult =
 /**
  * A shift: eight tickets with four guest moments landing between them, the
  * way interruptions arrive behind a real bar. Never opens with a guest moment.
+ * It counts toward the certificate, so it only orders drinks the program teaches.
  */
 export function makeShift(
   learned: readonly string[],
@@ -27,7 +28,12 @@ export function makeShift(
   seed: string,
 ): ShiftEvent[] {
   const random = seededRandom(`${seed}/shift`);
-  const tickets = makeRound(learned, seed, SHIFT_TICKETS);
+  const core = new Set(coreCocktailIds());
+  const tickets = makeRound(
+    learned.filter((id) => core.has(id)),
+    seed,
+    SHIFT_TICKETS,
+  );
   const moments = sample(listGuestMoments(), SHIFT_MOMENTS, random);
   // Choose which gaps after tickets 1–7 get a moment.
   const gaps = new Set(shuffle([1, 2, 3, 4, 5, 6, 7], random).slice(0, moments.length));
