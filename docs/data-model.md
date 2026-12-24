@@ -49,6 +49,7 @@ erDiagram
 
 - **Profile:** `displayName, units, theme, installedPromptSeen, createdAt`
 - **Age confirmation:** the age and the date, in `localStorage`, never in a backup (ADR 0019)
+- **Terms acceptance:** the version and the date, in `localStorage`, never in a backup (ADR 0020)
 - **LessonProgress:** `lessonId, status, blockState, startedAt, completedAt`
 - **ReviewCard:** `cardId(cocktailId:facet), fsrs{due, stability, difficulty, reps, lapses, state}`
 - **ReviewLog:** `cardId, rating, reviewedAt, elapsedMs`

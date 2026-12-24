@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { appConfig } from "~/config/app.config";
 
+import { legalWords } from "./legal-text";
 import { policyLastUpdated, policySections, policySummary, storedOnDevice } from "./privacy-policy";
 
 describe("privacy policy content", () => {
@@ -18,8 +19,24 @@ describe("privacy policy content", () => {
   });
 
   it("lists everything NCA stores on the device today", () => {
-    const today = storedOnDevice.filter((entry) => entry.when === "now").map((e) => e.item);
-    expect(today).toEqual(expect.arrayContaining(["Saved specs", "Bottles marked in My Bar"]));
+    const items = storedOnDevice.map((entry) => entry.item).join("\n");
+    for (const stored of [
+      "confirmed your age",
+      "accepted the Terms of Use",
+      "Saved specs",
+      "My Bar",
+      "theme",
+      "last picture",
+      "certificate files",
+    ]) {
+      expect(items).toContain(stored);
+    }
+  });
+
+  it("says what erasing progress leaves behind", () => {
+    const text = legalWords(policySections.filter((s) => s.id === "keeping-and-deleting"));
+    expect(text).toMatch(/does not clear your age confirmation, your acceptance of the Terms/);
+    expect(text).toMatch(/does not clear copies of backup or certificate files/);
   });
 
   it("keeps the official copy's address in one place", () => {
@@ -38,15 +55,10 @@ describe("privacy policy content", () => {
     const words = [
       ...policySummary,
       ...storedOnDevice.flatMap((entry) => [entry.item, entry.why]),
-      ...policySections.flatMap((section) => [
-        section.heading,
-        ...section.blocks.flatMap((block) =>
-          block.kind === "paragraph" ? [block.text] : block.kind === "list" ? block.items : [],
-        ),
-      ]),
+      legalWords(policySections),
     ].join("\n");
     expect(words).not.toMatch(/\bnever\b|\bis protected\b|\bcannot (access|see)\b|\bonly on\b/i);
-    expect(words).not.toMatch(/\bour best\b/i);
+    expect(words).not.toMatch(/\bour best\b|\bwe will\b/i);
     expect(words).not.toMatch(/\b(we|NCA) (guarantee|ensure|promise)s?\b/i);
     // Saying what we attempt is fine, as long as the policy says what it doesn't promise.
     expect(words).toMatch(/attempt to prevent[^\n]*do not (promise or )?guarantee/i);

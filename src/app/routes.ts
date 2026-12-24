@@ -20,6 +20,7 @@ export default [
   route("settings", "routes/settings.tsx"),
   route("credits", "routes/credits.tsx"),
   route("privacy", "routes/privacy.tsx"),
+  route("terms", "routes/terms.tsx"),
   route("design-system", "routes/design-system.tsx"),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

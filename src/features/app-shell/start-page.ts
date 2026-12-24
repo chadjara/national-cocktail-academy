@@ -1,8 +1,9 @@
 import { AGE_CONFIRMATION_KEY, minimumAge } from "./age-confirmation";
+import { TERMS_ACCEPTANCE_KEY, termsVersion } from "./terms-acceptance";
 
 /**
  * What index.html shows before React takes over. It's one file for every
- * screen, so it holds the age check and a first look at the two screens that
+ * screen, so it holds the age check, the Terms of Use and a first look at the two screens that
  * lead with pictures, Today and the Library, all hidden until this script says
  * which one is opening (see HydrateFallback in root.tsx). Any other screen
  * opens on a blank page.
@@ -25,14 +26,15 @@ export const FIRST_DRINKS = [
   "bellini",
 ] as const;
 
-/** The same rule as isAgeConfirmed, for index.html. start-page.test.ts holds them together. */
+/** The same rules as isAgeConfirmed and isTermsAccepted, for index.html. start-page.test.ts holds them together. */
+const askTerms = `try{t=localStorage.getItem("${TERMS_ACCEPTANCE_KEY}")}catch(e){}if(!/^\\d{4}-\\d{2}-\\d{2} \\d{4}-\\d{2}-\\d{2}$/.test(t||"")||t.slice(0,10)<"${termsVersion}")w="terms";`;
 const askAge =
   minimumAge === undefined
     ? ""
-    : `try{a=localStorage.getItem("${AGE_CONFIRMATION_KEY}")}catch(e){}if(p!=="/privacy"&&!(/^\\d{2} \\d{4}-\\d{2}-\\d{2}$/.test(a||"")&&parseInt(a,10)>=${String(minimumAge)}))w="age";`;
+    : `try{a=localStorage.getItem("${AGE_CONFIRMATION_KEY}")}catch(e){}if(!(/^\\d{2} \\d{4}-\\d{2}-\\d{2}$/.test(a||"")&&parseInt(a,10)>=${String(minimumAge)}))w="age";`;
 
 /** Inlined into <head>. Its hash is added to the CSP at build time. */
-export const startPageBootScript = `(function(){var d=document.documentElement,p=location.pathname,w,a,s;if(p==="/library")w="library";if(p==="/"||p==="/index.html"){w="today";try{s=localStorage.getItem("${PICTURE_KEY}")}catch(e){}if(!s||!/^\\/images\\/[a-z0-9\\/-]+\\.webp$/.test(s))s="${FIRST_PICTURE}";d.style.setProperty("--start-picture","url("+s+")")}${askAge}if(w)d.setAttribute("data-start",w)})();`;
+export const startPageBootScript = `(function(){var d=document.documentElement,p=location.pathname,w,a,s,t;if(p==="/library")w="library";if(p==="/"||p==="/index.html"){w="today";try{s=localStorage.getItem("${PICTURE_KEY}")}catch(e){}if(!s||!/^\\/images\\/[a-z0-9\\/-]+\\.webp$/.test(s))s="${FIRST_PICTURE}";d.style.setProperty("--start-picture","url("+s+")")}if(p!=="/privacy"&&p!=="/terms"){${askTerms}${askAge}}if(w)d.setAttribute("data-start",w)})();`;
 
 /** The picture Today opened on, or will next time. */
 export function startPicture(): string {

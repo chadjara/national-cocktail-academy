@@ -1,5 +1,7 @@
 import { appConfig } from "~/config/app.config";
 
+import type { LegalSection } from "./legal-text";
+
 /**
  * The privacy policy for the NCA iPhone app, as data. This text must match
  * the official copy at `appConfig.academy.privacyPolicyUrl` word for word;
@@ -14,64 +16,50 @@ import { appConfig } from "~/config/app.config";
 
 export const policyLastUpdated = "24 December 2026";
 
-export type PolicyLink = { label: string; href: string };
-
-export type PolicyBlock =
-  | { kind: "paragraph"; text: string }
-  | { kind: "list"; items: readonly string[] }
-  | { kind: "link"; before: string; link: PolicyLink; after: string };
-
-export type PolicySection = { id: string; heading: string; blocks: readonly PolicyBlock[] };
-
 export const policySummary: readonly string[] = [
   "NCA currently has no accounts, in-app analytics, advertising or tracking.",
   "NCA is designed to store your saved specs, bar inventory, preferences and training records on your device, not to send them to us.",
+  "If you test a beta version, share a file or contact us, some information does leave your device. This policy explains how.",
   "We attempt to prevent leaks and loss, but no app, device or service is completely secure. We do not guarantee the privacy or security of your information. Please read “No guarantees” and “Limits on our responsibility” below.",
 ];
 
-export type StoredItem = { item: string; why: string; when: "now" | "planned" };
+export type StoredItem = { item: string; why: string };
 
 export const storedOnDevice: readonly StoredItem[] = [
   {
     item: "That you confirmed your age, and the date",
-    why: "So the app does not ask you every time.",
-    when: "now",
+    why: "So the app does not ask you every time. A “No” is not saved.",
   },
-  { item: "Saved specs", why: "So your favorites are there when you open the app.", when: "now" },
   {
-    item: "Bottles marked in My Bar",
-    why: "To show what you can make and what to buy next.",
-    when: "now",
+    item: "That you accepted the Terms of Use, which version, and the date",
+    why: "So the app does not ask you every time.",
   },
-  { item: "Units (oz or ml) and theme", why: "To remember your display preferences.", when: "now" },
+  { item: "Saved specs", why: "So your favorites are there when you open the app." },
+  { item: "Bottles marked in My Bar", why: "To show what you can make and what to buy next." },
+  {
+    item: "Units (oz or ml), theme, and the last picture shown on the Today screen",
+    why: "To remember your display preferences and open the app smoothly.",
+  },
   {
     item: "Lessons you’ve finished, and your place in unfinished ones",
     why: "To show your progress through each course and where to pick up.",
-    when: "now",
   },
   {
     item: "Review cards, review history and practice scores",
     why: "To schedule your Daily Review and show your personal bests.",
-    when: "now",
+  },
+  { item: "Exam and Service Sim results", why: "To show what you’ve passed and what to review." },
+  {
+    item: "The name you choose for your certificate, with its number and date",
+    why: "To print them on your certificate of completion.",
   },
   {
-    item: "Exam and Service Sim results",
-    why: "To show what you’ve passed and what to review.",
-    when: "now",
-  },
-  {
-    item: "The name you choose for your certificate",
-    why: "To print it on your certificate of completion.",
-    when: "now",
-  },
-  {
-    item: "Backup and certificate files",
-    why: "Created when you choose to save one, and saved or sent where you choose.",
-    when: "now",
+    item: "Copies of backup and certificate files",
+    why: "Made when you choose to save one, so it can be passed to the place you pick.",
   },
 ];
 
-export const policySections: readonly PolicySection[] = [
+export const policySections: readonly LegalSection[] = [
   {
     id: "who-we-are",
     heading: "Who we are",
@@ -82,11 +70,11 @@ export const policySections: readonly PolicySection[] = [
       },
       {
         kind: "paragraph",
-        text: "This policy applies to the NCA app. It does not cover the NCA website, the Bartender’s Academy website or general browsing of CJaraTech.",
+        text: "This policy applies to the NCA app, and to messages and feedback about NCA that you send us. It does not cover the NCA website, the Bartender’s Academy website or general browsing of CJaraTech.",
       },
       {
         kind: "paragraph",
-        text: "This policy describes how the app works as of the date above. It is not a promise that the app will always work this way. If you do not agree with it, please do not use the app.",
+        text: "This policy describes how the app works as of the date above. It is not a promise that the app will always work this way. If you do not agree with it, please do not use the app. The app’s Terms of Use also apply.",
       },
     ],
   },
@@ -96,7 +84,7 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "NCA keeps a small amount of information in the app’s own storage so it works the way you left it. The app is not designed to send these records to us. You may choose to include information in feedback or a support message.",
+        text: "NCA keeps a small amount of information in the app’s own storage so it works the way you left it. Many of these records include dates and times. The app is not designed to send these records to us.",
       },
       {
         kind: "paragraph",
@@ -114,12 +102,44 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "The app’s records stay in its storage until you erase them, delete the app, or your device removes them. You can erase your progress, saved specs, bar and certificate in Settings, and you can delete the app to remove its storage from your device.",
+        text: "The app’s records stay in its storage until you erase them, delete the app, or your device removes them.",
       },
       {
         kind: "paragraph",
-        text: "Copies in device backups, and any files you saved or shared, are separate. They may remain until you delete them yourself. We cannot recover records that are lost or erased.",
+        text: "“Erase all progress” in Settings is designed to clear your lessons, reviews, scores, exam results, certificate, saved specs and My Bar. It does not clear your age confirmation, your acceptance of the Terms of Use, units, theme or the last Today picture. It also does not clear copies of backup or certificate files that the app made when you saved them. Those copies may stay in the app’s temporary storage until your device removes them or you delete the app.",
       },
+      {
+        kind: "paragraph",
+        text: "Copies in device backups, and any files you saved or shared, are separate. They may remain after you erase your progress or delete the app, until you delete them yourself. We cannot recover records that are lost or erased.",
+      },
+    ],
+  },
+  {
+    id: "reaches-us",
+    heading: "Information that can reach us",
+    blocks: [
+      {
+        kind: "paragraph",
+        text: "As of the date above, information about you can reach us in these ways:",
+      },
+      {
+        kind: "list",
+        items: [
+          "TestFlight. If you test a beta version, Apple collects crash and usage information and shares it with us. This can include your device model, iOS version, language, and how often you installed or opened the app. If we invited you by email, it can include your name and email address.",
+          "TestFlight feedback. If you send feedback, we receive your comments and screenshots, along with details such as your time zone, carrier, connection type, battery level and free storage.",
+          "The App Store. Apple may give us usage and crash information, depending on your sharing settings and Apple’s practices. Reviews you post there are public.",
+          "Messages. If you contact us, we receive what you send. The contact page is on the CJaraTech website. It lets you choose to include your name, email address, a photo, a voice note, your location, and basic details about your browser.",
+        ],
+      },
+      {
+        kind: "paragraph",
+        text: "We use this information to respond to you, fix problems, improve the app, protect our rights and meet legal obligations. We do not use it for advertising or tracking.",
+      },
+      {
+        kind: "paragraph",
+        text: "We keep it for as long as we reasonably need it for those purposes. Apple, and companies that provide our email or website, may keep their own copies for longer.",
+      },
+      { kind: "paragraph", text: "Please do not send passwords or other sensitive information." },
     ],
   },
   {
@@ -128,23 +148,23 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "Apple distributes the app through the App Store and TestFlight. For App Store releases, the usage and crash information made available to us depends on Apple’s sharing settings and privacy practices.",
+        text: "Apple distributes the app and handles information under its own privacy policy. Companies that provide our email or website may process messages you send us. They may do this in the United States or other countries.",
       },
       {
         kind: "paragraph",
-        text: "If you test a beta version through TestFlight, Apple collects crash logs and usage information and shares them with us, including device and iOS details. Depending on your invitation, this can include your name and email address. Feedback and screenshots you submit through TestFlight are also shared with us.",
+        text: "The CJaraTech website, including its contact page, is separate from the app. It uses Cloudflare Web Analytics to measure visits and page performance.",
       },
       {
         kind: "paragraph",
-        text: "We use these reports and feedback to fix problems and improve the app, not for advertising or tracking. Apple handles information under its own privacy policy.",
+        text: "Some screens link to other websites, such as a recipe’s sources. If you open a link, or share a recipe or file, the website, app or person you choose handles that information under their own practices.",
       },
       {
         kind: "paragraph",
-        text: "Some screens link to other websites, such as a recipe’s sources. If you open a link or share a file, the website, app or person you choose handles that information under their own practices. We do not control them and are not responsible for them.",
+        text: "We do not control these companies, websites, apps or people, and are not responsible for what they do with information.",
       },
       {
         kind: "paragraph",
-        text: "We may disclose information we hold if the law requires it, or to protect our rights, safety or property or those of others.",
+        text: "We may disclose information we hold if the law requires it, or to protect our rights, safety or property or those of others. We may also transfer it if NCA or CJaraTech changes ownership.",
       },
     ],
   },
@@ -154,7 +174,7 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "NCA does not currently include analytics, advertising networks or social media tracking. We do not sell personal information or share it for advertising. If this changes, we will update this policy.",
+        text: "As of the date above, NCA does not include analytics, advertising networks or social media tracking, and we do not sell personal information or share it for advertising. Because the app does not track you across other apps or websites, it does not respond to “Do Not Track” signals.",
       },
     ],
   },
@@ -164,7 +184,7 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "NCA is bartending training for adults of legal drinking age (21 or older in the United States). The app asks you to confirm that you are 21 or older before it opens. We do not check your answer, and we do not guarantee that everyone who uses the app is old enough.",
+        text: "NCA is bartending training for adults of legal drinking age (21 or older in the United States). The app asks you to confirm that you are 21 or older before you can use it. We do not check your answer, and we do not guarantee that everyone who uses the app is old enough.",
       },
       {
         kind: "paragraph",
@@ -178,11 +198,11 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "Depending on where you live, the law may give you rights to access, correct or delete personal information, or to limit how it is used. Because the app’s records are on your device, you can view and erase them there.",
+        text: "Depending on where you live, the law may give you rights to access, correct or delete personal information, or to limit how it is used. The app’s records are on your device, where you can view many of them, save them all to a backup file, or erase them as described above.",
       },
       {
         kind: "paragraph",
-        text: "If you sent us information through feedback or a support message, contact us to ask about it or to request that we delete it. We will respond as the law that applies requires.",
+        text: "If you sent us information through feedback or a message, you can contact us to ask about it, to ask us to delete it, or to withdraw your consent. We handle requests as the law that applies requires, and we may need to confirm who you are first. You can leave the beta by choosing Stop Testing for NCA in the TestFlight app.",
       },
     ],
   },
@@ -210,7 +230,7 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "To the fullest extent the law allows, CJaraTech, National Cocktail Academy, and their site owners, operators and creators are not liable for any loss or damage, whether direct, indirect, incidental, special or consequential, that results from information being accessed, disclosed, changed, lost or destroyed. This includes loss or damage connected with:",
+        text: "To the fullest extent the law allows, CJaraTech, National Cocktail Academy, and their site owners, operators and creators are not liable for any loss or damage, whether direct, indirect, incidental, special, consequential or punitive, that results from information being accessed, disclosed, changed, lost or destroyed. This applies whatever the legal basis of the claim, including contract and negligence, and even if we knew the loss was possible. It includes loss or damage connected with:",
       },
       {
         kind: "list",
@@ -223,7 +243,11 @@ export const policySections: readonly PolicySection[] = [
       },
       {
         kind: "paragraph",
-        text: "Some places do not allow certain limits, so parts of this section may not apply to you. Nothing in this policy takes away rights, or limits responsibility, that the law does not allow to be taken away or limited.",
+        text: "If the law does not allow us to exclude liability completely, our total liability is limited, to the fullest extent the law allows, to the amount you paid us for the app in the 12 months before the claim.",
+      },
+      {
+        kind: "paragraph",
+        text: "Some places do not allow certain limits, so parts of this section may not apply to you. Nothing in this policy takes away rights, or limits responsibility, that the law does not allow to be taken away or limited. If part of this policy cannot be enforced, the rest still applies.",
       },
     ],
   },
@@ -233,7 +257,7 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "We may update this policy at any time. We will post the new version on this page and change the “Last updated” date. Where the law requires more notice, or your consent, we will provide or ask for it.",
+        text: "We may change the app or this policy at any time. Changes to this policy are posted on this page with a new “Last updated” date, and apply from that date unless the law requires something else.",
       },
     ],
   },
@@ -249,7 +273,7 @@ export const policySections: readonly PolicySection[] = [
       },
       {
         kind: "paragraph",
-        text: "If you contact us, we receive your message and any contact details or attachments you include. Companies that provide our email or website may process it for us. We use it to respond and fix problems, and keep it for as long as we reasonably need it for that or to meet legal obligations. We attempt to prevent others from seeing it without permission, but we cannot guarantee that. Please do not send passwords or other sensitive information.",
+        text: "We attempt to prevent others from seeing your message without permission, but we cannot guarantee that. We also cannot guarantee a reply.",
       },
     ],
   },

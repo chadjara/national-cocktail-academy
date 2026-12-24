@@ -116,6 +116,7 @@ export function YourData() {
         <RowList labelledBy="about-heading">
           <Row to="/credits" title="Photo credits" />
           <Row to="/privacy" title="Privacy policy" />
+          <Row to="/terms" title="Terms of Use" />
         </RowList>
         <p className="pt-1.5 text-base text-ink-muted">
           {appConfig.academy.name} is an independent training app, not an accredited school or a

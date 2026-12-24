@@ -25,14 +25,16 @@ import {
   ToastProvider,
 } from "~/design-system";
 import { AgeCheck } from "~/features/app-shell/age-check";
-import { LaunchMoment, OpenAfterAgeCheck } from "~/features/app-shell/launch-moment";
+import { LaunchMoment, OpenAfterWelcome } from "~/features/app-shell/launch-moment";
 import { FIRST_DRINKS, startPageBootScript } from "~/features/app-shell/start-page";
 import { useAppLaunch, useNavDirection } from "~/features/app-shell/use-app-launch";
 import { themeBootScript } from "~/features/theme/theme";
+import { TermsCheck } from "~/features/app-shell/terms-check";
 import { useAgeCheck } from "~/features/app-shell/use-age-check";
 import { useQuickTaps } from "~/features/app-shell/use-quick-taps";
 import { useRouteFocus } from "~/features/app-shell/use-route-focus";
 import { useStatusBar } from "~/features/app-shell/use-status-bar";
+import { useTermsCheck } from "~/features/app-shell/use-terms-check";
 import { selectFeedback } from "~/lib/native";
 
 import frauncesLatin from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
@@ -91,34 +93,49 @@ function RailFooter() {
   );
 }
 
+/** Screens that open before the student has answered anything. */
+const READABLE_FIRST: readonly string[] = ["/privacy", "/terms"];
+
 function Frame({ children }: { children: ReactNode }) {
   useAppLaunch();
   useNavDirection();
   useQuickTaps();
-  const { confirmed, confirm } = useAgeCheck();
+  const age = useAgeCheck();
+  const terms = useTermsCheck();
   const [opening, setOpening] = useState(false);
   const opened = useCallback(() => {
     setOpening(false);
   }, []);
-  // The policy can be read before answering, but it leads nowhere else.
-  const reading = useLocation().pathname === "/privacy";
-  const asking = !confirmed && !reading;
-  useRouteFocus(asking ? "age-check" : undefined);
+  // The policy and the terms can be read before answering, but they lead nowhere else.
+  const reading = READABLE_FIRST.includes(useLocation().pathname);
+  const step = !age.confirmed ? "age-check" : !terms.accepted ? "terms-check" : undefined;
+  useRouteFocus(reading ? undefined : step);
   useStatusBar();
   const chrome = useChrome();
 
-  if (asking) {
+  if (step === "age-check" && !reading) {
     return (
       <AgeCheck
         onConfirm={() => {
           selectFeedback();
-          setOpening(true);
-          confirm();
+          setOpening(terms.accepted);
+          age.confirm();
         }}
       />
     );
   }
-  if (!confirmed) {
+  if (step === "terms-check" && !reading) {
+    return (
+      <TermsCheck
+        onAccept={() => {
+          selectFeedback();
+          setOpening(true);
+          terms.accept();
+        }}
+      />
+    );
+  }
+  if (step !== undefined) {
     return (
       <AppShell academyName={appConfig.academy.name} nav={[]}>
         {children}
@@ -134,13 +151,13 @@ function Frame({ children }: { children: ReactNode }) {
       onNavSelect={selectFeedback}
     >
       {children}
-      {opening && <OpenAfterAgeCheck onOpen={opened} />}
+      {opening && <OpenAfterWelcome onOpen={opened} />}
     </AppShell>
   );
 }
 
 /**
- * What index.html shows before React takes over: the age check, the picture
+ * What index.html shows before React takes over: the age check, the terms, the picture
  * Today opens on, or the top of the Library, where the real page puts it. They
  * paint straight from the HTML instead of waiting for the JavaScript. All stay hidden, and
  * their pictures unloaded, unless that screen is opening (start-page.ts). In
@@ -151,6 +168,9 @@ export function HydrateFallback() {
     <div className="min-h-dvh bg-canvas lg:pl-[240px]">
       <div className="hidden in-data-[start=age]:block">
         <AgeCheck />
+      </div>
+      <div className="hidden in-data-[start=terms]:block">
+        <TermsCheck />
       </div>
       <div className="hidden in-data-[start=today]:block">
         <div className="mx-auto w-full max-w-180 px-2 sm:px-4 sm:pt-3 lg:px-6 lg:pt-6">
@@ -195,7 +215,7 @@ export default function App() {
       <Frame>
         <Outlet />
       </Frame>
-      {/* Outside the frame, so answering the age check doesn't play it again. */}
+      {/* Outside the frame, so answering the first questions doesn't play it again. */}
       <LaunchMoment />
     </ToastProvider>
   );

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 import { AGE_CONFIRMATION_KEY, ageConfirmation } from "./src/features/app-shell/age-confirmation";
+import { TERMS_ACCEPTANCE_KEY, termsAcceptance } from "./src/features/app-shell/terms-acceptance";
 
 const port = 4173;
 
@@ -13,13 +14,17 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     trace: "off",
-    // Every test is a student who has answered the age check. age-check.spec.ts isn't.
+    // Every test is a student who has answered the age check and accepted the terms.
+    // age-check.spec.ts and terms.spec.ts start without.
     storageState: {
       cookies: [],
       origins: [
         {
           origin: `http://localhost:${port}`,
-          localStorage: [{ name: AGE_CONFIRMATION_KEY, value: ageConfirmation() }],
+          localStorage: [
+            { name: AGE_CONFIRMATION_KEY, value: ageConfirmation() },
+            { name: TERMS_ACCEPTANCE_KEY, value: termsAcceptance() },
+          ],
         },
       ],
     },

@@ -25,3 +25,4 @@ what it costs us. Add a new record instead of rewriting an accepted one; mark th
 | [0017](0017-focused-program.md)              | A focused program, optional depth, one technique standard | Accepted                 |
 | [0018](0018-comfort.md)                      | Text size, focus, quick taps and the clock                | Accepted                 |
 | [0019](0019-age-check.md)                    | Asking for age before the app opens                       | Accepted                 |
+| [0020](0020-terms-of-use.md)                 | Accepting the Terms of Use on first use                   | Accepted                 |

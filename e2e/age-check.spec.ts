@@ -1,10 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
+import { TERMS_ACCEPTANCE_KEY, termsAcceptance } from "../src/features/app-shell/terms-acceptance";
 import { expect, test } from "./fixtures";
 
-// A phone the app has never been opened on.
-test.use({ storageState: { cookies: [], origins: [] } });
+// Has accepted the terms (terms.spec.ts covers those), but not answered the age check.
+test.use({
+  storageState: {
+    cookies: [],
+    origins: [
+      {
+        origin: "http://localhost:4173",
+        localStorage: [{ name: TERMS_ACCEPTANCE_KEY, value: termsAcceptance() }],
+      },
+    ],
+  },
+});
 
 const question = (page: Page) =>
   page.getByRole("heading", { level: 1, name: "Are you 21 or older?" });
@@ -56,7 +67,7 @@ test("No keeps the app closed, saves nothing, and can be taken back", async ({ p
     page.getByRole("heading", { level: 1, name: "Come back when you're 21" }),
   ).toBeFocused();
   await expect(page.getByRole("navigation")).toHaveCount(0);
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([TERMS_ACCEPTANCE_KEY]);
   await page.getByRole("button", { name: "Go back" }).click();
   await expect(question(page)).toBeFocused();
   await expect(yes(page)).toBeVisible();

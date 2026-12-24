@@ -6,6 +6,7 @@ import { listCocktails } from "~/content";
 import { createCocktailSearch, emptyFilters } from "~/features/library/services/search";
 
 import { AGE_CONFIRMATION_KEY, ageConfirmation, isAgeConfirmed } from "./age-confirmation";
+import { TERMS_ACCEPTANCE_KEY, isTermsAccepted, termsAcceptance } from "./terms-acceptance";
 import {
   FIRST_DRINKS,
   rememberStartPicture,
@@ -26,6 +27,7 @@ function boot(path: string) {
 
 beforeEach(() => {
   localStorage.setItem(AGE_CONFIRMATION_KEY, ageConfirmation());
+  localStorage.setItem(TERMS_ACCEPTANCE_KEY, termsAcceptance());
 });
 
 afterEach(() => {
@@ -56,13 +58,35 @@ describe("the page before React", () => {
     expect(boot("/learn").start).toBeUndefined();
   });
 
-  it("opens on the age check until it's answered, except to read the policy", () => {
-    localStorage.removeItem(AGE_CONFIRMATION_KEY);
+  it("opens on the age check until it's answered, except to read the policy or terms", () => {
+    localStorage.clear();
     for (const path of ["/", "/library", "/learn", "/certificate"]) {
       expect(boot(path).start, path).toBe("age");
     }
     document.documentElement.removeAttribute("data-start");
     expect(boot("/privacy").start).toBeUndefined();
+    expect(boot("/terms").start).toBeUndefined();
+  });
+
+  it("opens on the terms once the age check is answered", () => {
+    localStorage.removeItem(TERMS_ACCEPTANCE_KEY);
+    for (const path of ["/", "/library", "/learn"]) expect(boot(path).start, path).toBe("terms");
+  });
+
+  it("asks for the terms in exactly the cases the app does", () => {
+    const answers = [
+      termsAcceptance(),
+      "9999-12-31 2026-12-24",
+      "2020-01-01 2026-12-24",
+      "2026-12-24",
+      "yes",
+      "",
+      " 2026-12-24 2026-12-24",
+    ];
+    for (const answer of answers) {
+      localStorage.setItem(TERMS_ACCEPTANCE_KEY, answer);
+      expect(boot("/").start, answer).toBe(isTermsAccepted(answer) ? "today" : "terms");
+    }
   });
 
   it("asks in exactly the cases the app does", () => {

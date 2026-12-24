@@ -255,9 +255,10 @@ async function capture(browser, device, seed) {
     reducedMotion: "reduce",
     colorScheme: "light",
   });
-  // The screens a student sees, not the age check in front of them.
+  // The screens a student sees, not the age check and terms in front of them.
   await context.addInitScript(() => {
     localStorage.setItem("academy.age-confirmed", "99 2026-01-01");
+    localStorage.setItem("academy.terms-accepted", "9999-12-31 2026-01-01");
   });
   const page = await context.newPage();
   // The same safe areas as the real device, so pictures run up behind the clock as they do there.
