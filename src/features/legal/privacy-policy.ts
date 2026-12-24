@@ -12,7 +12,7 @@ import { appConfig } from "~/config/app.config";
  * to collect or send anything, change this first.
  */
 
-export const policyLastUpdated = "23 December 2026";
+export const policyLastUpdated = "24 December 2026";
 
 export type PolicyLink = { label: string; href: string };
 
@@ -32,6 +32,11 @@ export const policySummary: readonly string[] = [
 export type StoredItem = { item: string; why: string; when: "now" | "planned" };
 
 export const storedOnDevice: readonly StoredItem[] = [
+  {
+    item: "That you confirmed your age, and the date",
+    why: "So the app does not ask you every time.",
+    when: "now",
+  },
   { item: "Saved specs", why: "So your favorites are there when you open the app.", when: "now" },
   {
     item: "Bottles marked in My Bar",
@@ -159,7 +164,11 @@ export const policySections: readonly PolicySection[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "NCA is bartending training for adults of legal drinking age (21 or older in the United States). It is not directed at children, and we do not knowingly collect personal information from children. If you believe a child has sent us personal information, please contact us so we can review it and delete it as the law requires.",
+        text: "NCA is bartending training for adults of legal drinking age (21 or older in the United States). The app asks you to confirm that you are 21 or older before it opens. We do not check your answer, and we do not guarantee that everyone who uses the app is old enough.",
+      },
+      {
+        kind: "paragraph",
+        text: "NCA is not directed at children, and we do not knowingly collect personal information from children. If you believe a child has sent us personal information, please contact us so we can review it and delete it as the law requires.",
       },
     ],
   },

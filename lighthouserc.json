@@ -5,8 +5,9 @@
       "startServerReadyPattern": "Serving",
       "url": ["http://localhost:4173/", "http://localhost:4173/library"],
       "numberOfRuns": 3,
-      "settings": {
-        "chromeFlags": "--headless=new --no-sandbox"
+      "puppeteerScript": "scripts/lighthouse-setup.cjs",
+      "puppeteerLaunchOptions": {
+        "args": ["--headless=new", "--no-sandbox"]
       }
     },
     "assert": {

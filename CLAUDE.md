@@ -36,6 +36,7 @@ or a known issue without the owner's say-so.
 - **Disclaimer:** "an independent training app, not an accredited school or a government body". It is shown wherever the name could be mistaken for an official school.
 - **Exams:** each course's exam unlocks after all its lessons. Essentials always asks about ID, cutting off and allergens; drink exams always mix recipe, method and "what went wrong?". 10 questions, 80% to pass, retakes right away (`retakeCooldownHours: 0`).
 - **Program:** Essentials (12 lessons), then Core Cocktails (forty drinks, six courses): 66 lessons and 7 exams. Go Deeper is optional and never required (ADR 0017).
+- **Age check:** "Are you 21 or older?", once, before anything opens (the owner chose 21). Yes or No, not a birthday or ID. Only a "Yes" and its date are kept, never in a backup (ADR 0019).
 - **Certificate of Completion:** requires the 7 program exams plus the Service Sim, which only orders the forty core drinks. The Sim shows the clock, but you pass on accuracy. It's made on the device as a PDF, and it's a completion certificate, not a verifiable credential (ADR 0006).
 - **Units:** oz by default, or ml (30 ml = 1 oz).
 
@@ -84,6 +85,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
 | 0016 | Screen changes, motion at key moments, one logo source                                                            |
 | 0017 | Focused program, optional depth, one standard per technique, and how old progress carries over                    |
 | 0018 | Text size, focus, quick taps, the clock over pictures, and touch areas                                            |
+| 0019 | Asking for age before the app opens                                                                               |
 
 ## What's built (by milestone)
 
@@ -142,9 +144,10 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - 44-point touch areas (`hit-area`), Increase Contrast, and the iOS selection tick.
   - New App Store screenshots, with pictures running up behind the clock as on a real iPhone.
 - **1.0.1, the privacy policy** (dated 23 December 2026): rewritten to guarantee nothing. Settings and the certificate screen no longer say "only on this device". Also fixed: a tap landing before a screen change had started playing raised an error (since 1.0.0; the tap still worked).
+- **1.1.0, the age check** (ADR 0019): `src/features/app-shell/age-check.tsx`. The privacy policy is dated 24 December 2026, with a new table row and a longer "Age and children".
 - **Next:** the owner's phone feedback on animation and vibration (none given before 1.0.0), then M7.
 
-**Current version:** 1.0.1 (TestFlight build 20).
+**Current version:** 1.1.0 (not on TestFlight yet; 1.0.1 is build 20).
 
 ## Commands
 
@@ -153,8 +156,8 @@ pnpm dev                 # dev server
 pnpm build               # production build plus the CSP step
 pnpm preview             # serve the build like the app loads it (port 4173)
 pnpm typecheck && pnpm lint && pnpm format:check
-pnpm test                # Vitest (498 tests)
-pnpm e2e                 # Playwright, phone and desktop, axe in both themes (260 tests); add --trace off
+pnpm test                # Vitest (505 tests)
+pnpm e2e                 # Playwright, phone and desktop, axe in both themes (280 tests); add --trace off
 pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
 node scripts/generate-icons.mjs   # app icons, launch screen, website icons, from logo.json
 pnpm store:screenshots   # regenerate App Store screenshots (--skip-build to reuse the build)
@@ -180,6 +183,7 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 - **E2E:** wait for saved state before any reload (the "Completed" badge, or a saved best shown after in-app navigation). Dexie may not have committed yet.
 - **On `/`, `index.html` already shows the frame of Today before the app loads.** Wait for the app shell (the `main` role), not just a heading.
 - **Tailwind drops `@theme` keyframes** that only a Reduce Motion override names. Put those outside `@theme`.
+- **The age check** is already answered for every test (`storageState` in `playwright.config.ts`), for Lighthouse (`scripts/lighthouse-setup.cjs`) and for the screenshots. `e2e/age-check.spec.ts` starts without an answer.
 - **Before an axe check,** wait for entrances to finish (`expectAccessible` in `e2e/accessibility.spec.ts`).
 - **Toasts:** match their text exactly (`{ exact: true }`), because the live region repeats it.
 - **Prettier reflows code,** so string-replacement edits made by script can miss. Use the Edit tool or grep afterwards.
@@ -227,7 +231,7 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
   - Build order for shaken drinks: sources split between spirit first and cheapest ingredient first. The standard says so.
 - **Students who finished a course before the overhaul** see its new lessons as unfinished. Passed exams and certificates are unaffected.
 
-- **Age gate:** configured (`confirm-age`, 21+, US) but no screen is built yet. Planned for M7.
+- **State age laws:** Texas (in force since June 2026, still in court) and California (from 1 January 2027) may require using the age group Apple shares. Its Declared Age Range API stops at 18 and over. Not built; the owner is to ask a lawyer.
 - **Renders:** changing a recipe's glass, color, ice or garnish means rendering that drink again (README, Pictures).
 - **Screenshots:** the exam question and the Service Sim drink are random, so they change each time the screenshots are regenerated.
 - **Website icons** for cjaratech.com are in `store/website-icons`; the owner uploads them.
@@ -238,13 +242,12 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
   - content review by a head bartender
   - App Store listing copy (subtitle, keywords, description)
   - a VoiceOver walk-through on a real iPhone (the 1.0.0 pass was done in a browser and the simulator)
-  - age gate
 - **App Store Connect:**
   - App Privacy: "Data Not Collected"
-  - Age rating: 17+
+  - Age rating: 18+ (Apple replaced 17+ on iOS 26 and later)
   - Upload the screenshots (`store/app-store/README.md`)
 - **For the owner:**
-  - Publish the privacy policy dated 23 December 2026 on cjaratech.com, at the same time as the build that carries it. The page there is still the November one. The site is managed through ChatGPT, so give the owner a prompt to paste there with the full text.
+  - Publish the privacy policy dated 24 December 2026 on cjaratech.com, at the same time as 1.1.0. The page there is the 23 December one, which matched 1.0.1 word for word. The site is managed through ChatGPT, so give the owner a prompt to paste there with the full text.
   - Have a lawyer read that policy before the App Store release.
   - Unpublish the old GitHub Pages site.
   - Upload the website icons (`store/website-icons/README.md`).

@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { AGE_CONFIRMATION_KEY, ageConfirmation } from "./src/features/app-shell/age-confirmation";
+
 const port = 4173;
 
 export default defineConfig({
@@ -11,6 +13,16 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     trace: "off",
+    // Every test is a student who has answered the age check. age-check.spec.ts isn't.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${port}`,
+          localStorage: [{ name: AGE_CONFIRMATION_KEY, value: ageConfirmation() }],
+        },
+      ],
+    },
   },
   projects: [
     {

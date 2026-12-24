@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { listCocktails } from "~/content";
 import { createCocktailSearch, emptyFilters } from "~/features/library/services/search";
 
+import { AGE_CONFIRMATION_KEY, ageConfirmation, isAgeConfirmed } from "./age-confirmation";
 import {
   FIRST_DRINKS,
   rememberStartPicture,
@@ -22,6 +23,10 @@ function boot(path: string) {
   const { dataset, style } = document.documentElement;
   return { start: dataset.start, picture: style.getPropertyValue("--start-picture") };
 }
+
+beforeEach(() => {
+  localStorage.setItem(AGE_CONFIRMATION_KEY, ageConfirmation());
+});
 
 afterEach(() => {
   localStorage.clear();
@@ -49,6 +54,33 @@ describe("the page before React", () => {
     expect(boot("/library").start).toBe("library");
     document.documentElement.removeAttribute("data-start");
     expect(boot("/learn").start).toBeUndefined();
+  });
+
+  it("opens on the age check until it's answered, except to read the policy", () => {
+    localStorage.removeItem(AGE_CONFIRMATION_KEY);
+    for (const path of ["/", "/library", "/learn", "/certificate"]) {
+      expect(boot(path).start, path).toBe("age");
+    }
+    document.documentElement.removeAttribute("data-start");
+    expect(boot("/privacy").start).toBeUndefined();
+  });
+
+  it("asks in exactly the cases the app does", () => {
+    const answers = [
+      ageConfirmation(),
+      "21 2026-12-24",
+      "25 2026-12-24",
+      "18 2026-12-24",
+      "21",
+      "yes",
+      "",
+      "121 2026-12-24",
+      "21 2026-12-24 ",
+    ];
+    for (const answer of answers) {
+      localStorage.setItem(AGE_CONFIRMATION_KEY, answer);
+      expect(boot("/").start, answer).toBe(isAgeConfirmed(answer) ? "today" : "age");
+    }
   });
 
   it("lists the drinks the Library really opens on", () => {

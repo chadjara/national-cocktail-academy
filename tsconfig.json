@@ -1,5 +1,5 @@
 {
-  "include": ["**/*.ts", "**/*.tsx", "**/*.mjs", ".react-router/types/**/*"],
+  "include": ["**/*.ts", "**/*.tsx", "**/*.mjs", "**/*.cjs", ".react-router/types/**/*"],
   "exclude": ["node_modules", "build", "playwright-report", "test-results", "ios"],
   "compilerOptions": {
     "target": "ES2022",

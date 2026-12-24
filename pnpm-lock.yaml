@@ -144,6 +144,9 @@ importers:
       prettier-plugin-tailwindcss:
         specifier: ^0.8.1
         version: 0.8.1(prettier@3.10.1)
+      puppeteer-core:
+        specifier: 25.18.1
+        version: 25.18.1(proxy-agent@8.0.3)(yauzl@2.10.0)
       sharp:
         specifier: ^0.34.5
         version: 0.34.5

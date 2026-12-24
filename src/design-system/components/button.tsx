@@ -3,7 +3,8 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { cn } from "../cn";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "on-image";
+export type ButtonVariant =
+  "primary" | "secondary" | "ghost" | "danger" | "on-image" | "on-image-outline";
 export type ButtonSize = "md" | "lg" | "xl" | "stack";
 
 const base =
@@ -18,6 +19,7 @@ const variants: Record<ButtonVariant, string> = {
   ghost: "text-ink hover:bg-sunken",
   danger: "bg-danger text-canvas hover:opacity-90",
   "on-image": "bg-paper text-paper-ink hover:opacity-92",
+  "on-image-outline": "border border-on-image/50 text-on-image hover:bg-on-image/10",
 };
 
 const sizes: Record<ButtonSize, string> = {
