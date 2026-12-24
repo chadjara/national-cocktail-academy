@@ -147,7 +147,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
 - **1.1.0, the age check** (ADR 0019): `src/features/app-shell/age-check.tsx`. The privacy policy is dated 24 December 2026, with a new table row and a longer "Age and children".
 - **Next:** the owner's phone feedback on animation and vibration (none given before 1.0.0), then M7.
 
-**Current version:** 1.1.0 (not on TestFlight yet; 1.0.1 is build 20).
+**Current version:** 1.1.0 (TestFlight build 21).
 
 ## Commands
 
