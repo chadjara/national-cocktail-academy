@@ -41,5 +41,5 @@ easily be taught one way in a lesson and quizzed another.
   every drill in both unit systems and validates each question.
 - Generated questions are plainer than hand-written ones. The authored introductions and tips carry
   the voice; drills carry the repetition.
-- The age gate planned for M3 is deferred. It would add a stored item to the privacy policy and is
+- The age gate planned for M3 is deferred (built in 1.1.0, see 0019). It would add a stored item to the privacy policy and is
   not needed for the courses.

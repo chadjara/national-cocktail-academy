@@ -15,15 +15,18 @@ function focusHeading(main: HTMLElement): boolean {
  * of nothing. So a new screen starts at its heading, and going back returns to
  * the link that was tapped. The tab bar stays put, so tabs keep their focus.
  * Mount once.
+ *
+ * @param cover The name of a screen standing in front of the route, if there is one.
  */
-export function useRouteFocus(): void {
+export function useRouteFocus(cover?: string): void {
   const { pathname } = useLocation();
-  const previous = useRef(pathname);
+  const place = cover ?? pathname;
+  const previous = useRef(place);
 
   useEffect(() => {
     const from = previous.current;
-    previous.current = pathname;
-    if (from === pathname) return;
+    previous.current = place;
+    if (from === place) return;
     const active = document.activeElement;
     if (active !== null && active !== document.body) return;
 
@@ -47,5 +50,5 @@ export function useRouteFocus(): void {
     return () => {
       observer.disconnect();
     };
-  }, [pathname]);
+  }, [place]);
 }

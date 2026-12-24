@@ -69,10 +69,12 @@ e2e/
 
 ## Route map
 
+Until the student confirms their age, the age check stands in front of every route except `/privacy`
+(ADR 0019).
+
 | Route                            | Purpose                                                   | Prerendered |
 | -------------------------------- | --------------------------------------------------------- | ----------- |
 | `/`                              | Today: next lesson, review queue count, streak, continue  | shell       |
-| `/welcome`                       | Age gate or framing, name, units, install prompt          | ✓           |
 | `/learn`                         | Program overview with course progress                     | shell       |
 | `/learn/:course`                 | Course: modules, lessons, exam status                     | ✓           |
 | `/learn/:course/:lesson`         | Lesson player                                             | ✓           |

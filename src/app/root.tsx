@@ -1,7 +1,7 @@
 import "~/lib/zod-setup";
 
 import { AlertTriangle } from "lucide-react";
-import type { ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import {
   isRouteErrorResponse,
   Link,
@@ -10,6 +10,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 
 import { appConfig } from "~/config/app.config";
@@ -23,10 +24,12 @@ import {
   Stage,
   ToastProvider,
 } from "~/design-system";
-import { LaunchMoment } from "~/features/app-shell/launch-moment";
+import { AgeCheck } from "~/features/app-shell/age-check";
+import { LaunchMoment, OpenAfterAgeCheck } from "~/features/app-shell/launch-moment";
 import { FIRST_DRINKS, startPageBootScript } from "~/features/app-shell/start-page";
 import { useAppLaunch, useNavDirection } from "~/features/app-shell/use-app-launch";
 import { themeBootScript } from "~/features/theme/theme";
+import { useAgeCheck } from "~/features/app-shell/use-age-check";
 import { useQuickTaps } from "~/features/app-shell/use-quick-taps";
 import { useRouteFocus } from "~/features/app-shell/use-route-focus";
 import { useStatusBar } from "~/features/app-shell/use-status-bar";
@@ -92,9 +95,36 @@ function Frame({ children }: { children: ReactNode }) {
   useAppLaunch();
   useNavDirection();
   useQuickTaps();
-  useRouteFocus();
+  const { confirmed, confirm } = useAgeCheck();
+  const [opening, setOpening] = useState(false);
+  const opened = useCallback(() => {
+    setOpening(false);
+  }, []);
+  // The policy can be read before answering, but it leads nowhere else.
+  const reading = useLocation().pathname === "/privacy";
+  const asking = !confirmed && !reading;
+  useRouteFocus(asking ? "age-check" : undefined);
   useStatusBar();
   const chrome = useChrome();
+
+  if (asking) {
+    return (
+      <AgeCheck
+        onConfirm={() => {
+          selectFeedback();
+          setOpening(true);
+          confirm();
+        }}
+      />
+    );
+  }
+  if (!confirmed) {
+    return (
+      <AppShell academyName={appConfig.academy.name} nav={[]}>
+        {children}
+      </AppShell>
+    );
+  }
   return (
     <AppShell
       academyName={appConfig.academy.name}
@@ -104,21 +134,24 @@ function Frame({ children }: { children: ReactNode }) {
       onNavSelect={selectFeedback}
     >
       {children}
-      <LaunchMoment />
+      {opening && <OpenAfterAgeCheck onOpen={opened} />}
     </AppShell>
   );
 }
 
 /**
- * What index.html shows before React takes over: the picture Today opens on,
- * or the top of the Library, where the real page puts it. They paint straight
- * from the HTML instead of waiting for the JavaScript. Both stay hidden, and
+ * What index.html shows before React takes over: the age check, the picture
+ * Today opens on, or the top of the Library, where the real page puts it. They
+ * paint straight from the HTML instead of waiting for the JavaScript. All stay hidden, and
  * their pictures unloaded, unless that screen is opening (start-page.ts). In
  * the iOS app the launch screen covers this moment either way.
  */
 export function HydrateFallback() {
   return (
     <div className="min-h-dvh bg-canvas lg:pl-[240px]">
+      <div className="hidden in-data-[start=age]:block">
+        <AgeCheck />
+      </div>
       <div className="hidden in-data-[start=today]:block">
         <div className="mx-auto w-full max-w-180 px-2 sm:px-4 sm:pt-3 lg:px-6 lg:pt-6">
           <Stage
@@ -162,6 +195,8 @@ export default function App() {
       <Frame>
         <Outlet />
       </Frame>
+      {/* Outside the frame, so answering the age check doesn't play it again. */}
+      <LaunchMoment />
     </ToastProvider>
   );
 }
