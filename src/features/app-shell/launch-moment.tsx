@@ -54,7 +54,7 @@ export function LaunchMoment() {
   );
 }
 
-/** Opens the app the same way once the student has confirmed their age. */
-export function OpenAfterAgeCheck({ onOpen }: { onOpen: () => void }) {
+/** Opens the app the same way once the student has answered the age check and accepted the terms. */
+export function OpenAfterWelcome({ onOpen }: { onOpen: () => void }) {
   return <Curtain onOpen={onOpen} delay="0ms" />;
 }

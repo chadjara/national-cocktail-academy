@@ -29,6 +29,8 @@ const appConfigSchema = z.object({
       mode: z.literal("professional-training-framing"),
     }),
   ]),
+  /** The Terms of Use. A new date asks everyone to accept them again. */
+  terms: z.object({ version: z.iso.date() }),
   units: z.object({
     default: z.enum(["oz", "ml"]),
     mlPerOz: z.literal(30),
@@ -55,6 +57,9 @@ export const appConfig: AppConfig = appConfigSchema.parse({
     mode: "confirm-age",
     minimumAge: 21,
     region: "United States",
+  },
+  terms: {
+    version: "2026-12-24",
   },
   units: {
     default: "oz",

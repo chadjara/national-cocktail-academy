@@ -69,8 +69,8 @@ e2e/
 
 ## Route map
 
-Until the student confirms their age, the age check stands in front of every route except `/privacy`
-(ADR 0019).
+Until the student confirms their age and accepts the Terms of Use, those two screens stand in front
+of every route except `/privacy` and `/terms` (ADRs 0019 and 0020).
 
 | Route                            | Purpose                                                   | Prerendered |
 | -------------------------------- | --------------------------------------------------------- | ----------- |
@@ -105,4 +105,4 @@ left rail on desktop.
 
 Routes render on the device; the app ships one `index.html` (ADR 0010), so the "Prerendered"
 column above records the original web plan and no longer applies. Live as of M2: `/`, `/library`,
-`/library/:cocktail`, `/my-bar`, `/privacy`, `/design-system` (developer reference) and the 404.
+`/library/:cocktail`, `/my-bar`, `/privacy`, `/terms`, `/design-system` (developer reference) and the 404.

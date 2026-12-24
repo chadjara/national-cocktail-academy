@@ -48,6 +48,7 @@ export const routes = [
   "/practice/pour",
   "/practice/math",
   "/privacy",
+  "/terms",
   "/design-system",
   "/not-a-real-page",
 ] as const;

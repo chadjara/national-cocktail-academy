@@ -37,6 +37,7 @@ or a known issue without the owner's say-so.
 - **Exams:** each course's exam unlocks after all its lessons. Essentials always asks about ID, cutting off and allergens; drink exams always mix recipe, method and "what went wrong?". 10 questions, 80% to pass, retakes right away (`retakeCooldownHours: 0`).
 - **Program:** Essentials (12 lessons), then Core Cocktails (forty drinks, six courses): 66 lessons and 7 exams. Go Deeper is optional and never required (ADR 0017).
 - **Age check:** "Are you 21 or older?", once, before anything opens (the owner chose 21). Yes or No, not a birthday or ID. Only a "Yes" and its date are kept, never in a backup (ADR 0019).
+- **Terms of Use:** accepted once, right after the age check, with a button that says "I agree to the Terms of Use" (ADR 0020). Text in `src/features/legal/terms-of-use.ts`, shown at `/terms`. A change in meaning needs a new `terms.version` in `app.config.ts`, which asks everyone again. Like the privacy policy, they guarantee nothing.
 - **Certificate of Completion:** requires the 7 program exams plus the Service Sim, which only orders the forty core drinks. The Sim shows the clock, but you pass on accuracy. It's made on the device as a PDF, and it's a completion certificate, not a verifiable credential (ADR 0006).
 - **Units:** oz by default, or ml (30 ml = 1 oz).
 
@@ -86,6 +87,7 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
 | 0017 | Focused program, optional depth, one standard per technique, and how old progress carries over                    |
 | 0018 | Text size, focus, quick taps, the clock over pictures, and touch areas                                            |
 | 0019 | Asking for age before the app opens                                                                               |
+| 0020 | Accepting the Terms of Use on first use                                                                           |
 
 ## What's built (by milestone)
 
@@ -145,9 +147,10 @@ Full spec and user stories: [docs/product-spec.md](docs/product-spec.md). Roadma
   - New App Store screenshots, with pictures running up behind the clock as on a real iPhone.
 - **1.0.1, the privacy policy** (dated 23 December 2026): rewritten to guarantee nothing. Settings and the certificate screen no longer say "only on this device". Also fixed: a tap landing before a screen change had started playing raised an error (since 1.0.0; the tap still worked).
 - **1.1.0, the age check** (ADR 0019): `src/features/app-shell/age-check.tsx`. The privacy policy is dated 24 December 2026, with a new table row and a longer "Age and children".
+- **1.2.0, the Terms of Use** (ADR 0020): "Before you start" follows the age check (`terms-check.tsx`, sharing `welcome-screen.tsx`). The privacy policy is rewritten, still dated 24 December 2026: it says what "Erase all progress" leaves behind, what reaches the owner through TestFlight and the contact page (which can take a photo, voice note and location), and no longer says "we will".
 - **Next:** the owner's phone feedback on animation and vibration (none given before 1.0.0), then M7.
 
-**Current version:** 1.1.0 (TestFlight build 21).
+**Current version:** 1.2.0 (not on TestFlight yet; 1.1.0 is build 21).
 
 ## Commands
 
@@ -156,8 +159,8 @@ pnpm dev                 # dev server
 pnpm build               # production build plus the CSP step
 pnpm preview             # serve the build like the app loads it (port 4173)
 pnpm typecheck && pnpm lint && pnpm format:check
-pnpm test                # Vitest (505 tests)
-pnpm e2e                 # Playwright, phone and desktop, axe in both themes (280 tests); add --trace off
+pnpm test                # Vitest (518 tests)
+pnpm e2e                 # Playwright, phone and desktop, axe in both themes (302 tests, 2 skipped); add --trace off
 pnpm images:process <photo> drink|scene <id> [--focus=]   # add or replace a photo
 node scripts/generate-icons.mjs   # app icons, launch screen, website icons, from logo.json
 pnpm store:screenshots   # regenerate App Store screenshots (--skip-build to reuse the build)
@@ -183,7 +186,7 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 - **E2E:** wait for saved state before any reload (the "Completed" badge, or a saved best shown after in-app navigation). Dexie may not have committed yet.
 - **On `/`, `index.html` already shows the frame of Today before the app loads.** Wait for the app shell (the `main` role), not just a heading.
 - **Tailwind drops `@theme` keyframes** that only a Reduce Motion override names. Put those outside `@theme`.
-- **The age check** is already answered for every test (`storageState` in `playwright.config.ts`), for Lighthouse (`scripts/lighthouse-setup.cjs`) and for the screenshots. `e2e/age-check.spec.ts` starts without an answer.
+- **The age check and the terms** are already answered for every test (`storageState` in `playwright.config.ts`), for Lighthouse (`scripts/lighthouse-setup.cjs`) and for the screenshots. `e2e/age-check.spec.ts` and `e2e/terms.spec.ts` start without.
 - **Before an axe check,** wait for entrances to finish (`expectAccessible` in `e2e/accessibility.spec.ts`).
 - **Toasts:** match their text exactly (`{ exact: true }`), because the live region repeats it.
 - **Prettier reflows code,** so string-replacement edits made by script can miss. Use the Edit tool or grep afterwards.
@@ -232,6 +235,7 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 - **Students who finished a course before the overhaul** see its new lessons as unfinished. Passed exams and certificates are unaffected.
 
 - **State age laws:** Texas (in force since June 2026, still in court) and California (from 1 January 2027) may require using the age group Apple shares. Its Declared Age Range API stops at 18 and over. Not built; the owner is to ask a lawyer.
+- **Erase all progress** leaves the copies of backup and certificate files that `src/lib/files.ts` writes to the app's cache. The privacy policy says so. Deleting them after sharing would be better.
 - **Renders:** changing a recipe's glass, color, ice or garnish means rendering that drink again (README, Pictures).
 - **Screenshots:** the exam question and the Service Sim drink are random, so they change each time the screenshots are regenerated.
 - **Website icons** for cjaratech.com are in `store/website-icons`; the owner uploads them.
@@ -247,7 +251,7 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
   - Age rating: 18+ (Apple replaced 17+ on iOS 26 and later)
   - Upload the screenshots (`store/app-store/README.md`)
 - **For the owner:**
-  - Publish the privacy policy dated 24 December 2026 on cjaratech.com, at the same time as 1.1.0. The page there is the 23 December one, which matched 1.0.1 word for word. The site is managed through ChatGPT, so give the owner a prompt to paste there with the full text.
-  - Have a lawyer read that policy before the App Store release.
-  - Unpublish the old GitHub Pages site.
+  - Publish the privacy policy from 1.2.0 (dated 24 December 2026) on cjaratech.com. The page there is the 23 December one, which matched 1.0.1 word for word. The site is managed through ChatGPT, so give the owner a prompt to paste there with the full text.
+  - Have a lawyer read that policy and the Terms of Use before the App Store release.
+  - Unpublish the old GitHub Pages site. It still shows an old version of the policy.
   - Upload the website icons (`store/website-icons/README.md`).
