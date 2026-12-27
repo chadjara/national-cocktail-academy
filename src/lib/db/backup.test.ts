@@ -128,9 +128,9 @@ describe("backup", () => {
     let read = false;
     const file = {
       size: MAX_BACKUP_BYTES + 1,
-      text: async () => {
+      text: () => {
         read = true;
-        return "";
+        return Promise.resolve("");
       },
     } as File;
     expect(await readBackupFile(file)).toMatchObject({ ok: false });
@@ -149,11 +149,13 @@ describe("backup", () => {
     const tooLong = { ...backup, appVersion: "x".repeat(8193) };
     expect(parseBackup(JSON.stringify(tooLong))).toMatchObject({ ok: false });
     await expect(restoreBackup(tooLong)).rejects.toThrow("limits");
+    const place = backup.tables.lessonPlaces[0];
+    if (!place) throw new Error("Missing seeded lesson place");
     const nested = {
       ...backup,
       tables: {
         ...backup.tables,
-        lessonPlaces: [{ ...backup.tables.lessonPlaces[0]!, solved: Array(1025).fill("q") }],
+        lessonPlaces: [{ ...place, solved: Array(1025).fill("q") }],
       },
     };
     expect(parseBackup(JSON.stringify(nested))).toMatchObject({ ok: false });
