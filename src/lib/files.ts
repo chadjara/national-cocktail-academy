@@ -27,13 +27,26 @@ export async function saveFile(
 ): Promise<boolean> {
   try {
     if (isNativeApp()) {
-      const { uri } = await Filesystem.writeFile({
-        path: name,
-        data: toBase64(bytes),
-        directory: Directory.Cache,
-      });
-      await Share.share({ title: name, files: [uri], dialogTitle: name });
-      return true;
+      // Isolate concurrent exports while keeping the user-visible filename.
+      const folder = `share-${crypto.randomUUID()}`;
+      const path = `${folder}/${name}`;
+      try {
+        const { uri } = await Filesystem.writeFile({
+          path,
+          data: toBase64(bytes),
+          directory: Directory.Cache,
+          recursive: true,
+        });
+        await Share.share({ title: name, files: [uri], dialogTitle: name });
+        return true;
+      } finally {
+        // The native promise resolves when the share sheet completes or dismisses.
+        // Best effort also covers partial writes or a failed share, without deleting
+        // any other export or the copy the user saved to Files.
+        await Filesystem.rmdir({ path: folder, directory: Directory.Cache, recursive: true }).catch(
+          () => undefined,
+        );
+      }
     }
     const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mimeType }));
     const link = document.createElement("a");

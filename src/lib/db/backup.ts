@@ -25,6 +25,37 @@ import {
 export const BACKUP_FORMAT = "nca-backup";
 /** 2 since 0.9.0, when lessons moved to the focused program. Version 1 files still restore. */
 export const BACKUP_VERSION = 2;
+export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
+export const MAX_BACKUP_ROWS = 50_000;
+const MAX_BACKUP_STRING_LENGTH = 8_192;
+const MAX_NESTED_ARRAY_ENTRIES = 1_024;
+const MAX_TOTAL_NODES = 1_500_000;
+const limitsError = "This backup exceeds the supported size or data limits. Nothing was changed.";
+
+function withinBackupLimits(value: unknown): boolean {
+  // Bound the work before Zod validation constructs per-row errors. The recursive
+  // walk itself is depth- and node-limited, including unknown fields.
+  let nodes = 0;
+  function visit(item: unknown, depth: number): boolean {
+    if (++nodes > MAX_TOTAL_NODES || depth > 12) return false;
+    if (typeof item === "string") return item.length <= MAX_BACKUP_STRING_LENGTH;
+    if (Array.isArray(item)) {
+      const limit = depth === 2 ? MAX_BACKUP_ROWS : MAX_NESTED_ARRAY_ENTRIES;
+      return item.length <= limit && item.every((child) => visit(child, depth + 1));
+    }
+    if (item !== null && typeof item === "object") {
+      const entries = Object.entries(item);
+      return (
+        entries.length <= 128 &&
+        entries.every(
+          ([key, child]) => key.length <= MAX_BACKUP_STRING_LENGTH && visit(child, depth + 1),
+        )
+      );
+    }
+    return true;
+  }
+  return visit(value, 0);
+}
 
 const tableSchemas = {
   meta: metaRecordSchema,
@@ -80,6 +111,12 @@ export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; reason: s
 
 /** Reads a backup file's text. Never throws; explains what's wrong instead. */
 export function parseBackup(text: string): ParsedBackup {
+  if (
+    text.length > MAX_BACKUP_BYTES ||
+    new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES
+  ) {
+    return { ok: false, reason: limitsError };
+  }
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -96,6 +133,7 @@ export function parseBackup(text: string): ParsedBackup {
       reason: "This backup was made by a newer version of the app. Update the app, then try again.",
     };
   }
+  if (!withinBackupLimits(json)) return { ok: false, reason: limitsError };
   const parsed = backupSchema.safeParse(json);
   if (!parsed.success) {
     return { ok: false, reason: "This backup is damaged or incomplete, so nothing was changed." };
@@ -112,15 +150,29 @@ export function parseBackup(text: string): ParsedBackup {
   };
 }
 
+/** Reject oversized files before allocating a text buffer. */
+export async function readBackupFile(file: File): Promise<ParsedBackup> {
+  if (file.size > MAX_BACKUP_BYTES) return { ok: false, reason: limitsError };
+  try {
+    return parseBackup(await file.text());
+  } catch {
+    return { ok: false, reason: "This backup couldn't be read. Nothing was changed." };
+  }
+}
+
 /** Replaces everything on the device with the backup, in one transaction. */
 export async function restoreBackup(backup: Backup): Promise<void> {
+  // Guard this destructive entry point even when a caller bypasses the picker.
+  if (!withinBackupLimits(backup)) throw new Error(limitsError);
+  const validated = backupSchema.parse(backup);
+  if (validated.version !== BACKUP_VERSION) throw new Error("Unsupported backup version.");
   const db = getDatabase();
   const tables = TABLE_NAMES.map((name) => db.table(name));
   await db.transaction("rw", tables, async () => {
     for (const name of TABLE_NAMES) {
       const table = db.table(name);
       await table.clear();
-      const rows: unknown[] = backup.tables[name];
+      const rows: unknown[] = validated.tables[name];
       if (rows.length > 0) await table.bulkPut(rows);
     }
   });

@@ -4,7 +4,7 @@ import {
   backupFileName,
   eraseProgress,
   exportBackup,
-  parseBackup,
+  readBackupFile,
   restoreBackup,
   type ParsedBackup,
   type Backup,
@@ -23,7 +23,7 @@ export function useDataActions(): {
     const bytes = new TextEncoder().encode(JSON.stringify(backup, null, 2));
     return saveFile(backupFileName(), bytes, "application/json");
   }, []);
-  const readBackup = useCallback(async (file: File) => parseBackup(await file.text()), []);
+  const readBackup = useCallback((file: File) => readBackupFile(file), []);
   const restore = useCallback((backup: Backup) => restoreBackup(backup), []);
   const erase = useCallback(() => eraseProgress(), []);
   return { saveBackup, readBackup, restore, erase };

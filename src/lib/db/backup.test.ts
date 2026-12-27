@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
   BACKUP_FORMAT,
+  MAX_BACKUP_BYTES,
+  MAX_BACKUP_ROWS,
   eraseProgress,
   exportBackup,
   parseBackup,
+  readBackupFile,
   restoreBackup,
   summarizeBackup,
 } from "./backup";
@@ -118,6 +121,45 @@ describe("backup", () => {
     ]) {
       expect(await table.count()).toBe(0);
     }
+  });
+
+  it("rejects oversized files before reading and cannot bypass the restore boundary", async () => {
+    await seed();
+    let read = false;
+    const file = {
+      size: MAX_BACKUP_BYTES + 1,
+      text: async () => {
+        read = true;
+        return "";
+      },
+    } as File;
+    expect(await readBackupFile(file)).toMatchObject({ ok: false });
+    expect(read).toBe(false);
+
+    const backup = await exportBackup();
+    const tooMany = {
+      ...backup,
+      tables: {
+        ...backup.tables,
+        favorites: Array(MAX_BACKUP_ROWS + 1).fill(backup.tables.favorites[0]),
+      },
+    };
+    expect(parseBackup(JSON.stringify(tooMany))).toMatchObject({ ok: false });
+    await expect(restoreBackup(tooMany)).rejects.toThrow("limits");
+    const tooLong = { ...backup, appVersion: "x".repeat(8193) };
+    expect(parseBackup(JSON.stringify(tooLong))).toMatchObject({ ok: false });
+    await expect(restoreBackup(tooLong)).rejects.toThrow("limits");
+    const nested = {
+      ...backup,
+      tables: {
+        ...backup.tables,
+        lessonPlaces: [{ ...backup.tables.lessonPlaces[0]!, solved: Array(1025).fill("q") }],
+      },
+    };
+    expect(parseBackup(JSON.stringify(nested))).toMatchObject({ ok: false });
+    await expect(restoreBackup(nested)).rejects.toThrow("limits");
+    expect(await db.lessonProgress.count()).toBe(1);
+    expect(await db.favorites.count()).toBe(1);
   });
 
   it("rejects foreign, newer and damaged files without changing anything", async () => {
