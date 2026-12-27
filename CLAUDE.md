@@ -235,6 +235,8 @@ pnpm ios:sync            # build and copy into the iOS project (macOS for Xcode)
 - **Renders:** changing a recipe's glass, color, ice or garnish means rendering that drink again (README, Pictures).
 - **Screenshots:** the exam question and the Service Sim drink are random, so they change each time the screenshots are regenerated.
 - **Website icons** for cjaratech.com are in `store/website-icons`; the owner uploads them.
+- **Build tools:** `pnpm audit --prod` is clean. Full `pnpm audit` still lists Vitest 3 (with tinypool) and the tar used by the Capacitor CLI. Neither ships in the app, and both need a new major: Vitest 4 as its own PR (ADR 0008), tar when Capacitor updates.
+- **GitHub Actions are pinned to full commit SHAs**, with the version in a comment, because the TestFlight job holds the App Store Connect key. Keep new ones pinned. They don't update themselves.
 
 ## Open items
 
