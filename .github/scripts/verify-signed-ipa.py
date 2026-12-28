@@ -94,7 +94,7 @@ with tempfile.TemporaryDirectory(prefix="verify-ipa-", dir=os.environ["RUNNER_TE
         "Entitlement keys: " + ", ".join(sorted(entitlement)),
         f"IPA SHA-256: {digest(ipa)}",
         f"Main executable SHA-256: {digest(executable)}",
-        "Local export only; neither the IPA nor signing material was uploaded.",
+        "Local export verified; no upload was performed by this verifier.",
         "Scope: signature integrity and package identity; not a malware-free certification or final App Store binary."
     ]
     print("\n".join(summary))
