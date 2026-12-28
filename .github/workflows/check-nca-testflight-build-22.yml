@@ -1,0 +1,53 @@
+name: Read only National Cocktail Academy TestFlight build 22 status
+on:
+  push:
+    branches: [security/check-nca-testflight-build-22-20261228]
+    paths: [.github/workflows/check-nca-testflight-build-22.yml]
+permissions:
+  contents: read
+jobs:
+  status:
+    if: github.repository == 'chadjara/national-cocktail-academy' && github.event.repository.private == false && github.ref == 'refs/heads/security/check-nca-testflight-build-22-20261228'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read exact build and beta detail from Apple
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          node <<'JS'
+          const crypto = require("node:crypto");
+          const {ASC_KEY_P8: keyInput, ASC_KEY_ID: kid, ASC_ISSUER_ID: iss} = process.env;
+          if (!keyInput || !kid || !iss) throw Error("Missing existing App Store Connect credentials");
+          const key = keyInput.replace(/\\n/g, "\n");
+          const enc = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+          const time = Math.floor(Date.now()/1000);
+          const msg = enc({alg:"ES256",kid,typ:"JWT"})+"."+enc({iss,iat:time,exp:time+300,aud:"appstoreconnect-v1"});
+          let jwt;
+          try { jwt=msg+"."+crypto.sign("sha256",Buffer.from(msg),{key,dsaEncoding:"ieee-p1363"}).toString("base64url"); }
+          catch { throw Error("Could not sign App Store Connect metadata request"); }
+          async function get(path, params={}, optional=false) {
+            const u=new URL("https://api.appstoreconnect.apple.com/v1/"+path);
+            for (const [k,v] of Object.entries(params)) u.searchParams.set(k,v);
+            const r=await fetch(u,{headers:{Authorization:"Bearer "+jwt},redirect:"error",signal:AbortSignal.timeout(20000)});
+            if (!r.ok) {if(optional){console.log("Optional Apple metadata HTTP "+r.status);return null;} throw Error("Apple metadata HTTP "+r.status);}
+            const j=await r.json();
+            if (j.links?.next) throw Error("Apple returned paginated metadata; exact match not confirmed");
+            return j;
+          }
+          (async()=>{
+            const apps=await get("apps",{"filter[bundleId]":"com.cjaratech.nationalcocktailacademy",limit:"2"});
+            if(apps.data?.length!==1) throw Error("Exact app not found");
+            const builds=await get("builds",{"filter[app]":apps.data[0].id,"filter[version]":"22",include:"preReleaseVersion",limit:"20"});
+            const trains=new Set((builds.included||[]).filter(v=>v.type==="preReleaseVersions"&&v.attributes.version==="1.1.0"&&v.attributes.platform==="IOS").map(v=>v.id));
+            const matches=builds.data.filter(b=>trains.has(b.relationships?.preReleaseVersion?.data?.id));
+            if(matches.length!==1){console.log("Exact NCA 1.1.0 (22) not yet confirmed");return;}
+            const b=matches[0];
+            console.log("NCA 1.1.0 (22) processing state: "+b.attributes.processingState);
+            console.log("Build expired: "+String(b.attributes.expired));
+            const detail=await get("builds/"+encodeURIComponent(b.id)+"/buildBetaDetail",{},true);
+            if(detail)console.log("Internal build state: "+String(detail.data?.attributes?.internalBuildState));
+          })().catch(e=>{ console.error(e.message);process.exitCode=1; });
+          JS
